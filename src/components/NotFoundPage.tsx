@@ -154,7 +154,7 @@ export default function NotFoundPage({
                   key={cat.id}
                   type="button"
                   onClick={() => onSelectCategory && onSelectCategory(cat.id)}
-                  className={`p-3 bg-obsidian/70 hover:bg-obsidian border rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer ${cat.color}`}
+                  className={`p-3 bg-obsidian/70 hover:bg-obsidian border rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-105 active:scale-95 cursor-pointer ${cat.color}`}
                 >
                   <IconComp size={18} />
                   <span className="text-[11px] font-bold text-slate-200">{cat.name}</span>

@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { 
   Smartphone, 
   Cpu, 
@@ -58,10 +58,11 @@ import {
 } from 'lucide-react';
 import { brands, phoneModels, Brand, PhoneModel, CommunitySuggestion, getCategoryCode, formatDisplayCode } from './data';
 import Markdown from 'react-markdown';
-import ComparatorScreen from './components/ComparatorScreen';
-import LegalPage from './components/LegalPages';
-import DeepSeekDevStudio from './components/DeepSeekDevStudio';
-import NotFoundPage from './components/NotFoundPage';
+// Heavy screens are loaded lazily to keep the initial bundle small and fast on mobile networks.
+const ComparatorScreen = lazy(() => import('./components/ComparatorScreen'));
+const LegalPage = lazy(() => import('./components/LegalPages'));
+const DeepSeekDevStudio = lazy(() => import('./components/DeepSeekDevStudio'));
+const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
 import { FirebaseProvider, useAuth } from './components/FirebaseProvider';
 import { signInWithGoogle, logout, subscribeUser, db, addImageToModel, signInWithEmail, signUpWithEmail, auth } from './lib/firebase';
 import { 
@@ -358,9 +359,21 @@ export const translations: Record<'ar' | 'en', any> = {
 
 export default function App() {
   return (
-    <FirebaseProvider>
-      <AppContent />
-    </FirebaseProvider>
+    <MotionConfig reducedMotion="user">
+      <FirebaseProvider>
+        <AppContent />
+      </FirebaseProvider>
+    </MotionConfig>
+  );
+}
+
+/** Lightweight fallback shown while a lazily-loaded screen downloads. */
+function ScreenFallback({ label }: { label?: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-20 gap-4" role="status" aria-live="polite">
+      <div className="w-10 h-10 border-2 border-cyber-cyan/20 border-t-cyber-cyan rounded-full animate-spin" aria-hidden="true" />
+      <p className="text-xs font-bold text-gray-green">{label || 'جاري التحميل...'}</p>
+    </div>
   );
 }
 
@@ -1361,13 +1374,14 @@ function AppContent() {
 
       {/* Main Content Area */}
       <main className={`flex-1 z-10 relative custom-scrollbar ${
-        currentScreen === 'AI_ASSISTANT' 
-          ? 'overflow-hidden flex flex-col h-full min-h-0 pt-4 px-6 pb-28' 
-          : currentScreen === 'BRAND_SELECT' 
-          ? 'overflow-y-auto pt-0 px-0' 
-          : 'overflow-y-auto px-6 pt-4 pb-32'
+        currentScreen === 'AI_ASSISTANT'
+          ? 'overflow-hidden flex flex-col h-full min-h-0 pt-4 px-6 pb-[var(--spacing-nav-offset)]'
+          : currentScreen === 'BRAND_SELECT'
+          ? 'overflow-y-auto pt-0 px-0'
+          : 'overflow-y-auto px-6 pt-4 pb-[var(--spacing-nav-offset)]'
       }`}>
         <AnimatePresence mode="wait">
+          <Suspense fallback={<ScreenFallback />}>
           {currentScreen === 'HOME' && (
             <HomeScreen 
               key="home" 
@@ -1631,14 +1645,15 @@ function AppContent() {
               onNavigateScreen={(screen: Screen) => navigateTo(screen)}
             />
           )}
+          </Suspense>
         </AnimatePresence>
 
         {showAddModal && <AddSuggestionModal onClose={() => setShowAddModal(false)} onAdd={addSuggestion} />}
       </main>
 
       {/* Floating Bottom Navigation */}
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-full max-w-[450px] flex justify-center px-4 z-50">
-        <nav className="w-full max-w-[390px] bg-slate-teal/90 backdrop-blur-xl border-2 border-midnight-teal shadow-[0_15px_35px_rgba(0,0,0,0.45)] rounded-[30px] px-2.5 py-1.5 flex justify-around items-center gap-1 font-sans">
+      <div className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-full max-w-[450px] flex justify-center px-4 z-50">
+        <nav aria-label={language === 'ar' ? 'التنقل الرئيسي' : 'Main navigation'} className="w-full max-w-[390px] bg-slate-teal/90 backdrop-blur-xl border-2 border-midnight-teal shadow-[0_15px_35px_rgba(0,0,0,0.45)] rounded-[30px] px-2.5 py-1.5 flex justify-around items-center gap-1 font-sans">
           <NavButton 
             icon={<Home size={20} />} 
             active={currentScreen === 'HOME'} 
@@ -1795,7 +1810,7 @@ function AppContent() {
             {/* Close Button */}
             <button 
               onClick={() => setShowInstallInstructions(false)}
-              className="w-full py-3 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian rounded-2xl font-black text-xs shadow-lg hover:brightness-110 active:scale-98 transition-all cursor-pointer text-center"
+              className="w-full py-3 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian rounded-2xl font-black text-xs shadow-lg hover:brightness-110 active:scale-95 transition-all cursor-pointer text-center"
             >
               فهمت (تمت إضافة الأيقونة)
             </button>
@@ -2010,7 +2025,7 @@ function HomeScreen({ onSelectCategory, onNavigateComparator, onNavigateLegal, o
                 onLoginClick?.();
               }
             }}
-            className="text-[10px] font-black bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian px-3.5 py-2 rounded-full hover:scale-102 hover:brightness-115 transition-all shadow-md active:scale-98 cursor-pointer"
+            className="text-[10px] font-black bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian px-3.5 py-2 rounded-full hover:scale-105 hover:brightness-110 transition-all shadow-md active:scale-95 cursor-pointer"
           >
             {user ? t.proNeeded : t.signInWithGoogle}
           </button>
@@ -2031,7 +2046,7 @@ function HomeScreen({ onSelectCategory, onNavigateComparator, onNavigateLegal, o
         </div>
         <button 
           onClick={onInstallApp}
-          className="relative z-10 text-[10px] font-black bg-gradient-to-r from-[#00D2D2] to-cyan-400 text-obsidian px-4 py-2.5 rounded-full hover:scale-102 hover:brightness-115 transition-all shadow-[0_4px_12px_rgba(0,210,210,0.25)] active:scale-98 cursor-pointer shrink-0"
+          className="relative z-10 text-[10px] font-black bg-gradient-to-r from-[#00D2D2] to-cyan-400 text-obsidian px-4 py-2.5 rounded-full hover:scale-105 hover:brightness-110 transition-all shadow-[0_4px_12px_rgba(0,210,210,0.25)] active:scale-95 cursor-pointer shrink-0"
         >
           تثبيت الآن
         </button>
@@ -2356,19 +2371,23 @@ function CompatibilityFlowScreen({
           </div>
           <div className="relative">
             <input 
-              type="text"
+              type="search"
+              inputMode="search"
+              aria-label={isAr ? 'بحث سريع عن الموديل' : 'Quick model search'}
               placeholder={isAr ? 'اكتب اسم الموديل (مثال: A12, Note 10, Redmi, Y20)...' : 'Type model name (e.g. A12, Note 10, Redmi)...'}
               value={directQuery}
               onChange={(e) => setDirectQuery(e.target.value)}
-              className={`w-full bg-slate-teal/80 border border-midnight-teal rounded-xl py-2.5 ${isAr ? 'pr-9 pl-8 text-right' : 'pl-9 pr-8 text-left'} text-slate-100 placeholder-gray-green/60 text-xs font-semibold focus:outline-none focus:border-cyber-cyan/60`}
+              className={`w-full bg-slate-teal/80 border border-midnight-teal rounded-xl py-3 min-h-[48px] ${isAr ? 'pr-10 pl-12 text-right' : 'pl-10 pr-12 text-left'} text-slate-100 placeholder-gray-green text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-cyber-cyan/60 focus:border-cyber-cyan/60`}
             />
-            <Search size={14} className={`absolute ${isAr ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-green`} />
+            <Search size={16} aria-hidden="true" className={`absolute ${isAr ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-green pointer-events-none`} />
             {directQuery && (
               <button 
+                type="button"
+                aria-label={isAr ? 'مسح البحث' : 'Clear search'}
                 onClick={() => setDirectQuery('')}
-                className={`absolute ${isAr ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-0.5`}
+                className={`absolute ${isAr ? 'left-1.5' : 'right-1.5'} top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-gray-400 hover:text-white rounded-full hover:bg-white/5 cursor-pointer active:scale-95 transition-all`}
               >
-                <X size={13} />
+                <X size={15} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -2635,8 +2654,8 @@ function BrandSelectScreen({
       <div className="px-6 flex flex-col space-y-4 flex-1 overflow-hidden">
         {/* Title Aligned */}
         <div className="flex justify-between items-center shrink-0">
-          <button onClick={onBack} className="p-2 -ml-2 text-gray-green hover:text-white shrink-0 cursor-pointer">
-            <X size={24} />
+          <button type="button" aria-label={isAr ? 'إغلاق' : 'Close'} onClick={onBack} className="-ms-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-gray-green hover:text-white hover:bg-white/5 shrink-0 cursor-pointer active:scale-95 transition-all">
+            <X size={24} aria-hidden="true" />
           </button>
           <div className="text-center flex-1">
             <h2 className="text-xl font-extrabold text-slate-100 font-display">{t.selectBrandTitle}</h2>
@@ -2650,22 +2669,26 @@ function BrandSelectScreen({
         {/* Search Bar */}
         <div className="relative shrink-0">
           <input 
-            type="text"
+            type="search"
+            inputMode="search"
+            aria-label={isAr ? 'ابحث عن الماركة أو الموديل' : 'Search brand or model'}
             placeholder={isAr ? 'ابحث عن الماركة أو موديل الهاتف مباشرة (مثال: A12, Note, Redmi)...' : 'Search brand or phone model directly (e.g. A12, Note, Redmi)...'}
-            className={`w-full bg-obsidian border border-midnight-teal text-slate-100 placeholder-gray-green rounded-full py-4 ${isAr ? 'pr-12 pl-10' : 'pl-12 pr-10'} outline-none focus:ring-1 focus:ring-cyber-cyan/50 text-sm font-semibold transition-all font-sans`}
+            className={`w-full bg-obsidian border border-midnight-teal text-slate-100 placeholder-gray-green rounded-full py-4 min-h-[52px] ${isAr ? 'pr-12 pl-12' : 'pl-12 pr-12'} outline-none focus:ring-2 focus:ring-cyber-cyan/60 focus:border-cyber-cyan/65 text-sm font-semibold transition-all font-sans`}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             autoFocus
           />
-          <div className={`absolute ${isAr ? 'right-4.5' : 'left-4.5'} top-1/2 -translate-y-1/2 text-cyber-cyan`}>
+          <div className={`absolute ${isAr ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-cyber-cyan pointer-events-none`} aria-hidden="true">
             <Search size={19} />
           </div>
           {searchQuery && (
             <button 
+              type="button"
+              aria-label={isAr ? 'مسح البحث' : 'Clear search'}
               onClick={() => setSearchQuery('')}
-              className={`absolute ${isAr ? 'left-4' : 'right-4'} top-1/2 -translate-y-1/2 bg-slate-teal p-1 rounded-full text-gray-300 hover:text-white cursor-pointer`}
+              className={`absolute ${isAr ? 'left-2' : 'right-2'} top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-teal rounded-full text-gray-300 hover:text-white cursor-pointer active:scale-95 transition-all`}
             >
-              <X size={14} />
+              <X size={16} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -2840,18 +2863,20 @@ function ModelSelectScreen({ brand, allPhoneModels, searchQuery, setSearchQuery,
       </div>
 
       <div className="relative mt-4 shrink-0 font-sans">
-        <Search className={`absolute ${language === 'ar' ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-gray-green`} size={18} />
+        <Search className={`absolute ${language === 'ar' ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-gray-green pointer-events-none`} size={18} aria-hidden="true" />
         <input 
-          type="text"
+          type="search"
+          inputMode="search"
+          aria-label={language === 'ar' ? `ابحث في موديلات هاتف ${brand?.name || ''}` : `Search ${brand?.name || ''} models`}
           placeholder={language === 'ar' ? `ابحث في موديلات هاتف ${brand?.name}...` : `Search ${brand?.name} models...`}
-          className={`w-full bg-obsidian border border-midnight-teal rounded-3xl py-4 ${language === 'ar' ? 'pr-12 pl-12' : 'pl-12 pr-12'} text-slate-100 placeholder-gray-green shadow-lg outline-none focus:ring-1 focus:ring-cyber-cyan/50 focus:border-cyber-cyan/65 transition-all text-sm font-sans`}
+          className={`w-full bg-obsidian border border-midnight-teal rounded-3xl py-4 min-h-[52px] ${language === 'ar' ? 'pr-12 pl-12' : 'pl-12 pr-12'} text-slate-100 placeholder-gray-green shadow-lg outline-none focus:ring-2 focus:ring-cyber-cyan/60 focus:border-cyber-cyan/65 transition-all text-sm font-sans`}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           autoFocus
         />
         {searchQuery && (
-          <button onClick={() => setSearchQuery('')} className={`absolute ${language === 'ar' ? 'left-4' : 'right-4'} top-1/2 -translate-y-1/2 text-gray-green hover:text-white cursor-pointer`}>
-            <X size={18} />
+          <button type="button" aria-label={language === 'ar' ? 'مسح البحث' : 'Clear search'} onClick={() => setSearchQuery('')} className={`absolute ${language === 'ar' ? 'left-2' : 'right-2'} top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-gray-green hover:text-white cursor-pointer active:scale-95 transition-all`}>
+            <X size={18} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -2875,7 +2900,7 @@ function ModelSelectScreen({ brand, allPhoneModels, searchQuery, setSearchQuery,
                     className="w-12 h-12 rounded-lg bg-obsidian shrink-0 border border-midnight-teal flex items-center justify-center overflow-hidden cursor-pointer hover:border-cyber-cyan/60 transition-all active:scale-95 shadow-md"
                     title={language === 'ar' ? 'عرض الصورة بالحجم الكامل' : 'View full image'}
                   >
-                    <img src={model.imageUrl} className="w-full h-full object-contain p-0.5" alt="" />
+                    <img src={model.imageUrl} className="w-full h-full object-contain p-0.5" alt={model.modelName} loading="lazy" />
                   </div>
                 ) : (
                   <div className="w-12 h-12 rounded-lg bg-obsidian flex items-center justify-center border border-midnight-teal text-gray-green shrink-0">
@@ -3473,7 +3498,7 @@ function ResultsScreen({ selectedModel, compatibleModels, category, onBack, onAd
                           className="w-10 h-10 bg-obsidian rounded-lg border border-midnight-teal flex items-center justify-center overflow-hidden shrink-0 cursor-pointer hover:border-cyber-cyan transition-all active:scale-95 shadow-sm"
                           title={language === 'ar' ? 'عرض الصورة بالحجم الكامل' : 'View full image'}
                         >
-                          <img src={model.imageUrl} className="w-full h-full object-contain p-0.5" alt="" />
+                          <img src={model.imageUrl} className="w-full h-full object-contain p-0.5" alt={model.modelName} loading="lazy" />
                         </div>
                       ) : (
                         <div className="w-10 h-10 bg-obsidian rounded-lg border border-midnight-teal flex items-center justify-center text-gray-green shrink-0">
@@ -3957,16 +3982,22 @@ function NavButton({ icon, active, label, onClick }: { icon: React.ReactNode, ac
   return (
     <button 
       onClick={onClick}
-      className={`flex flex-col items-center justify-center p-1.5 rounded-xl transition-all min-w-[56px] cursor-pointer ${
+      type="button"
+      aria-label={label}
+      aria-current={active ? 'page' : undefined}
+      className={`relative flex flex-col items-center justify-center px-2 py-2.5 min-h-[48px] min-w-[56px] rounded-2xl transition-all duration-200 cursor-pointer active:scale-95 ${
         active 
           ? 'bg-cyber-cyan/15 text-cyber-cyan glow-cyan-sm font-bold' 
-          : 'text-gray-green hover:text-slate-200'
+          : 'text-gray-green hover:text-slate-100 hover:bg-white/5'
       }`}
     >
-      <div className="transition-transform duration-200">
+      {active && (
+        <span aria-hidden="true" className="absolute top-1.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-cyber-cyan" />
+      )}
+      <div className={`transition-transform duration-200 ${active ? 'scale-110' : ''}`} aria-hidden="true">
         {icon}
       </div>
-      <span className="text-[9px] font-black mt-0.5 tracking-tight leading-none whitespace-nowrap">{label}</span>
+      <span className="text-[10px] font-black mt-1 tracking-tight leading-none whitespace-nowrap" aria-hidden="true">{label}</span>
     </button>
   );
 }
@@ -4150,7 +4181,7 @@ function SettingsPage({ profile, language, onChangeLanguage, onBack, onNavigate,
           <div className="bg-slate-teal rounded-[25px] p-5 border border-midnight-teal flex items-center gap-4 shadow-md">
             <div className="w-14 h-14 bg-obsidian rounded-full flex items-center justify-center text-white shadow-lg overflow-hidden border-2 border-midnight-teal">
               {profile?.photoURL ? (
-                <img src={profile.photoURL} className="w-full h-full object-cover" />
+                <img src={profile.photoURL} className="w-full h-full object-cover" alt={profile.displayName || ''} loading="lazy" />
               ) : (
                 <User size={28} className="text-gray-green" />
               )}
@@ -5414,7 +5445,7 @@ function LoginScreen({ onGuestAccess, language, t, appBranding }: any) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian py-3 rounded-xl font-black mt-3 text-xs shadow-lg hover:brightness-110 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian py-3 rounded-xl font-black mt-3 text-xs shadow-lg hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               {loading ? (
                 <div className="w-4 h-4 border-2 border-obsidian/20 border-t-obsidian rounded-full animate-spin"></div>
@@ -5627,12 +5658,15 @@ function SettingsToggle({ icon, title, desc, value, onChange }: any) {
       </div>
       <button 
         onClick={() => onChange(!value)}
-        className={`w-12 h-6 rounded-full relative transition-colors shrink-0 ${value ? 'bg-cyber-cyan glow-cyan-sm' : 'bg-midnight-teal'}`}
+        type="button"
+        role="switch"
+        aria-checked={value}
+        aria-label={title}
+        className={`w-12 h-7 min-w-[48px] min-h-[28px] rounded-full relative transition-colors shrink-0 cursor-pointer active:scale-95 ${value ? 'bg-cyber-cyan glow-cyan-sm' : 'bg-midnight-teal'}`}
       >
-        <motion.div 
-          animate={{ x: value ? 24 : 4 }}
-          transition={{ type: "spring", stiffness: 500, damping: 30 }}
-          className="absolute top-1 w-4 h-4 bg-white rounded-full shadow-sm"
+        <span
+          aria-hidden="true"
+          className={`absolute top-1/2 -translate-y-1/2 start-[3px] w-5 h-5 bg-white rounded-full shadow-sm pointer-events-none transition-transform duration-200 ease-out ${value ? 'translate-x-[22px] rtl:-translate-x-[22px]' : 'translate-x-0'}`}
         />
       </button>
     </div>
@@ -5773,30 +5807,34 @@ function GlobalSearchScreen({ allPhoneModels, brands, language, t, onViewCompati
     >
       {/* Header */}
       <div className="flex items-center gap-3 text-white">
-        <button onClick={onBack} className="p-2 hover:bg-slate-teal border border-midnight-teal rounded-full transition-colors shrink-0 cursor-pointer">
-          <ArrowLeft size={24} className="rtl:rotate-180" />
+        <button type="button" aria-label={language === 'ar' ? 'رجوع' : 'Back'} onClick={onBack} className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-slate-teal border border-midnight-teal rounded-full transition-all shrink-0 cursor-pointer active:scale-95">
+          <ArrowLeft size={24} className="rtl:rotate-180" aria-hidden="true" />
         </button>
         <div className="flex-1 text-center min-w-0">
-          <h2 className="text-xl font-black font-display text-cyber-cyan pr-8 pl-8 truncate">{t.globalSearchTitle}</h2>
+          <h2 className="text-xl font-black font-display text-cyber-cyan px-2 truncate">{t.globalSearchTitle}</h2>
         </div>
       </div>
 
       {/* Modern Search bar */}
       <div className="relative shrink-0">
-        <Search className={`absolute ${language === 'ar' ? 'right-4' : 'left-4'} top-3.5 text-gray-green`} size={20} />
+        <Search className={`absolute ${language === 'ar' ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-gray-green pointer-events-none`} size={20} aria-hidden="true" />
         <input
-          type="text"
+          type="search"
+          inputMode="search"
+          aria-label={t.globalSearchTitle}
           value={searchWord}
           onChange={(e) => setSearchWord(e.target.value)}
           placeholder={t.globalSearchPlaceholder}
-          className={`w-full bg-slate-teal text-slate-100 rounded-[20px] ${language === 'ar' ? 'pr-12 pl-12' : 'pl-12 pr-12'} py-3.5 text-sm font-semibold border border-midnight-teal placeholder-gray-green focus:outline-none focus:ring-1 focus:ring-cyber-cyan/35 focus:border-cyber-cyan/40 transition-all rtl:text-right ltr:text-left`}
+          className={`w-full bg-slate-teal text-slate-100 rounded-[20px] ${language === 'ar' ? 'pr-12 pl-12' : 'pl-12 pr-12'} py-3.5 min-h-[52px] text-sm font-semibold border border-midnight-teal placeholder-gray-green focus:outline-none focus:ring-2 focus:ring-cyber-cyan/60 focus:border-cyber-cyan/40 transition-all rtl:text-right ltr:text-left`}
         />
         {searchWord && (
           <button 
+            type="button"
+            aria-label={language === 'ar' ? 'مسح البحث' : 'Clear search'}
             onClick={() => setSearchWord('')}
-            className={`absolute ${language === 'ar' ? 'left-4' : 'right-4'} top-3.5 p-0.5 bg-obsidian hover:bg-midnight-teal rounded-full border border-midnight-teal text-gray-green cursor-pointer`}
+            className={`absolute ${language === 'ar' ? 'left-2' : 'right-2'} top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center bg-obsidian hover:bg-midnight-teal rounded-full border border-midnight-teal text-gray-green hover:text-white cursor-pointer active:scale-95 transition-all`}
           >
-            <X size={14} />
+            <X size={16} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -6100,7 +6138,7 @@ function GlobalSearchScreen({ allPhoneModels, brands, language, t, onViewCompati
                         title={model.imageUrl ? (language === 'ar' ? 'عرض الصورة بالحجم الكامل' : 'View full image') : undefined}
                       >
                         {model.imageUrl ? (
-                          <img src={model.imageUrl} alt={model.modelName} className="w-full h-full object-contain p-0.5" />
+                          <img src={model.imageUrl} alt={model.modelName} loading="lazy" className="w-full h-full object-contain p-0.5" />
                         ) : (
                           <Smartphone size={22} className="text-gray-green" />
                         )}
