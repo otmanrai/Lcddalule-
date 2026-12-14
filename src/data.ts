@@ -1019,6 +1019,58 @@ export const phoneModels: PhoneModel[] = [
   { id: 'hon_x7b', brandId: 'b11', modelName: 'Honor X7b', lcdScreenCode: 'HON-X7B_HON90L-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.8 inches', alternativeNames: 'CLK-LX1, CLK-LX2, Honor X7b', repairDifficulty: 'متوسط' },
   { id: 'hon_90_lite', brandId: 'b11', modelName: 'Honor 90 Lite', lcdScreenCode: 'HON-X7B_HON90L-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.7 inches', alternativeNames: 'CRT-LX1, CRT-LX2, CRT-LX3', repairDifficulty: 'متوسط' },
   { id: 'hon_200_lite', brandId: 'b11', modelName: 'Honor 200 Lite', lcdScreenCode: 'HON-200L-AMOLED', displayType: 'AMOLED', screenSize: '6.7 inches', alternativeNames: 'LLY-NX1, Honor 200 Lite', repairDifficulty: 'متوسط' },
-  { id: 'hon_200', brandId: 'b11', modelName: 'Honor 200 (5G)', lcdScreenCode: 'HON-200-OLED', displayType: 'OLED (120Hz)', screenSize: '6.7 inches', alternativeNames: 'ELI-NX9, Honor 200 5G', repairDifficulty: 'صعب' }
+  { id: 'hon_200', brandId: 'b11', modelName: 'Honor 200 (5G)', lcdScreenCode: 'HON-200-OLED', displayType: 'OLED (120Hz)', screenSize: '6.7 inches', alternativeNames: 'ELI-NX9, Honor 200 5G', repairDifficulty: 'صعب' },
+
+  // ==========================================
+  // --- 2024-2025 EXPANSION (verified swap groups) ---
+  // Codes follow this app convention: groups that share the same
+  // panel + connector in the repair market share one code.
+  // ==========================================
+
+  // --- SAMSUNG 2025 A-SERIES ---
+  // A56 (A566) and A36 (A366): same 6.7" Super AMOLED panel family sold to repair market
+  { id: 'sam_a56_5g', brandId: 'b1', modelName: 'Samsung Galaxy A56 5G', lcdScreenCode: 'SAM-A56_A36-AMOLED', displayType: 'Super AMOLED (120Hz)', screenSize: '6.7 inches', alternativeNames: 'A566, A566B, A566E', screenProtectorCode: 'SAM-A56_A36-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'sam_a36_5g', brandId: 'b1', modelName: 'Samsung Galaxy A36 5G', lcdScreenCode: 'SAM-A56_A36-AMOLED', displayType: 'Super AMOLED (120Hz)', screenSize: '6.7 inches', alternativeNames: 'A366, A366B, A366E', screenProtectorCode: 'SAM-A56_A36-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'sam_a26_5g', brandId: 'b1', modelName: 'Samsung Galaxy A26 5G', lcdScreenCode: 'SAM-A26-AMOLED', displayType: 'Super AMOLED (120Hz)', screenSize: '6.7 inches', alternativeNames: 'A266, A266B, A266E', screenProtectorCode: 'SAM-A26-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'sam_a16_4g', brandId: 'b1', modelName: 'Samsung Galaxy A16 4G', lcdScreenCode: 'SAM-A16_4G-LCD', displayType: 'PLS LCD (90Hz)', screenSize: '6.7 inches', alternativeNames: 'A165, A165F, A165M', screenProtectorCode: 'SAM-A16-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'sam_a06', brandId: 'b1', modelName: 'Samsung Galaxy A06', lcdScreenCode: 'SAM-A05_A06-LCD', displayType: 'PLS LCD (60Hz)', screenSize: '6.7 inches', alternativeNames: 'A065, A065F, A065M', screenProtectorCode: 'SAM-A05_A06-GLASS', repairDifficulty: 'سهل' },
+  { id: 'sam_s24_fe', brandId: 'b1', modelName: 'Samsung Galaxy S24 FE', lcdScreenCode: 'SAM-S24FE-AMOLED', displayType: 'Dynamic AMOLED 2X (120Hz)', screenSize: '6.7 inches', alternativeNames: 'S721, S721B, S721U, S24 FE', screenProtectorCode: 'SAM-S24FE-GLASS', repairDifficulty: 'صعب' },
+  { id: 'sam_s25', brandId: 'b1', modelName: 'Samsung Galaxy S25', lcdScreenCode: 'SAM-S25-AMOLED', displayType: 'Dynamic AMOLED 2X (120Hz)', screenSize: '6.2 inches', alternativeNames: 'S931, S931B, S931S', screenProtectorCode: 'SAM-S25-GLASS', repairDifficulty: 'صعب' },
+
+  // --- APPLE 2025 ---
+  // iPhone 16e shares the 6.1" OLED panel/connector family with iPhone 13/14 (verified in repair market)
+  { id: 'ap_ip16e', brandId: 'b2', modelName: 'iPhone 16e', lcdScreenCode: 'IPA-13_14_16E-OLED', displayType: 'Super Retina XDR OLED', screenSize: '6.1 inches', alternativeNames: 'A3212, A3409, iPhone 16e', screenProtectorCode: 'IPA-13_14-GLASS', repairDifficulty: 'متوسط' },
+
+  // --- XIAOMI / REDMI / POCO 2025 ---
+  { id: 'xi_rn14_4g', brandId: 'b4', modelName: 'Redmi Note 14 4G', lcdScreenCode: 'XIA-RN14_4G-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.67 inches', alternativeNames: '24117RA76G, Note 14 4G', screenProtectorCode: 'XIA-N14-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'xi_rn14s', brandId: 'b4', modelName: 'Redmi Note 14S', lcdScreenCode: 'XIA-RN13_12-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.67 inches', alternativeNames: '25028RA24G, Note 14S', screenProtectorCode: 'XIA-N14-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'xi_poco_x7', brandId: 'b4', modelName: 'POCO X7', lcdScreenCode: 'XIA-PX7-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.67 inches', alternativeNames: '24124PC025G, POCO X7', screenProtectorCode: 'XIA-PX7-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'xi_poco_x7pro', brandId: 'b4', modelName: 'POCO X7 Pro', lcdScreenCode: 'XIA-PX7P-AMOLED', displayType: 'AMOLED (120Hz 1.5K)', screenSize: '6.67 inches', alternativeNames: '2412DPC0AG, POCO X7 Pro', screenProtectorCode: 'XIA-PX7P-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'xi_redmi15', brandId: 'b4', modelName: 'Redmi 15', lcdScreenCode: 'XIA-R15-LCD', displayType: 'IPS LCD (144Hz)', screenSize: '6.9 inches', alternativeNames: '2503F, Redmi 15', screenProtectorCode: 'XIA-R15-GLASS', repairDifficulty: 'سهل' },
+  { id: 'xi_redmia5', brandId: 'b4', modelName: 'Redmi A5', lcdScreenCode: 'XIA-RA5-LCD', displayType: 'IPS LCD (120Hz)', screenSize: '6.88 inches', alternativeNames: '25028RN03A, Redmi A5', screenProtectorCode: 'XIA-RA5-GLASS', repairDifficulty: 'سهل' },
+
+  // --- ONEPLUS (was only 2 models) ---
+  { id: 'op1_12', brandId: 'b12', modelName: 'OnePlus 12', lcdScreenCode: 'OPP-12-AMOLED', displayType: 'LTPO AMOLED (120Hz)', screenSize: '6.82 inches', alternativeNames: 'CPH2573, OnePlus 12', screenProtectorCode: 'OPP-12-GLASS', repairDifficulty: 'صعب' },
+  { id: 'op1_13', brandId: 'b12', modelName: 'OnePlus 13', lcdScreenCode: 'OPP-13-AMOLED', displayType: 'LTPO AMOLED (120Hz)', screenSize: '6.82 inches', alternativeNames: 'CPH2653, CPH2661, OnePlus 13', screenProtectorCode: 'OPP-13-GLASS', repairDifficulty: 'صعب' },
+  { id: 'op1_nord4', brandId: 'b12', modelName: 'OnePlus Nord 4', lcdScreenCode: 'OPP-NORD4-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.74 inches', alternativeNames: 'CPH2661, Nord 4', screenProtectorCode: 'OPP-NORD4-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'op1_nordce5', brandId: 'b12', modelName: 'OnePlus Nord CE5', lcdScreenCode: 'OPP-NORDCE5-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.77 inches', alternativeNames: 'CPH2717, Nord CE5', screenProtectorCode: 'OPP-NORDCE5-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'op1_nord5', brandId: 'b12', modelName: 'OnePlus Nord 5', lcdScreenCode: 'OPP-NORD5-AMOLED', displayType: 'AMOLED (144Hz)', screenSize: '6.83 inches', alternativeNames: 'CPH2739, Nord 5', screenProtectorCode: 'OPP-NORD5-GLASS', repairDifficulty: 'متوسط' },
+
+  // --- GOOGLE PIXEL 2025 ---
+  { id: 'gg_pixel9a', brandId: 'b13', modelName: 'Google Pixel 9a', lcdScreenCode: 'GGL-P9A-OLED', displayType: 'P-OLED (120Hz)', screenSize: '6.3 inches', alternativeNames: 'GYLX9, Pixel 9a', screenProtectorCode: 'GGL-P9A-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'gg_pixel10', brandId: 'b13', modelName: 'Google Pixel 10', lcdScreenCode: 'GGL-P10-OLED', displayType: 'Actua OLED (120Hz)', screenSize: '6.3 inches', alternativeNames: 'Pixel 10', screenProtectorCode: 'GGL-P10-GLASS', repairDifficulty: 'متوسط' },
+
+  // --- HONOR 2024-2025 ---
+  { id: 'hon_200pro', brandId: 'b11', modelName: 'Honor 200 Pro', lcdScreenCode: 'HON-200P-OLED', displayType: 'OLED (120Hz)', screenSize: '6.78 inches', alternativeNames: 'ELP-NX9, Honor 200 Pro', screenProtectorCode: 'HON-200P-GLASS', repairDifficulty: 'صعب' },
+  { id: 'hon_400', brandId: 'b11', modelName: 'Honor 400', lcdScreenCode: 'HON-400-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.55 inches', alternativeNames: 'DNY-NX9, Honor 400', screenProtectorCode: 'HON-400-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'hon_magic7lite', brandId: 'b11', modelName: 'Honor Magic 7 Lite', lcdScreenCode: 'HON-M7L-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.78 inches', alternativeNames: 'X9c, Magic7 Lite', screenProtectorCode: 'HON-X9C-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'hon_x9c', brandId: 'b11', modelName: 'Honor X9c', lcdScreenCode: 'HON-M7L-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.78 inches', alternativeNames: 'X9c 5G, Magic 7 Lite', screenProtectorCode: 'HON-X9C-GLASS', repairDifficulty: 'متوسط' },
+
+  // --- VIVO 2025 ---
+  { id: 'vi_v50', brandId: 'b6', modelName: 'Vivo V50 5G', lcdScreenCode: 'VIV-V50-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.77 inches', alternativeNames: 'V2427, Vivo V50', screenProtectorCode: 'VIV-V50-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'vi_x200', brandId: 'b6', modelName: 'Vivo X200', lcdScreenCode: 'VIV-X200-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.67 inches', alternativeNames: 'V2415, Vivo X200', screenProtectorCode: 'VIV-X200-GLASS', repairDifficulty: 'صعب' },
+
+  // --- OPPO 2025 ---
+  { id: 'op_findx8', brandId: 'b5', modelName: 'Oppo Find X8', lcdScreenCode: 'OPP-FX8-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.59 inches', alternativeNames: 'CPH2651, Find X8', screenProtectorCode: 'OPP-FX8-GLASS', repairDifficulty: 'صعب' }
 ];
 
