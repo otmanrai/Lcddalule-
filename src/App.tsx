@@ -2154,7 +2154,7 @@ function HomeScreen({ onSelectCategory, onNavigateComparator, onNavigateLegal, o
         >
           <div className="flex items-center gap-4 min-w-0 flex-1">
             <div className="p-3 bg-obsidian text-cyber-cyan rounded-[15px] border border-midnight-teal shrink-0">
-              <Sparkles size={24} className="animate-pulse text-cyber-cyan animate-duration-1500" />
+              <Sparkles size={24} className="animate-pulse text-cyber-cyan" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
               <h3 className="font-extrabold text-[#00D2D2] text-base tracking-tight truncate">
