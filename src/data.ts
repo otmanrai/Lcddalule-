@@ -1121,6 +1121,13 @@ export const phoneModels: PhoneModel[] = [
   { id: 'rlm_c33', brandId: 'b7', modelName: 'Realme C33', lcdScreenCode: 'OPPO-C33-LCD', displayType: 'IPS LCD', screenSize: '6.5 inches', alternativeNames: 'RMX3624, RMX3627, C33 2023', screenProtectorCode: 'OPPO-C33-GLASS', repairDifficulty: 'سهل' },
   { id: 'rlm_c35', brandId: 'b7', modelName: 'Realme C35', lcdScreenCode: 'OPPO-C35-LCD', displayType: 'IPS LCD', screenSize: '6.6 inches', alternativeNames: 'RMX3511, C35', screenProtectorCode: 'OPPO-C35-GLASS', repairDifficulty: 'سهل' },
   { id: 'rlm_c51_c53', brandId: 'b7', modelName: 'Realme C51', lcdScreenCode: 'OPPO-C51_C53-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.74 inches', alternativeNames: 'RMX3830, C51', screenProtectorCode: 'OPPO-C51-GLASS', repairDifficulty: 'سهل' },
-  { id: 'rlm_c53', brandId: 'b7', modelName: 'Realme C53', lcdScreenCode: 'OPPO-C51_C53-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.74 inches', alternativeNames: 'RMX3760, C53, Narzo N53 RMX3761', screenProtectorCode: 'OPPO-C51-GLASS', repairDifficulty: 'سهل' }
+  { id: 'rlm_c53', brandId: 'b7', modelName: 'Realme C53', lcdScreenCode: 'OPPO-C51_C53-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.74 inches', alternativeNames: 'RMX3760, C53, Narzo N53 RMX3761', screenProtectorCode: 'OPPO-C51-GLASS', repairDifficulty: 'سهل' },
+
+  // --- 2025-2026 gap-fill (AliExpress listings, codes verbatim) ---
+  { id: 'sam_a07_5g', brandId: 'b1', modelName: 'Samsung Galaxy A07 5G', lcdScreenCode: 'SAM-A07-LCD', displayType: 'PLS LCD (120Hz)', screenSize: '6.7 inches', alternativeNames: 'SM-A076B, A076, Galaxy A07', screenProtectorCode: 'SAM-A07-GLASS', repairDifficulty: 'سهل' },
+  { id: 'vi_y04', brandId: 'b6', modelName: 'Vivo Y04', lcdScreenCode: 'VIV-Y04-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.74 inches', alternativeNames: 'V2430, Y04', screenProtectorCode: 'VIV-Y04-GLASS', repairDifficulty: 'سهل' },
+  { id: 'vi_y04_5g', brandId: 'b6', modelName: 'Vivo Y04s 5G', lcdScreenCode: 'VIV-Y04-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.74 inches', alternativeNames: 'V2430, Y04s, Y04', screenProtectorCode: 'VIV-Y04-GLASS', repairDifficulty: 'سهل' },
+  { id: 'itel_a90', brandId: 'b10', modelName: 'Itel A90', lcdScreenCode: 'UNI-X6515-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.6 inches', alternativeNames: 'A6610L, A90, A50, A60, A60s, A70', screenProtectorCode: 'UNI-X6515-GLASS', repairDifficulty: 'سهل' },
+  { id: 'itel_a50', brandId: 'b10', modelName: 'Itel A50', lcdScreenCode: 'UNI-X6515-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.6 inches', alternativeNames: 'A50, A60, A60s, A70, A90', screenProtectorCode: 'UNI-X6515-GLASS', repairDifficulty: 'سهل' }
 ];
 
