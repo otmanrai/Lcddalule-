@@ -121,19 +121,19 @@ export interface CommunitySuggestion {
 }
 
 export const brands: Brand[] = [
-  { id: 'b1', name: 'Samsung', logoUrl: 'https://logo.clearbit.com/samsung.com' },
-  { id: 'b2', name: 'Apple', logoUrl: 'https://logo.clearbit.com/apple.com' },
-  { id: 'b3', name: 'Huawei', logoUrl: 'https://logo.clearbit.com/huawei.com' },
-  { id: 'b4', name: 'Xiaomi', logoUrl: 'https://logo.clearbit.com/mi.com' },
-  { id: 'b5', name: 'Oppo', logoUrl: 'https://logo.clearbit.com/oppo.com' },
-  { id: 'b6', name: 'Vivo', logoUrl: 'https://logo.clearbit.com/vivo.com' },
-  { id: 'b7', name: 'Realme', logoUrl: 'https://logo.clearbit.com/realme.com' },
-  { id: 'b8', name: 'Infinix', logoUrl: 'https://logo.clearbit.com/infinixmobility.com' },
-  { id: 'b9', name: 'Tecno', logoUrl: 'https://logo.clearbit.com/tecno-mobile.com' },
-  { id: 'b10', name: 'Itel', logoUrl: 'https://logo.clearbit.com/itel-mobile.com' },
-  { id: 'b11', name: 'HONOR', logoUrl: 'https://logo.clearbit.com/honor.com' },
-  { id: 'b12', name: 'OnePlus', logoUrl: 'https://logo.clearbit.com/oneplus.com' },
-  { id: 'b13', name: 'Google', logoUrl: 'https://logo.clearbit.com/google.com' },
+  { id: 'b1', name: 'Samsung', logoUrl: '/brands/samsung.svg' },
+  { id: 'b2', name: 'Apple', logoUrl: '/brands/apple.svg' },
+  { id: 'b3', name: 'Huawei', logoUrl: '/brands/huawei.svg' },
+  { id: 'b4', name: 'Xiaomi', logoUrl: '/brands/xiaomi.svg' },
+  { id: 'b5', name: 'Oppo', logoUrl: '/brands/oppo.svg' },
+  { id: 'b6', name: 'Vivo', logoUrl: '/brands/vivo.svg' },
+  { id: 'b7', name: 'Realme', logoUrl: '/brands/realme.svg' },
+  { id: 'b8', name: 'Infinix', logoUrl: '/brands/infinix.svg' },
+  { id: 'b9', name: 'Tecno', logoUrl: '/brands/tecno.svg' },
+  { id: 'b10', name: 'Itel', logoUrl: '/brands/itel.svg' },
+  { id: 'b11', name: 'HONOR', logoUrl: '/brands/honor.svg' },
+  { id: 'b12', name: 'OnePlus', logoUrl: '/brands/oneplus.svg' },
+  { id: 'b13', name: 'Google', logoUrl: '/brands/google.svg' },
 ];
 
 export const phoneModels: PhoneModel[] = [
