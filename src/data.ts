@@ -1071,6 +1071,56 @@ export const phoneModels: PhoneModel[] = [
   { id: 'vi_x200', brandId: 'b6', modelName: 'Vivo X200', lcdScreenCode: 'VIV-X200-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.67 inches', alternativeNames: 'V2415, Vivo X200', screenProtectorCode: 'VIV-X200-GLASS', repairDifficulty: 'صعب' },
 
   // --- OPPO 2025 ---
-  { id: 'op_findx8', brandId: 'b5', modelName: 'Oppo Find X8', lcdScreenCode: 'OPP-FX8-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.59 inches', alternativeNames: 'CPH2651, Find X8', screenProtectorCode: 'OPP-FX8-GLASS', repairDifficulty: 'صعب' }
+  { id: 'op_findx8', brandId: 'b5', modelName: 'Oppo Find X8', lcdScreenCode: 'OPP-FX8-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.59 inches', alternativeNames: 'CPH2651, Find X8', screenProtectorCode: 'OPP-FX8-GLASS', repairDifficulty: 'صعب' },
+
+  // ==========================================
+  // --- BUDGET EXPANSION (verified swap groups from repair market) ---
+  // Source: iProGadgets / WholesaleGadgetParts product listings
+  // (model codes taken verbatim from product titles).
+  // ==========================================
+
+  // --- INFINIX BUDGET (Hot 50/60, Note 50/60) ---
+  // Hot 50i (X6531/X6531B) 6.6" IPS 90Hz — shares X6531 family with Hot 12 Play era panels
+  { id: 'inf_hot50', brandId: 'b8', modelName: 'Infinix Hot 50 4G', lcdScreenCode: 'INF-X6882-LCD', displayType: 'IPS LCD (120Hz)', screenSize: '6.78 inches', alternativeNames: 'X6882, X6882B, Hot 50', screenProtectorCode: 'INF-H50-GLASS', repairDifficulty: 'سهل' },
+  { id: 'inf_hot50pro', brandId: 'b8', modelName: 'Infinix Hot 50 Pro', lcdScreenCode: 'INF-X6881-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.78 inches', alternativeNames: 'X6881, Hot 50 Pro', screenProtectorCode: 'INF-H50P-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'inf_hot50proplus', brandId: 'b8', modelName: 'Infinix Hot 50 Pro+', lcdScreenCode: 'INF-X6880-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.78 inches', alternativeNames: 'X6880, Hot 50 Pro+', screenProtectorCode: 'INF-H50PP-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'inf_hot60pro', brandId: 'b8', modelName: 'Infinix Hot 60 Pro', lcdScreenCode: 'INF-X6885-AMOLED', displayType: 'AMOLED (144Hz)', screenSize: '6.78 inches', alternativeNames: 'X6885, Hot 60 Pro', screenProtectorCode: 'INF-H60P-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'inf_hot60proplus', brandId: 'b8', modelName: 'Infinix Hot 60 Pro+', lcdScreenCode: 'INF-X6886-AMOLED', displayType: 'AMOLED (144Hz)', screenSize: '6.78 inches', alternativeNames: 'X6886, Hot 60 Pro+', screenProtectorCode: 'INF-H60PP-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'inf_note50', brandId: 'b8', modelName: 'Infinix Note 50 4G', lcdScreenCode: 'INF-X6858-AMOLED', displayType: 'AMOLED (144Hz)', screenSize: '6.78 inches', alternativeNames: 'X6858, Note 50', screenProtectorCode: 'INF-N50-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'inf_note50pro', brandId: 'b8', modelName: 'Infinix Note 50 Pro', lcdScreenCode: 'INF-X6855-AMOLED', displayType: 'AMOLED (144Hz)', screenSize: '6.78 inches', alternativeNames: 'X6855, Note 50 Pro', screenProtectorCode: 'INF-N50P-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'inf_note60ultra', brandId: 'b8', modelName: 'Infinix Note 60 Ultra 5G', lcdScreenCode: 'INF-X6877-AMOLED', displayType: 'AMOLED (144Hz)', screenSize: '6.78 inches', alternativeNames: 'X6877, Note 60 Ultra', screenProtectorCode: 'INF-N60U-GLASS', repairDifficulty: 'متوسط' },
+
+  // --- TECNO BUDGET (Spark 30 Pro, Spark 40, Camon 30) ---
+  { id: 'tec_spark30pro', brandId: 'b9', modelName: 'Tecno Spark 30 Pro', lcdScreenCode: 'TEC-KL7-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.78 inches', alternativeNames: 'KL7, Spark 30 Pro', screenProtectorCode: 'TEC-SP30P-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'tec_spark40pro', brandId: 'b9', modelName: 'Tecno Spark 40 Pro 5G', lcdScreenCode: 'TEC-KM6-AMOLED', displayType: 'AMOLED (144Hz)', screenSize: '6.78 inches', alternativeNames: 'KM6, Spark 40 Pro', screenProtectorCode: 'TEC-SP40P-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'tec_spark40proplus', brandId: 'b9', modelName: 'Tecno Spark 40 Pro+', lcdScreenCode: 'TEC-KM7-AMOLED', displayType: 'AMOLED (144Hz)', screenSize: '6.78 inches', alternativeNames: 'KM7, Spark 40 Pro+', screenProtectorCode: 'TEC-SP40PP-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'tec_camon30', brandId: 'b9', modelName: 'Tecno Camon 30', lcdScreenCode: 'TEC-CL6_AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.78 inches', alternativeNames: 'CL6, CL6k, CL7, CL7k, Camon 30', screenProtectorCode: 'TEC-C30-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'tec_camon30pro', brandId: 'b9', modelName: 'Tecno Camon 30 Pro 5G', lcdScreenCode: 'TEC-CL8-AMOLED', displayType: 'AMOLED (144Hz)', screenSize: '6.78 inches', alternativeNames: 'CL8, Camon 30 Pro', screenProtectorCode: 'TEC-C30P-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'tec_camon30s', brandId: 'b9', modelName: 'Tecno Camon 30S', lcdScreenCode: 'TEC-CLA5-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.78 inches', alternativeNames: 'CLA5, Camon 30S', screenProtectorCode: 'TEC-C30S-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'tec_camon30spro', brandId: 'b9', modelName: 'Tecno Camon 30S Pro', lcdScreenCode: 'TEC-CLA6-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.78 inches', alternativeNames: 'CLA6, Camon 30S Pro', screenProtectorCode: 'TEC-C30SP-GLASS', repairDifficulty: 'متوسط' },
+
+  // --- HONOR BUDGET (X5/X6/X7/X8/X9) ---
+  { id: 'hon_x5plus', brandId: 'b11', modelName: 'Honor X5 Plus', lcdScreenCode: 'HON-X5P-LCD', displayType: 'TFT LCD (90Hz)', screenSize: '6.56 inches', alternativeNames: 'WOD-LX1, WOD-LX2, WOD-LX3, X5 Plus', screenProtectorCode: 'HON-X5P-GLASS', repairDifficulty: 'سهل' },
+  { id: 'hon_x5cplus', brandId: 'b11', modelName: 'Honor X5c Plus', lcdScreenCode: 'HON-X5CP-LCD', displayType: 'TFT LCD (90Hz)', screenSize: '6.74 inches', alternativeNames: 'NLA-LX1, X5c Plus', screenProtectorCode: 'HON-X5CP-GLASS', repairDifficulty: 'سهل' },
+  { id: 'hon_x6a', brandId: 'b11', modelName: 'Honor X6a', lcdScreenCode: 'HON-X6A-LCD', displayType: 'TFT LCD (90Hz)', screenSize: '6.56 inches', alternativeNames: 'WDY-LX1, WDY-LX2, X6a', screenProtectorCode: 'HON-X6A-GLASS', repairDifficulty: 'سهل' },
+  { id: 'hon_x6b', brandId: 'b11', modelName: 'Honor X6b', lcdScreenCode: 'HON-X6B-LCD', displayType: 'TFT LCD (90Hz)', screenSize: '6.56 inches', alternativeNames: 'JDY-LX1, JDY-LX2, X6b', screenProtectorCode: 'HON-X6B-GLASS', repairDifficulty: 'سهل' },
+  { id: 'hon_x6c', brandId: 'b11', modelName: 'Honor X6c', lcdScreenCode: 'HON-X6C-LCD', displayType: 'TFT LCD (90Hz)', screenSize: '6.61 inches', alternativeNames: 'NIC-LX1, NIC-LX2, NIC-LX3, X6c', screenProtectorCode: 'HON-X6C-GLASS', repairDifficulty: 'سهل' },
+  { id: 'hon_x7c', brandId: 'b11', modelName: 'Honor X7c', lcdScreenCode: 'HON-X7C_200SMART-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.77 inches', alternativeNames: 'ALT-NX1, X7c, Honor 200 Smart 5G', screenProtectorCode: 'HON-X7C-GLASS', repairDifficulty: 'سهل' },
+  { id: 'hon_200smart', brandId: 'b11', modelName: 'Honor 200 Smart', lcdScreenCode: 'HON-X7C_200SMART-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.77 inches', alternativeNames: 'ALT-NX1, 200 Smart, X7c', screenProtectorCode: 'HON-X7C-GLASS', repairDifficulty: 'سهل' },
+  { id: 'hon_x8a', brandId: 'b11', modelName: 'Honor X8a', lcdScreenCode: 'HON-X8A-LCD', displayType: 'IPS LCD', screenSize: '6.7 inches', alternativeNames: 'CRT-LX1, CRT-LX2, CRT-LX3, X8a', screenProtectorCode: 'HON-X8A-GLASS', repairDifficulty: 'سهل' },
+  { id: 'hon_x8b', brandId: 'b11', modelName: 'Honor X8b', lcdScreenCode: 'HON-X8B-AMOLED', displayType: 'AMOLED (90Hz)', screenSize: '6.7 inches', alternativeNames: 'LLY-LX1, LLY-LX2, LLY-LX3, X8b', screenProtectorCode: 'HON-X8B-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'hon_x8c', brandId: 'b11', modelName: 'Honor X8c', lcdScreenCode: 'HON-X8C-AMOLED', displayType: 'AMOLED (90Hz)', screenSize: '6.7 inches', alternativeNames: 'ABR-LX1, ABR-LX2, ABR-LX3, X8c', screenProtectorCode: 'HON-X8C-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'hon_x9b', brandId: 'b11', modelName: 'Honor X9b', lcdScreenCode: 'HON-X9B-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.78 inches', alternativeNames: 'ALI-NX1, X9b', screenProtectorCode: 'HON-X9B-GLASS', repairDifficulty: 'متوسط' },
+
+  // --- REALME BUDGET (C20/C21/C30/C31/C33/C35/C51/C53) ---
+  { id: 'rlm_c20_c21', brandId: 'b7', modelName: 'Realme C20', lcdScreenCode: 'OPPO-C20_C21-LCD', displayType: 'IPS LCD', screenSize: '6.5 inches', alternativeNames: 'RMX3063, RMX3201, C20', screenProtectorCode: 'OPPO-C20-GLASS', repairDifficulty: 'سهل' },
+  { id: 'rlm_c21', brandId: 'b7', modelName: 'Realme C21', lcdScreenCode: 'OPPO-C20_C21-LCD', displayType: 'IPS LCD', screenSize: '6.5 inches', alternativeNames: 'RMX3201, C21, C11 2021 RMX3063', screenProtectorCode: 'OPPO-C20-GLASS', repairDifficulty: 'سهل' },
+  { id: 'rlm_c30_c31', brandId: 'b7', modelName: 'Realme C30', lcdScreenCode: 'OPPO-C30_C31-LCD', displayType: 'IPS LCD', screenSize: '6.5 inches', alternativeNames: 'RMX3581, RMX3623, C30', screenProtectorCode: 'OPPO-C30-GLASS', repairDifficulty: 'سهل' },
+  { id: 'rlm_c31', brandId: 'b7', modelName: 'Realme C31', lcdScreenCode: 'OPPO-C30_C31-LCD', displayType: 'IPS LCD', screenSize: '6.5 inches', alternativeNames: 'RMX3501, C31', screenProtectorCode: 'OPPO-C30-GLASS', repairDifficulty: 'سهل' },
+  { id: 'rlm_c30s', brandId: 'b7', modelName: 'Realme C30s', lcdScreenCode: 'OPPO-C30S-LCD', displayType: 'IPS LCD', screenSize: '6.5 inches', alternativeNames: 'RMX3690, C30s', screenProtectorCode: 'OPPO-C30S-GLASS', repairDifficulty: 'سهل' },
+  { id: 'rlm_c33', brandId: 'b7', modelName: 'Realme C33', lcdScreenCode: 'OPPO-C33-LCD', displayType: 'IPS LCD', screenSize: '6.5 inches', alternativeNames: 'RMX3624, RMX3627, C33 2023', screenProtectorCode: 'OPPO-C33-GLASS', repairDifficulty: 'سهل' },
+  { id: 'rlm_c35', brandId: 'b7', modelName: 'Realme C35', lcdScreenCode: 'OPPO-C35-LCD', displayType: 'IPS LCD', screenSize: '6.6 inches', alternativeNames: 'RMX3511, C35', screenProtectorCode: 'OPPO-C35-GLASS', repairDifficulty: 'سهل' },
+  { id: 'rlm_c51_c53', brandId: 'b7', modelName: 'Realme C51', lcdScreenCode: 'OPPO-C51_C53-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.74 inches', alternativeNames: 'RMX3830, C51', screenProtectorCode: 'OPPO-C51-GLASS', repairDifficulty: 'سهل' },
+  { id: 'rlm_c53', brandId: 'b7', modelName: 'Realme C53', lcdScreenCode: 'OPPO-C51_C53-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.74 inches', alternativeNames: 'RMX3760, C53, Narzo N53 RMX3761', screenProtectorCode: 'OPPO-C51-GLASS', repairDifficulty: 'سهل' }
 ];
 
