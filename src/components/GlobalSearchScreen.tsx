@@ -5,6 +5,7 @@ import { ArrowLeft, Search, Sparkles, Loader2, AlertTriangle, CheckCircle2, Copy
 import Markdown from 'react-markdown';
 import { modelImage } from '../lib/modelImage';
 import { getCategoryCode, formatDisplayCode } from '../data';
+import { searchModels } from '../lib/search';
 import type { Category } from '../lib/constants';
 
 export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onViewCompatibility, onExpandModel, onBack, initialQuery, onClearInitialQuery, onOpenAiWithQuery }: any) {
@@ -63,58 +64,11 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const [lightboxTitle, setLightboxTitle] = useState<string>('');
 
-  // Filter models based on user query + selected filters
-  const filteredModels = allPhoneModels.filter((model: any) => {
-    // 1. Brand filter
-    if (activeBrandId !== 'ALL' && model.brandId !== activeBrandId) {
-      return false;
-    }
-
-    // 2. Search query split by words, checking raw and formatted fields
-    if (searchWord.trim() !== '') {
-      const qs = searchWord.toLowerCase().split(/\s+/).filter(Boolean);
-      
-      const modelName = (model.modelName || '').toLowerCase();
-      const brandObj = brands.find((b: any) => b.id === model.brandId);
-      const brandName = brandObj ? brandObj.name.toLowerCase() : '';
-      
-      const lcdRaw = getCategoryCode(model, 'LCD').toLowerCase();
-      const icRaw = getCategoryCode(model, 'IC').toLowerCase();
-      const batRaw = getCategoryCode(model, 'BATTERY').toLowerCase();
-      const spRaw = getCategoryCode(model, 'SCREEN_PROTECTOR').toLowerCase();
-      
-      const lcdFormatted = (formatDisplayCode(getCategoryCode(model, 'LCD'), 'en') + ' ' + formatDisplayCode(getCategoryCode(model, 'LCD'), 'ar')).toLowerCase();
-      const icFormatted = (formatDisplayCode(getCategoryCode(model, 'IC'), 'en') + ' ' + formatDisplayCode(getCategoryCode(model, 'IC'), 'ar')).toLowerCase();
-      const batFormatted = (formatDisplayCode(getCategoryCode(model, 'BATTERY'), 'en') + ' ' + formatDisplayCode(getCategoryCode(model, 'BATTERY'), 'ar')).toLowerCase();
-      const spFormatted = (formatDisplayCode(getCategoryCode(model, 'SCREEN_PROTECTOR'), 'en') + ' ' + formatDisplayCode(getCategoryCode(model, 'SCREEN_PROTECTOR'), 'ar')).toLowerCase();
-
-      const altNames = (model.alternativeNames || '').toLowerCase();
-
-      // All search parts must match at least one of these fields
-      const matchesAllParts = qs.every((part: string) => {
-        return modelName.includes(part) || 
-               brandName.includes(part) || 
-               lcdRaw.includes(part) || 
-               icRaw.includes(part) || 
-               batRaw.includes(part) || 
-               spRaw.includes(part) ||
-               lcdFormatted.includes(part) ||
-               icFormatted.includes(part) ||
-               batFormatted.includes(part) ||
-               spFormatted.includes(part) ||
-               altNames.includes(part);
-      });
-
-      if (!matchesAllParts) return false;
-    }
-
-    // 3. Category spec filter (ensure the model actually has a registered code for the selected category)
-    if (activeCategory !== 'ALL') {
-      const code = getCategoryCode(model, activeCategory);
-      if (!code) return false;
-    }
-
-    return true;
+  // Filter models based on user query + selected filters (pure, unit-tested helper).
+  const filteredModels = searchModels(allPhoneModels, brands, {
+    query: searchWord,
+    brandId: activeBrandId,
+    category: activeCategory,
   });
 
   return (

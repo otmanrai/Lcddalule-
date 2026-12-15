@@ -90,6 +90,7 @@ import { SettingsPage } from './components/SettingsPage';
 import { GoogleAdBanner } from './components/GoogleAdBanner';
 import { ResultsScreen } from './components/ResultsScreen';
 import { modelImage } from './lib/modelImage';
+import { getCompatibleModels } from './lib/compatibility';
 import { GlobalSearchScreen } from './components/GlobalSearchScreen';
 import { AIAssistantScreen } from './components/AIAssistantScreen';
 import { AddSuggestionModal } from './components/AddSuggestionModal';
@@ -978,13 +979,7 @@ function AppContent() {
 
   const currentSelectedModel = selectedModel ? allPhoneModels.find(m => m.id === selectedModel.id) || selectedModel : null;
 
-  const compatibleModels = currentSelectedModel
-    ? allPhoneModels.filter(m => {
-        const selectedCode = getCategoryCode(currentSelectedModel, selectedCategory);
-        const codeToMatch = getCategoryCode(m, selectedCategory);
-        return selectedCode === codeToMatch && m.id !== currentSelectedModel.id;
-      })
-    : [];
+  const compatibleModels = getCompatibleModels(allPhoneModels, currentSelectedModel, selectedCategory);
 
   if (loading) {
     return (
