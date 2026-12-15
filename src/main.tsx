@@ -97,12 +97,39 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-// Register Service Worker for Android PWA Support
+// Register Service Worker for Android PWA Support, with instant-update on new versions
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js')
       .then((reg) => {
         console.log('PWA Service Worker registered successfully:', reg.scope);
+
+        const activateWaiting = (worker: ServiceWorker | null) => {
+          if (!worker) return;
+          worker.postMessage({ type: 'SKIP_WAITING' });
+        };
+
+        // A new SW is already waiting (installed+installed previously): activate it now.
+        if (reg.waiting) activateWaiting(reg.waiting);
+
+        // Listen for future updates while the app stays open.
+        reg.addEventListener('updatefound', () => {
+          const installing = reg.installing;
+          if (!installing) return;
+          installing.addEventListener('statechange', () => {
+            if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+              activateWaiting(installing);
+            }
+          });
+        });
+
+        // When the controlling SW changes, reload once to show the fresh build.
+        let reloading = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (reloading) return;
+          reloading = true;
+          window.location.reload();
+        });
       })
       .catch((err) => {
         console.warn('PWA Service Worker registration skipped or failed:', err);

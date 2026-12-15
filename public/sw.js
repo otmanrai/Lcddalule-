@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lcd-dalule-android-v2';
+const CACHE_NAME = 'lcd-dalule-android-v3';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -12,6 +12,13 @@ self.addEventListener('install', (event) => {
       return cache.addAll(ASSETS_TO_CACHE);
     }).then(() => self.skipWaiting())
   );
+});
+
+// Allow the page to force-activate a waiting worker immediately
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
