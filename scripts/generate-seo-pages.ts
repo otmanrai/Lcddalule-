@@ -55,8 +55,8 @@ function page(title: string, description: string, canonicalPath: string, body: s
 <header>
   <a href="/">← LCD DALULE</a>
   <a href="/guides/">كل الأدلة</a>
-  <a href="/guides/how-to-use.html">كيف تستخدم التطبيق</a>
-  <a href="/guides/faq.html">الأسئلة الشائعة</a>
+  <a href="/guides/how-to-use">كيف تستخدم التطبيق</a>
+  <a href="/guides/faq">الأسئلة الشائعة</a>
   <a href="/">ابحث عن توافق هاتفك</a>
 </header>
 <main class="wrap">
@@ -91,7 +91,7 @@ const modelLink = (id: string, name: string) => `<a href="/?model=${encodeURICom
 const guideIndexItems = brands.map((b) => {
   const slug = brandSlug[b.name] || b.name.toLowerCase();
   const n = phoneModels.filter((m: any) => m.brandId === b.id).length;
-  return `<div class="card"><h2><a href="/guides/${slug}.html">توافق شاشات ${esc(b.name)}</a></h2><p class="muted">${n} موديلًا مع أكواد الشاشات والملحقات البديلة وأسماء الموديلات البديلة.</p></div>`;
+  return `<div class="card"><h2><a href="/guides/${slug}">توافق شاشات ${esc(b.name)}</a></h2><p class="muted">${n} موديلًا مع أكواد الشاشات والملحقات البديلة وأسماء الموديلات البديلة.</p></div>`;
 }).join('\n');
 
 fs.writeFileSync(path.join(OUT, 'index.html'), page(
@@ -106,9 +106,9 @@ ${guideIndexItems}
 </div>
 <h2>أدلة عامة</h2>
 <div class="grid">
- <div class="card"><h2><a href="/guides/how-to-use.html">كيف تستخدم تطبيق LCD DALULE؟</a></h2><p class="muted">خطوات البحث عن توافق الشاشة والبطارية والدوائر الإلكترونية.</p></div>
- <div class="card"><h2><a href="/guides/faq.html">الأسئلة الشائعة</a></h2><p class="muted">أجوبة سريعة حول التوافق، أكواد الشاشات، ودقة البيانات.</p></div>
- <div class="card"><h2><a href="/guides/screen-codes-explained.html">شرح أكواد الشاشات</a></h2><p class="muted">معنى البادئات مثل SAM وIPA وXIA وكيف تعرف المجموعات المتوافقة.</p></div>
+ <div class="card"><h2><a href="/guides/how-to-use">كيف تستخدم تطبيق LCD DALULE؟</a></h2><p class="muted">خطوات البحث عن توافق الشاشة والبطارية والدوائر الإلكترونية.</p></div>
+ <div class="card"><h2><a href="/guides/faq">الأسئلة الشائعة</a></h2><p class="muted">أجوبة سريعة حول التوافق، أكواد الشاشات، ودقة البيانات.</p></div>
+ <div class="card"><h2><a href="/guides/screen-codes-explained">شرح أكواد الشاشات</a></h2><p class="muted">معنى البادئات مثل SAM وIPA وXIA وكيف تعرف المجموعات المتوافقة.</p></div>
 </div>
 <p class="muted">هذه الصفحات جزء من دليل LCD DALULE وتُحدَّث من قاعدة بيانات التطبيق.</p>
 <a class="cta" href="/">افتح التطبيق وابحث عن هاتفك</a>`,
@@ -118,7 +118,7 @@ ${guideIndexItems}
 fs.writeFileSync(path.join(OUT, 'how-to-use.html'), page(
   'كيف تستخدم تطبيق LCD DALULE؟ دليل الاستخدام الكامل',
   'دليل خطوة بخطوة لاستخدام تطبيق LCD DALULE: البحث عن توافق الشاشة، اختيار التصنيف، قراءة أكواد البدائل، وطباعة قائمة التوافق.',
-  '/guides/how-to-use.html',
+  '/guides/how-to-use',
   `<h1>كيف تستخدم تطبيق LCD DALULE؟</h1>
 <p class="lead">LCD DALULE مساعد عملي لفنيي صيانة الهواتف. يجمع أكثر من 700 هاتف وأكواد الشاشات والبطاريات والدارات المتوافقة في مكان واحد.</p>
 <div class="card"><h2>1. اختر نوع القطعة</h2><p>ابدأ من الرئيسية باختيار التصنيف: شاشات LCD، قطع IC، واقي الشاشة، أو البطارية. لكل تصنيف مفتاحه الخاص (lcdScreenCode، icChipCode، batteryCode، screenProtectorCode).</p></div>
@@ -135,7 +135,7 @@ fs.writeFileSync(path.join(OUT, 'how-to-use.html'), page(
 fs.writeFileSync(path.join(OUT, 'faq.html'), page(
   'الأسئلة الشائعة حول توافق شاشات الهواتف | LCD DALULE',
   'أجوبة شائعة: ما معنى كود الشاشة، هل يمكن تركيب شاشة من موديل آخر، ما الفرق بين LCD وAMOLED، وكيف أتحقق من التوافق قبل الشراء.',
-  '/guides/faq.html',
+  '/guides/faq',
   `<h1>الأسئلة الشائعة</h1>
 <div class="card"><h2>ما معنى «كود الشاشة» في التطبيق؟</h2><p>كود الشاشة هو رمز نستخدمه لتجميع الموديلات التي لها نفس الشاشة الفعلية. كل موديلين لهما نفس الكود يمكن أن تتشاركا نفس القطعة البديلة.</p></div>
 <div class="card"><h2>هل يمكن تركيب شاشة من هاتف آخر؟</h2><p>نعم إذا كانا يشتركان في نفس كود الشاشة ونفس الموصل. لكن يجب دائمًا التحقق من موضع موصل FPC، ومن وجود حساس البصمة أو الكاميرا الأمامية.</p></div>
@@ -151,7 +151,7 @@ fs.writeFileSync(path.join(OUT, 'faq.html'), page(
 fs.writeFileSync(path.join(OUT, 'screen-codes-explained.html'), page(
   'شرح أكواد الشاشات: SAM وIPA وXIA | LCD DALULE',
   'شرح مبسط لمعنى أكواد الشاشات مثل SAM-A56_A36-AMOLED وUNI-X6515-LCD وكيف تدل على مجموعات الموديلات المتوافقة.',
-  '/guides/screen-codes-explained.html',
+  '/guides/screen-codes-explained',
   `<h1>شرح أكواد الشاشات</h1>
 <p class="lead">أكواد الشاشات في LCD DALULE ليست أرقامًا عشوائية؛ إنها طريقة لتصنيف الموديلات التي تتشارك نفس الشاشة والموصل.</p>
 <h2>البادئات</h2>
@@ -161,7 +161,7 @@ fs.writeFileSync(path.join(OUT, 'screen-codes-explained.html'), page(
 <div class="card"><h2>OPP / VIV / HON / INF / TEC / ITL</h2><p>بادئات لـ Oppo وVivo وHonor وInfinix وTecno وItel على التوالي.</p></div>
 <div class="card"><h2>UNI</h2><p>أكواد تبديل موحّدة استُخدمت لمجموعات مشتركة قديمة مثل <code>UNI-X6515-LCD</code>.</p></div>
 <h2>كيف تقرأ الكود؟</h2>
-<p>الكود يجمع اسم المجموعة + نوع اللوحة (LCD أو AMOLED أو OLED). الموديلان اللذان يحملان نفس الكود قابلاً للتبديل من حيث اللوحة، مع التحقق دائمًا من الموصل والإطار.</p>
+<p>الكود يجمع اسم المجموعة + نوع اللوحة (LCD أو AMOLED أو OLED). الموديلان اللذان يحملان نفس الكود قابلان للتبديل من حيث اللوحة، مع التحقق دائمًا من الموصل والإطار.</p>
 <h2>أمثلة من قاعدة البيانات</h2>
 <div class="card"><p>• Samsung Galaxy A56 5G وGalaxy A36 5G → <code>SAM-A56_A36-AMOLED</code></p><p>• Infinix Hot 50 4G → <code>INF-X6882-LCD</code>، وHot 50 Pro → <code>INF-X6881-AMOLED</code></p><p>• Honor X7c وHonor 200 Smart → <code>HON-X7C_200SMART-LCD</code></p></div>
 <p>استخدم البحث الشامل في التطبيق لمعرفة البدائل لكل موديل.</p>
@@ -190,7 +190,7 @@ for (const b of brands) {
   fs.writeFileSync(path.join(OUT, slug + '.html'), page(
     `توافق شاشات ${b.name} — أكواد الشاشات والبدائل | LCD DALULE`,
     `دليل توافق شاشات ${b.name}: ${models.length} موديلًا مع أكواد الشاشة والبدائل المشتركة ونوع الشاشة وحجمها.`,
-    `/guides/${slug}.html`,
+    `/guides/${slug}`,
     `<h1>توافق شاشات ${esc(b.name)}</h1>
 <p class="lead">يضم هذا الدليل ${models.length} موديلًا من ${esc(b.name)} مع كود الشاشة ونوعها وحجمها، والموديلات التي تتشارك نفس الشاشة.</p>
 ${sharedHtml}
@@ -219,10 +219,10 @@ for (const slug of ['samsung','xiaomi','apple','vivo','oppo','realme','infinix',
 for (const s of ['comparator','community','search']) add(`/?screen=${s}`, '0.8', 'weekly');
 for (const s of ['about','privacy','terms','contact']) add(`/?screen=${s}`, '0.6', 'monthly');
 add('/guides/', '0.9', 'weekly');
-add('/guides/how-to-use.html', '0.8', 'monthly');
-add('/guides/faq.html', '0.8', 'monthly');
-add('/guides/screen-codes-explained.html', '0.8', 'monthly');
-for (const bf of brandFiles) add(`/guides/${bf.slug}.html`, '0.8', 'weekly');
+add('/guides/how-to-use', '0.8', 'monthly');
+add('/guides/faq', '0.8', 'monthly');
+add('/guides/screen-codes-explained', '0.8', 'monthly');
+for (const bf of brandFiles) add(`/guides/${bf.slug}`, '0.8', 'weekly');
 for (const m of phoneModels) add(`/?model=${encodeURIComponent(m.id)}`, '0.7', 'weekly');
 fs.writeFileSync(path.join(process.cwd(), 'public', 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`,

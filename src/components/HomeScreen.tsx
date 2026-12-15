@@ -378,19 +378,19 @@ export function HomeScreen({ onSelectCategory, onNavigateComparator, onNavigateL
                 {isAr ? 'كل الأدلة' : 'All guides'}
               </a>
               <a
-                href="/guides/how-to-use.html"
+                href="/guides/how-to-use"
                 className="px-2.5 py-1 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-gray-green hover:text-white transition-all"
               >
                 {isAr ? 'كيف تستخدم التطبيق؟' : 'How to use'}
               </a>
               <a
-                href="/guides/faq.html"
+                href="/guides/faq"
                 className="px-2.5 py-1 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-gray-green hover:text-white transition-all"
               >
                 {isAr ? 'الأسئلة الشائعة' : 'FAQ'}
               </a>
               <a
-                href="/guides/screen-codes-explained.html"
+                href="/guides/screen-codes-explained"
                 className="px-2.5 py-1 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-gray-green hover:text-white transition-all"
               >
                 {isAr ? 'شرح أكواد الشاشات' : 'Screen codes explained'}
