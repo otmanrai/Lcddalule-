@@ -165,7 +165,7 @@ export const phoneModels: PhoneModel[] = [
   { id: 'sa9', brandId: 'b1', modelName: 'Samsung A04e (A042F)', lcdScreenCode: 'SAM-A04-LCD' },
   { id: 'sa10', brandId: 'b1', modelName: 'Samsung A04s (A047F)', lcdScreenCode: 'SAM-A12-LCD' },
   { id: 'sa11', brandId: 'b1', modelName: 'Samsung A05 (A055F)', lcdScreenCode: 'SAM-A05-LCD' },
-  { id: 'sa12', brandId: 'b1', modelName: 'Samsung A05s (A057F)', lcdScreenCode: 'SAM-A05S-LCD' },
+  { id: 'sa12', brandId: 'b1', modelName: 'Samsung A05s (A057F)', lcdScreenCode: 'SAM-A05S-LCD' , imageUrl: 'https://papay.ma/2314-large_default/afficheur-a05s-samsung-galaxy-sm-a057-lcd-display-service-pack.jpg' },
   { id: 'sa13', brandId: 'b1', modelName: 'Samsung A10 (A105F)', lcdScreenCode: 'SAM-A10-LCD' },
   { id: 'sa14', brandId: 'b1', modelName: 'Samsung A10s (A107F)', lcdScreenCode: 'SAM-A10S-LCD' },
   { id: 'sa15', brandId: 'b1', modelName: 'Samsung A11 (A115F)', lcdScreenCode: 'SAM-A11-LCD' },
@@ -179,7 +179,7 @@ export const phoneModels: PhoneModel[] = [
   { id: 'sa23', brandId: 'b1', modelName: 'Samsung A20 (A205F)', lcdScreenCode: 'SAM-A20-AMOLED' },
   { id: 'sa24', brandId: 'b1', modelName: 'Samsung A20e', lcdScreenCode: 'SAM-A20E-LCD' },
   { id: 'sa25', brandId: 'b1', modelName: 'Samsung A20s (A207F)', lcdScreenCode: 'SAM-A20S-LCD' },
-  { id: 'sa26', brandId: 'b1', modelName: 'Samsung A21s (A217F)', lcdScreenCode: 'SAM-A21S-LCD' },
+  { id: 'sa26', brandId: 'b1', modelName: 'Samsung A21s (A217F)', lcdScreenCode: 'SAM-A21S-LCD' , imageUrl: 'https://papay.ma/2303-large_default/afficheur-a21s-samsung-galaxy-sm-a217-lcd-original-service-pack.jpg' },
   { id: 'sa27', brandId: 'b1', modelName: 'Samsung A22 4G (A225F)', lcdScreenCode: 'SAM-A22-AMOLED' },
   { id: 'sa28', brandId: 'b1', modelName: 'Samsung A22 5G (A226B)', lcdScreenCode: 'SAM-A22-LCD' },
   { id: 'sa29', brandId: 'b1', modelName: 'Samsung A23 4G (A235F)', lcdScreenCode: 'SAM-A23-LCD' },
@@ -187,7 +187,7 @@ export const phoneModels: PhoneModel[] = [
   { id: 'sa31', brandId: 'b1', modelName: 'Samsung A24 4G (A245F)', lcdScreenCode: 'SAM-A24-AMOLED' },
   { id: 'sa32', brandId: 'b1', modelName: 'Samsung A25 5G (A256B)', lcdScreenCode: 'SAM-A25-AMOLED' },
   { id: 'sa33', brandId: 'b1', modelName: 'Samsung A30 (A305F)', lcdScreenCode: 'SAM-A30-AMOLED' },
-  { id: 'sa34', brandId: 'b1', modelName: 'Samsung A30s (A307F)', lcdScreenCode: 'SAM-A30-AMOLED' },
+  { id: 'sa34', brandId: 'b1', modelName: 'Samsung A30s (A307F)', lcdScreenCode: 'SAM-A30-AMOLED' , imageUrl: 'https://papay.ma/2324-large_default/afficheur-a30s-samsung-galaxy-sm-a307-oled-lcd-display-samsung-a307.jpg' },
   { id: 'sa35', brandId: 'b1', modelName: 'Samsung A31 (A315F)', lcdScreenCode: 'SAM-A31-AMOLED' },
   { id: 'sa36', brandId: 'b1', modelName: 'Samsung A32 4G (A325F)', lcdScreenCode: 'SAM-A32-AMOLED' },
   { id: 'sa37', brandId: 'b1', modelName: 'Samsung A32 5G (A326B)', lcdScreenCode: 'SAM-A32-LCD' },
@@ -212,7 +212,7 @@ export const phoneModels: PhoneModel[] = [
   { id: 'sa56', brandId: 'b1', modelName: 'Samsung M20 (M205F)', lcdScreenCode: 'SAM-M20-LCD' },
   { id: 'sa57', brandId: 'b1', modelName: 'Samsung M21 (M215F)', lcdScreenCode: 'SAM-M21-AMOLED' },
   { id: 'sa58', brandId: 'b1', modelName: 'Samsung M30 (M305F)', lcdScreenCode: 'SAM-M30-AMOLED' },
-  { id: 'sa59', brandId: 'b1', modelName: 'Samsung M30s (M307F)', lcdScreenCode: 'SAM-M30-AMOLED' },
+  { id: 'sa59', brandId: 'b1', modelName: 'Samsung M30s (M307F)', lcdScreenCode: 'SAM-M30-AMOLED' , imageUrl: 'https://papay.ma/2345-large_default/afficheur-m30s-samsung-galaxy-m307-oled-lcd-display.jpg' },
   { id: 'sa60', brandId: 'b1', modelName: 'Samsung M31 (M315F)', lcdScreenCode: 'SAM-M31-AMOLED' },
   { id: 'sa61', brandId: 'b1', modelName: 'Samsung M31s (M317F)', lcdScreenCode: 'SAM-M31S-AMOLED' },
   { id: 'sa62', brandId: 'b1', modelName: 'Samsung M51 (M515F)', lcdScreenCode: 'SAM-M51-AMOLED' },
@@ -257,7 +257,7 @@ export const phoneModels: PhoneModel[] = [
   { id: 'ap_14_pro', brandId: 'b2', modelName: 'iPhone 14 Pro', lcdScreenCode: 'IPA-14PRO-LTPO', displayType: 'LTPO Super Retina XDR OLED (120Hz)', screenSize: '6.1 inches', alternativeNames: 'A2650, A2890', screenProtectorCode: 'IPA-14PRO_15-GLASS', repairDifficulty: 'صعب' },
   { id: 'ap_14_pro_max', brandId: 'b2', modelName: 'iPhone 14 Pro Max', lcdScreenCode: 'IPA-14PROM-LTPO', displayType: 'LTPO Super Retina XDR OLED (120Hz)', screenSize: '6.7 inches', alternativeNames: 'A2651, A2894', screenProtectorCode: 'IPA-14PROM_15PLUS-GLASS', repairDifficulty: 'صعب' },
 
-  { id: 'ap_15', brandId: 'b2', modelName: 'iPhone 15', lcdScreenCode: 'IPA-15-OLED', displayType: 'Super Retina XDR OLED', screenSize: '6.1 inches', alternativeNames: 'A2846, A3090', screenProtectorCode: 'IPA-14PRO_15-GLASS', repairDifficulty: 'متوسط' },
+  { id: 'ap_15', brandId: 'b2', modelName: 'iPhone 15', lcdScreenCode: 'IPA-15-OLED', displayType: 'Super Retina XDR OLED', screenSize: '6.1 inches', alternativeNames: 'A2846, A3090', screenProtectorCode: 'IPA-14PRO_15-GLASS', repairDifficulty: 'متوسط' , imageUrl: 'https://papay.ma/5259-large_default/afficheur-iphone-15-oled-lcd-display-iphone-15-gx.jpg' },
   { id: 'ap_15_plus', brandId: 'b2', modelName: 'iPhone 15 Plus', lcdScreenCode: 'IPA-15PLUS-OLED', displayType: 'Super Retina XDR OLED', screenSize: '6.7 inches', alternativeNames: 'A2847, A3094', screenProtectorCode: 'IPA-14PROM_15PLUS-GLASS', repairDifficulty: 'متوسط' },
   { id: 'ap_15_pro', brandId: 'b2', modelName: 'iPhone 15 Pro', lcdScreenCode: 'IPA-15PRO-LTPO', displayType: 'LTPO Super Retina XDR OLED (120Hz)', screenSize: '6.1 inches', alternativeNames: 'A2848, A3102', screenProtectorCode: 'IPA-15PRO-GLASS', repairDifficulty: 'صعب' },
   { id: 'ap_15_pro_max', brandId: 'b2', modelName: 'iPhone 15 Pro Max', lcdScreenCode: 'IPA-15PROM-LTPO', displayType: 'LTPO Super Retina XDR OLED (120Hz)', screenSize: '6.7 inches', alternativeNames: 'A2849, A3106', screenProtectorCode: 'IPA-15PROM-GLASS', repairDifficulty: 'صعب' },
@@ -284,7 +284,7 @@ export const phoneModels: PhoneModel[] = [
   { id: 'hw14', brandId: 'b3', modelName: 'Huawei Y6s (2019)', lcdScreenCode: 'HW-6.09-LCD' },
   { id: 'hw15', brandId: 'b3', modelName: 'Huawei Y7 (2018)', lcdScreenCode: 'HUW-Y7-LCD' },
   { id: 'hw16', brandId: 'b3', modelName: 'Huawei Y7 (2019)', lcdScreenCode: 'HUW-Y7-LCD' },
-  { id: 'hw17', brandId: 'b3', modelName: 'Huawei Y7 Prime (2018)', lcdScreenCode: 'HUW-Y7-LCD' },
+  { id: 'hw17', brandId: 'b3', modelName: 'Huawei Y7 Prime (2018)', lcdScreenCode: 'HUW-Y7-LCD' , imageUrl: 'https://papay.ma/1329-large_default/afficheur-huawei-y7-2019-y7-prime-original-lcd-display-dub-lx1-dub-lx2-dub-lx3.jpg' },
   { id: 'hw18', brandId: 'b3', modelName: 'Huawei Y7P', lcdScreenCode: 'HUW-Y7P-LCD' },
   { id: 'hw19', brandId: 'b3', modelName: 'Huawei Y7a', lcdScreenCode: 'HUW-Y7A-LCD' },
   { id: 'hw20', brandId: 'b3', modelName: 'Huawei Y8p', lcdScreenCode: 'HUW-Y8P-OLED' },
@@ -307,7 +307,7 @@ export const phoneModels: PhoneModel[] = [
   { id: 'xi7', brandId: 'b4', modelName: 'Redmi 12C', lcdScreenCode: 'XIA-R12C-LCD' },
   { id: 'xi8', brandId: 'b4', modelName: 'Redmi 13C', lcdScreenCode: 'XIA-R13C-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.74 inches', alternativeNames: 'redmi 13c, 2310FPCA4G, lcd compatible redmi 13c', repairDifficulty: 'متوسط' },
   { id: 'xi_poco_c65', brandId: 'b4', modelName: 'Poco C65', lcdScreenCode: 'XIA-R13C-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.74 inches', alternativeNames: 'poco c65, 2310FPCA4G, lcd compatible poco c65', repairDifficulty: 'متوسط' },
-  { id: 'xi9', brandId: 'b4', modelName: 'Redmi Note 10 4G', lcdScreenCode: 'XIA-N10-AMOLED' },
+  { id: 'xi9', brandId: 'b4', modelName: 'Redmi Note 10 4G', lcdScreenCode: 'XIA-N10-AMOLED' , imageUrl: 'https://papay.ma/1317-large_default/afficheur-redmi-note-10-5g-original-lcd-display-xiaomi-redmi-m2103k19g.jpg' },
   { id: 'xi10', brandId: 'b4', modelName: 'Redmi Note 10 5G', lcdScreenCode: 'XIA-N10-5G-LCD' },
   { id: 'xi11', brandId: 'b4', modelName: 'Redmi Note 10 Pro', lcdScreenCode: 'XIA-N10P-AMOLED' },
   { id: 'xi12', brandId: 'b4', modelName: 'Redmi Note 11 4G', lcdScreenCode: 'XIA-N11-AMOLED' },
@@ -344,7 +344,7 @@ export const phoneModels: PhoneModel[] = [
   { id: 'xi40', brandId: 'b4', modelName: 'Redmi A1 / A1 Plus', lcdScreenCode: 'XIA-RA1-LCD', batteryCode: 'BN56-BN5F-BN5G' },
   { id: 'xi41', brandId: 'b4', modelName: 'Redmi A2 / A2 Plus', lcdScreenCode: 'XIA-RA1-LCD', batteryCode: 'BN56-BN5F-BN5G' },
   { id: 'xi42', brandId: 'b4', modelName: 'Redmi A3', lcdScreenCode: 'XIA-RA3-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.71 inches', alternativeNames: 'redmi a3, 23129RN51X, lcd compatible redmi a3', repairDifficulty: 'سهل' },
-  { id: 'm5', brandId: 'b4', modelName: 'Redmi Note 7', lcdScreenCode: 'XIA-N7-LCD' },
+  { id: 'm5', brandId: 'b4', modelName: 'Redmi Note 7', lcdScreenCode: 'XIA-N7-LCD' , imageUrl: 'https://papay.ma/2021-large_default/afficheur-redmi-note-7-original-lcd-display-xiaomi-note-7-m1901f7c.jpg' },
   { id: 'm6', brandId: 'b4', modelName: 'Redmi Note 7 Pro', lcdScreenCode: 'XIA-N7-LCD' },
   { id: 'm19', brandId: 'b4', modelName: 'Mi 11', lcdScreenCode: 'XIA-M11-OLED' },
 
@@ -393,7 +393,7 @@ export const phoneModels: PhoneModel[] = [
   { id: 'op25', brandId: 'b5', modelName: 'Oppo A35', lcdScreenCode: 'OPP-A15-LCD' },
   { id: 'op26', brandId: 'b5', modelName: 'Oppo A36', lcdScreenCode: 'OPP-A36-LCD' },
   { id: 'op27', brandId: 'b5', modelName: 'Oppo A53 5G', lcdScreenCode: 'OPP-A53-LCD' },
-  { id: 'op28', brandId: 'b5', modelName: 'Oppo A53s 4G', lcdScreenCode: 'OPP-A53-LCD' },
+  { id: 'op28', brandId: 'b5', modelName: 'Oppo A53s 4G', lcdScreenCode: 'OPP-A53-LCD' , imageUrl: 'https://papay.ma/1972-large_default/afficheur-oppo-a53s-lcd-display-oppo-cph2321-cph2139-cph2135.jpg' },
   { id: 'op29', brandId: 'b5', modelName: 'Oppo A54 5G', lcdScreenCode: 'OPP-A54-LCD' },
   { id: 'op30', brandId: 'b5', modelName: 'Oppo A54s', lcdScreenCode: 'OPP-A54-LCD' },
   { id: 'op31', brandId: 'b5', modelName: 'Oppo A55 5G', lcdScreenCode: 'OPP-A55-LCD' },
@@ -439,10 +439,10 @@ export const phoneModels: PhoneModel[] = [
   { id: 'op71', brandId: 'b5', modelName: 'Oppo F3', lcdScreenCode: 'OPP-F3-LCD' },
   { id: 'op72', brandId: 'b5', modelName: 'Oppo F5', lcdScreenCode: 'OPP-F5-LCD' },
   { id: 'op73', brandId: 'b5', modelName: 'Oppo F7', lcdScreenCode: 'OPP-F7-LCD' },
-  { id: 'op74', brandId: 'b5', modelName: 'Oppo F9 / F9 Pro', lcdScreenCode: 'OPP-F9-LCD' },
+  { id: 'op74', brandId: 'b5', modelName: 'Oppo F9 / F9 Pro', lcdScreenCode: 'OPP-F9-LCD' , imageUrl: 'https://papay.ma/1545-large_default/afficheur-oppo-f9-f9-pro-lcd-display-oppo-cph1823-cph1881-cph1825.jpg' },
   { id: 'op75', brandId: 'b5', modelName: 'Oppo Find X2', lcdScreenCode: 'OPP-X2-OLED' },
   { id: 'op76', brandId: 'b5', modelName: 'Oppo Find X2 Pro', lcdScreenCode: 'OPP-X2P-OLED' },
-  { id: 'op77', brandId: 'b5', modelName: 'Oppo Find X3 Lite', lcdScreenCode: 'OPP-X3L-OLED' },
+  { id: 'op77', brandId: 'b5', modelName: 'Oppo Find X3 Lite', lcdScreenCode: 'OPP-X3L-OLED' , imageUrl: 'https://papay.ma/3716-large_default/afficheur-oppo-find-x3-litex3-neo-original-lcd-display-oppo-cph2145-cph2207.jpg' },
   { id: 'op78', brandId: 'b5', modelName: 'Oppo Find X3 Neo', lcdScreenCode: 'OPP-X3N-OLED' },
   { id: 'op79', brandId: 'b5', modelName: 'Oppo Find X3 Pro', lcdScreenCode: 'OPP-X3P-OLED' },
   { id: 'op80', brandId: 'b5', modelName: 'Oppo Find X5', lcdScreenCode: 'OPP-X5-OLED' },
@@ -483,11 +483,11 @@ export const phoneModels: PhoneModel[] = [
   { id: 'vv_v25', brandId: 'b6', modelName: 'Vivo V25 5G', lcdScreenCode: 'VIV-V25-AMOLED', batteryCode: 'B-V9', displayType: 'AMOLED (90Hz, HDR10+)', screenSize: '6.44 inches', alternativeNames: 'V2202, vivo v25', repairDifficulty: 'متوسط' },
   { id: 'vv_v25p', brandId: 'b6', modelName: 'Vivo V25 Pro', lcdScreenCode: 'VIV-V25P-AMOLED', batteryCode: 'B-V8', displayType: '3D Curved AMOLED (120Hz)', screenSize: '6.56 inches', alternativeNames: 'V2158, vivo v25 pro', repairDifficulty: 'متوسط' },
   { id: 'vv_v25e', brandId: 'b6', modelName: 'Vivo V25e', lcdScreenCode: 'VIV-V25-AMOLED', batteryCode: 'B-V9', displayType: 'AMOLED (90Hz)', screenSize: '6.44 inches', alternativeNames: 'V2201, vivo v25e', repairDifficulty: 'متوسط' },
-  { id: 'vv4', brandId: 'b6', modelName: 'Vivo V23 5G', lcdScreenCode: 'VIV-V23-AMOLED', batteryCode: 'B-U9', displayType: 'AMOLED (90Hz, HDR10+)', screenSize: '6.44 inches', alternativeNames: 'V2130, vivo v23', repairDifficulty: 'متوسط' },
-  { id: 'vv5', brandId: 'b6', modelName: 'Vivo V23e', lcdScreenCode: 'VIV-V23-AMOLED', batteryCode: 'B-U8', displayType: 'AMOLED', screenSize: '6.44 inches', alternativeNames: 'V2116, vivo v23e', repairDifficulty: 'متوسط' },
-  { id: 'vv3', brandId: 'b6', modelName: 'Vivo V21 4G/5G', lcdScreenCode: 'VIV-V21-AMOLED', batteryCode: 'B-O5', displayType: 'AMOLED (90Hz, HDR10+)', screenSize: '6.44 inches', alternativeNames: 'V2050, V2066, vivo v21', repairDifficulty: 'متوسط' },
-  { id: 'vv_v21e', brandId: 'b6', modelName: 'Vivo V21e', lcdScreenCode: 'VIV-V21E-AMOLED', batteryCode: 'B-O5', displayType: 'AMOLED (HDR10)', screenSize: '6.44 inches', alternativeNames: 'V2055, vivo v21e', repairDifficulty: 'متوسط' },
-  { id: 'vv1', brandId: 'b6', modelName: 'Vivo V20', lcdScreenCode: 'VIV-V20-AMOLED', batteryCode: 'B-N5', displayType: 'AMOLED', screenSize: '6.44 inches', alternativeNames: 'V2024, V2025, vivo v20', repairDifficulty: 'متوسط' },
+  { id: 'vv4', brandId: 'b6', modelName: 'Vivo V23 5G', lcdScreenCode: 'VIV-V23-AMOLED', batteryCode: 'B-U9', displayType: 'AMOLED (90Hz, HDR10+)', screenSize: '6.44 inches', alternativeNames: 'V2130, vivo v23', repairDifficulty: 'متوسط' , imageUrl: 'https://papay.ma/2185-large_default/afficheur-vivo-v23-original-lcd-display-vivo-v2130.jpg' },
+  { id: 'vv5', brandId: 'b6', modelName: 'Vivo V23e', lcdScreenCode: 'VIV-V23-AMOLED', batteryCode: 'B-U8', displayType: 'AMOLED', screenSize: '6.44 inches', alternativeNames: 'V2116, vivo v23e', repairDifficulty: 'متوسط' , imageUrl: 'https://papay.ma/2183-large_default/afficheur-vivo-v23e-original-lcd-display-vivo-v2126.jpg' },
+  { id: 'vv3', brandId: 'b6', modelName: 'Vivo V21 4G/5G', lcdScreenCode: 'VIV-V21-AMOLED', batteryCode: 'B-O5', displayType: 'AMOLED (90Hz, HDR10+)', screenSize: '6.44 inches', alternativeNames: 'V2050, V2066, vivo v21', repairDifficulty: 'متوسط' , imageUrl: 'https://papay.ma/2187-large_default/afficheur-vivo-v21-original-lcd-display-vivo-v2066-v2108.jpg' },
+  { id: 'vv_v21e', brandId: 'b6', modelName: 'Vivo V21e', lcdScreenCode: 'VIV-V21E-AMOLED', batteryCode: 'B-O5', displayType: 'AMOLED (HDR10)', screenSize: '6.44 inches', alternativeNames: 'V2055, vivo v21e', repairDifficulty: 'متوسط' , imageUrl: 'https://papay.ma/2189-large_default/afficheur-vivo-v21e-original-lcd-display-vivo-v2061.jpg' },
+  { id: 'vv1', brandId: 'b6', modelName: 'Vivo V20', lcdScreenCode: 'VIV-V20-AMOLED', batteryCode: 'B-N5', displayType: 'AMOLED', screenSize: '6.44 inches', alternativeNames: 'V2024, V2025, vivo v20', repairDifficulty: 'متوسط' , imageUrl: 'https://papay.ma/2192-large_default/afficheur-vivo-v20-original-lcd-display-vivo-v2025-v2024.jpg' },
   { id: 'vv2', brandId: 'b6', modelName: 'Vivo V20 SE', lcdScreenCode: 'VIV-V20SE-AMOLED', batteryCode: 'B-O2', displayType: 'AMOLED', screenSize: '6.44 inches', alternativeNames: 'V2022, vivo v20 se', repairDifficulty: 'متوسط' },
 
   // Vivo Y Series (Popular High-Volume Repairs)
@@ -525,7 +525,7 @@ export const phoneModels: PhoneModel[] = [
   { id: 'vv_y15s', brandId: 'b6', modelName: 'Vivo Y15s', lcdScreenCode: 'VIV-Y15S-LCD', batteryCode: 'B-S1', displayType: 'IPS LCD', screenSize: '6.51 inches', alternativeNames: 'V2120, vivo y15s', repairDifficulty: 'متوسط' },
   { id: 'vv_y15a', brandId: 'b6', modelName: 'Vivo Y15a', lcdScreenCode: 'VIV-Y15S-LCD', batteryCode: 'B-S1', displayType: 'IPS LCD', screenSize: '6.51 inches', alternativeNames: 'V2134, vivo y15a', repairDifficulty: 'متوسط' },
   { id: 'vv17', brandId: 'b6', modelName: 'Vivo Y21', lcdScreenCode: 'VIV-Y21-LCD', batteryCode: 'B-S1', displayType: 'IPS LCD', screenSize: '6.51 inches', alternativeNames: 'V2111, vivo y21 2021', repairDifficulty: 'متوسط' },
-  { id: 'vv18', brandId: 'b6', modelName: 'Vivo Y21s', lcdScreenCode: 'VIV-Y21-LCD', batteryCode: 'B-S1', displayType: 'IPS LCD', screenSize: '6.51 inches', alternativeNames: 'V2110, vivo y21s', repairDifficulty: 'متوسط' },
+  { id: 'vv18', brandId: 'b6', modelName: 'Vivo Y21s', lcdScreenCode: 'VIV-Y21-LCD', batteryCode: 'B-S1', displayType: 'IPS LCD', screenSize: '6.51 inches', alternativeNames: 'V2110, vivo y21s', repairDifficulty: 'متوسط' , imageUrl: 'https://papay.ma/1740-large_default/afficheur-vivo-y21s-original-lcd-display-vivo-v2110.jpg' },
   { id: 'vv_y21a', brandId: 'b6', modelName: 'Vivo Y21a', lcdScreenCode: 'VIV-Y21-LCD', batteryCode: 'B-S1', displayType: 'IPS LCD', screenSize: '6.51 inches', alternativeNames: 'V2149, vivo y21a', repairDifficulty: 'متوسط' },
   { id: 'vv_y21t', brandId: 'b6', modelName: 'Vivo Y21t', lcdScreenCode: 'VIV-Y21-LCD', batteryCode: 'B-S1', displayType: 'IPS LCD', screenSize: '6.51 inches', alternativeNames: 'V2135, vivo y21t', repairDifficulty: 'متوسط' },
   { id: 'vv22', brandId: 'b6', modelName: 'Vivo Y33s', lcdScreenCode: 'VIV-Y33-LCD', batteryCode: 'B-S1', displayType: 'IPS LCD', screenSize: '6.58 inches', alternativeNames: 'V2109, vivo y33s', repairDifficulty: 'متوسط' },
@@ -634,15 +634,15 @@ export const phoneModels: PhoneModel[] = [
   { id: 'inf_hot12i', brandId: 'b8', modelName: 'Infinix Hot 12i', lcdScreenCode: 'UNI-X6816-LCD' },
   { id: 'inf_hot12', brandId: 'b8', modelName: 'Infinix Hot 12', lcdScreenCode: 'UNI-X6816-LCD' },
   { id: 'inf_hot20play', brandId: 'b8', modelName: 'Infinix Hot 20 Play', lcdScreenCode: 'UNI-X6816-LCD' },
-  { id: 'inf_hot30play', brandId: 'b8', modelName: 'Infinix Hot 30 Play', lcdScreenCode: 'UNI-X6816-LCD' },
+  { id: 'inf_hot30play', brandId: 'b8', modelName: 'Infinix Hot 30 Play', lcdScreenCode: 'UNI-X6816-LCD' , imageUrl: 'https://papay.ma/2722-large_default/afficheur-infinix-hot-30-play-original-lcd-display-x6835-x6835b.jpg' },
 
   // Box 4: UNI-X6525-LCD
   { id: 'inf_smart8', brandId: 'b8', modelName: 'Infinix Smart 8', lcdScreenCode: 'UNI-X6525-LCD', fpcPins: '34-Pin', displayType: 'IPS LCD (90Hz)', screenSize: '6.6 inches', alternativeNames: 'X6525', repairDifficulty: 'متوسط', touchIcModel: 'GT1151 / FT8719' },
-  { id: 'inf_smart8hd', brandId: 'b8', modelName: 'Infinix Smart 8 HD', lcdScreenCode: 'UNI-X6525-LCD', fpcPins: '34-Pin', displayType: 'IPS LCD (90Hz)', screenSize: '6.6 inches', alternativeNames: 'X6525B', repairDifficulty: 'متوسط' },
+  { id: 'inf_smart8hd', brandId: 'b8', modelName: 'Infinix Smart 8 HD', lcdScreenCode: 'UNI-X6525-LCD', fpcPins: '34-Pin', displayType: 'IPS LCD (90Hz)', screenSize: '6.6 inches', alternativeNames: 'X6525B', repairDifficulty: 'متوسط' , imageUrl: 'https://papay.ma/2724-large_default/afficheur-infinix-smart-8-smart-8-hd-original-lcd-display-x6525-x6525b.jpg' },
   { id: 'inf_smart8plus', brandId: 'b8', modelName: 'Infinix Smart 8+', lcdScreenCode: 'UNI-X6525-LCD', fpcPins: '34-Pin', displayType: 'IPS LCD (90Hz)', screenSize: '6.6 inches', alternativeNames: 'X6525D', repairDifficulty: 'متوسط' },
   { id: 'inf_smart8pro', brandId: 'b8', modelName: 'Infinix Smart 8 Pro', lcdScreenCode: 'UNI-X6525-LCD', fpcPins: '34-Pin', displayType: 'IPS LCD (90Hz)', screenSize: '6.6 inches', alternativeNames: 'X6525F', repairDifficulty: 'متوسط' },
-  { id: 'inf_hot40i', brandId: 'b8', modelName: 'Infinix Hot 40i', lcdScreenCode: 'UNI-X6525-LCD', fpcPins: '34-Pin', displayType: 'IPS LCD (90Hz)', screenSize: '6.56 inches', alternativeNames: 'X6528, X6528B', repairDifficulty: 'متوسط', touchIcModel: 'FT8719' },
-  { id: 'inf_hot40', brandId: 'b8', modelName: 'Infinix Hot 40', lcdScreenCode: 'UNI-SPK20_HOT40-LCD', fpcPins: '40-Pin', displayType: 'IPS LCD (90Hz)', screenSize: '6.78 inches', alternativeNames: 'X6836, lcd compatible hot 40', repairDifficulty: 'متوسط' },
+  { id: 'inf_hot40i', brandId: 'b8', modelName: 'Infinix Hot 40i', lcdScreenCode: 'UNI-X6525-LCD', fpcPins: '34-Pin', displayType: 'IPS LCD (90Hz)', screenSize: '6.56 inches', alternativeNames: 'X6528, X6528B', repairDifficulty: 'متوسط', touchIcModel: 'FT8719' , imageUrl: 'https://papay.ma/2720-large_default/afficheur-infinix-hot-40i-original-lcd-display-x6528-x6528b.jpg' },
+  { id: 'inf_hot40', brandId: 'b8', modelName: 'Infinix Hot 40', lcdScreenCode: 'UNI-SPK20_HOT40-LCD', fpcPins: '40-Pin', displayType: 'IPS LCD (90Hz)', screenSize: '6.78 inches', alternativeNames: 'X6836, lcd compatible hot 40', repairDifficulty: 'متوسط' , imageUrl: 'https://papay.ma/2716-large_default/afficheur-infinix-hot-40-original-lcd-display-x6836-x6836b.jpg' },
   { id: 'inf_hot40pro', brandId: 'b8', modelName: 'Infinix Hot 40 Pro', lcdScreenCode: 'UNI-SPK20_HOT40-LCD', fpcPins: '40-Pin', displayType: 'IPS LCD (120Hz)', screenSize: '6.78 inches', alternativeNames: 'X6837, lcd compatible hot 40 pro', repairDifficulty: 'متوسط' },
 
   // Box 5: UNI-X688-LCD
@@ -725,7 +725,7 @@ export const phoneModels: PhoneModel[] = [
 
   // --- TECNO ---
   // Box 1: UNI-X6515-LCD
-  { id: 'tec_pop7', brandId: 'b9', modelName: 'Tecno Pop 7', lcdScreenCode: 'UNI-X6515-LCD' },
+  { id: 'tec_pop7', brandId: 'b9', modelName: 'Tecno Pop 7', lcdScreenCode: 'UNI-X6515-LCD' , imageUrl: 'https://papay.ma/2397-large_default/afficheur-tecno-pop-7-original-lcd-display-tecno-bf6.jpg' },
   { id: 'tec_pop7pro', brandId: 'b9', modelName: 'Tecno Pop 7 Pro', lcdScreenCode: 'UNI-X6515-LCD' },
   { id: 'tec_spark_go_2023', brandId: 'b9', modelName: 'Tecno Spark Go 2023', lcdScreenCode: 'UNI-X6515-LCD' },
   { id: 'tec_spark_10c', brandId: 'b9', modelName: 'Tecno Spark 10C', lcdScreenCode: 'UNI-X6515-LCD' },
@@ -759,14 +759,14 @@ export const phoneModels: PhoneModel[] = [
   { id: 'tec_camon12', brandId: 'b9', modelName: 'Tecno Camon 12', lcdScreenCode: 'UNI-X650-LCD' },
 
   // Box 7: UNI-X653-LCD
-  { id: 'tec_pop3plus', brandId: 'b9', modelName: 'Tecno Pop 3+', lcdScreenCode: 'UNI-X653-LCD' },
+  { id: 'tec_pop3plus', brandId: 'b9', modelName: 'Tecno Pop 3+', lcdScreenCode: 'UNI-X653-LCD' , imageUrl: 'https://papay.ma/2204-large_default/afficheur-tecno-pop-3-original-lcd-display-tecno-spark-bb2.jpg' },
   { id: 'tec_spark4_lite', brandId: 'b9', modelName: 'Tecno Spark 4 Lite', lcdScreenCode: 'UNI-X653-LCD' },
   { id: 'tec_spark_go_plus', brandId: 'b9', modelName: 'Tecno Spark Go+', lcdScreenCode: 'UNI-X653-LCD' },
 
   // Box 8: UNI-KE5-LCD
   { id: 'tec_spark_go_2020', brandId: 'b9', modelName: 'Tecno Spark Go 2020', lcdScreenCode: 'UNI-KE5-LCD' },
   { id: 'tec_spark_go_2021', brandId: 'b9', modelName: 'Tecno Spark Go 2021', lcdScreenCode: 'UNI-KE5-LCD' },
-  { id: 'tec_spark6go', brandId: 'b9', modelName: 'Tecno Spark 6 Go', lcdScreenCode: 'UNI-KE5-LCD' },
+  { id: 'tec_spark6go', brandId: 'b9', modelName: 'Tecno Spark 6 Go', lcdScreenCode: 'UNI-KE5-LCD' , imageUrl: 'https://papay.ma/2213-large_default/afficheur-tecno-spark-6-go-original-lcd-display-tecno-ke5-ke5j-ke5k.jpg' },
 
   // Box 9: UNI-X657-LCD
   { id: 'tec_hot10lite', brandId: 'b9', modelName: 'Tecno Hot 10 Lite', lcdScreenCode: 'UNI-X657-LCD' },
@@ -830,7 +830,7 @@ export const phoneModels: PhoneModel[] = [
   { id: 'tc24', brandId: 'b9', modelName: 'Tecno Camon 20 Pro (CK6n)', lcdScreenCode: 'TEC-C20-AMOLED' },
   { id: 'tc25', brandId: 'b9', modelName: 'Tecno Camon 20 Pro 5G (CK8n)', lcdScreenCode: 'TEC-C20-AMOLED' },
   { id: 'tc26', brandId: 'b9', modelName: 'Tecno Camon 20 Premier 5G (CK9n)', lcdScreenCode: 'TEC-C20-AMOLED' },
-  { id: 'tc27', brandId: 'b9', modelName: 'Tecno Pop 5 (BD2)', lcdScreenCode: 'TEC-BD2-LCD' },
+  { id: 'tc27', brandId: 'b9', modelName: 'Tecno Pop 5 (BD2)', lcdScreenCode: 'TEC-BD2-LCD' , imageUrl: 'https://papay.ma/2208-large_default/afficheur-tecno-pop-5-original-lcd-display-tecno-bd2.jpg' },
   { id: 'tc28', brandId: 'b9', modelName: 'Tecno Pop 5 Go (BD1)', lcdScreenCode: 'TEC-BD2-LCD' },
   { id: 'tc29', brandId: 'b9', modelName: 'Tecno Pop 5 LTE (BD6)', lcdScreenCode: 'TEC-BD6-LCD' },
   { id: 'tc30', brandId: 'b9', modelName: 'Tecno Pop 5 Pro (BD4)', lcdScreenCode: 'TEC-BD6-LCD' },
@@ -857,7 +857,7 @@ export const phoneModels: PhoneModel[] = [
   { id: 'itel_a05s', brandId: 'b10', modelName: 'Itel A05s', lcdScreenCode: 'UNI-X6515-LCD' },
   { id: 'itel_power55', brandId: 'b10', modelName: 'Itel Power 55', lcdScreenCode: 'UNI-X6515-LCD' },
   { id: 'itel_p55_5g', brandId: 'b10', modelName: 'Itel P55 5G', lcdScreenCode: 'UNI-X6515-LCD' },
-  { id: 'itel_a70', brandId: 'b10', modelName: 'Itel A70', lcdScreenCode: 'UNI-X6515-LCD', displayType: 'IPS LCD', screenSize: '6.6 inches', alternativeNames: 'itel a70, A665L, lcd compatible itel a70', repairDifficulty: 'متوسط' },
+  { id: 'itel_a70', brandId: 'b10', modelName: 'Itel A70', lcdScreenCode: 'UNI-X6515-LCD', displayType: 'IPS LCD', screenSize: '6.6 inches', alternativeNames: 'itel a70, A665L, lcd compatible itel a70', repairDifficulty: 'متوسط' , imageUrl: 'https://papay.ma/2364-large_default/afficheur-itel-a70-original-lcd-display-a665l.jpg' },
   { id: 'itel_s23', brandId: 'b10', modelName: 'Itel S23', lcdScreenCode: 'UNI-X6515-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.6 inches', alternativeNames: 'itel s23, S663L, lcd compatible itel s23', repairDifficulty: 'متوسط' },
 
   // Box 2: UNI-X6531-LCD
@@ -881,7 +881,7 @@ export const phoneModels: PhoneModel[] = [
   { id: 'itel_p36_pro_lite', brandId: 'b10', modelName: 'Itel P36 Pro Lite', lcdScreenCode: 'UNI-X657-LCD' },
   { id: 'itel_p36', brandId: 'b10', modelName: 'Itel P36', lcdScreenCode: 'UNI-X657-LCD' },
   { id: 'itel_p37', brandId: 'b10', modelName: 'Itel P37', lcdScreenCode: 'UNI-X657-LCD' },
-  { id: 'itel_vision1_plus', brandId: 'b10', modelName: 'Itel Vision 1+', lcdScreenCode: 'UNI-X657-LCD' },
+  { id: 'itel_vision1_plus', brandId: 'b10', modelName: 'Itel Vision 1+', lcdScreenCode: 'UNI-X657-LCD' , imageUrl: 'https://papay.ma/1775-large_default/afficheur-itel-vision-1-original-lcd-display-l6005.jpg' },
   { id: 'itel_vision1_pro', brandId: 'b10', modelName: 'Itel Vision 1 Pro', lcdScreenCode: 'UNI-X657-LCD' },
   { id: 'itel_vision2s', brandId: 'b10', modelName: 'Itel Vision 2S', lcdScreenCode: 'UNI-X657-LCD' },
 
@@ -890,7 +890,7 @@ export const phoneModels: PhoneModel[] = [
   { id: 'itel_p38', brandId: 'b10', modelName: 'Itel P38', lcdScreenCode: 'UNI-X668-LCD' },
 
   // Box 12: UNI-X689-LCD
-  { id: 'itel_p38_pro', brandId: 'b10', modelName: 'Itel P38 Pro', lcdScreenCode: 'UNI-X689-LCD' },
+  { id: 'itel_p38_pro', brandId: 'b10', modelName: 'Itel P38 Pro', lcdScreenCode: 'UNI-X689-LCD' , imageUrl: 'https://papay.ma/1785-large_default/afficheur-itel-p38-pro-original-lcd-display-p682l.jpg' },
   { id: 'itel_vision3_plus', brandId: 'b10', modelName: 'Itel Vision 3 Plus', lcdScreenCode: 'UNI-X689-LCD' },
 
   // Box 13: UNI-KG6K-LCD
@@ -973,9 +973,9 @@ export const phoneModels: PhoneModel[] = [
   // ==========================================
   // --- ADDITIONAL XIAOMI / REDMI / POCO ---
   // ==========================================
-  { id: 'xi_rn8', brandId: 'b4', modelName: 'Redmi Note 8', lcdScreenCode: 'XIA-RN8_8T-LCD', displayType: 'IPS LCD', screenSize: '6.3 inches', alternativeNames: 'M1908C3JH, M1908C3JG, ginkgo', batteryCode: 'BN46', repairDifficulty: 'متوسط' },
-  { id: 'xi_rn8t', brandId: 'b4', modelName: 'Redmi Note 8T', lcdScreenCode: 'XIA-RN8_8T-LCD', displayType: 'IPS LCD', screenSize: '6.3 inches', alternativeNames: 'M1908C3XG, willow', batteryCode: 'BN46', repairDifficulty: 'متوسط' },
-  { id: 'xi_rn7', brandId: 'b4', modelName: 'Redmi Note 7', lcdScreenCode: 'XIA-RN7_7P-LCD', displayType: 'IPS LCD', screenSize: '6.3 inches', alternativeNames: 'M1901F7G, lavender', batteryCode: 'BN4A', repairDifficulty: 'متوسط' },
+  { id: 'xi_rn8', brandId: 'b4', modelName: 'Redmi Note 8', lcdScreenCode: 'XIA-RN8_8T-LCD', displayType: 'IPS LCD', screenSize: '6.3 inches', alternativeNames: 'M1908C3JH, M1908C3JG, ginkgo', batteryCode: 'BN46', repairDifficulty: 'متوسط' , imageUrl: 'https://papay.ma/1119-large_default/afficheur-redmi-note-8-original-lcd-display-xiaomi-note-8-m1908c3jg-m1908c3ji.jpg' },
+  { id: 'xi_rn8t', brandId: 'b4', modelName: 'Redmi Note 8T', lcdScreenCode: 'XIA-RN8_8T-LCD', displayType: 'IPS LCD', screenSize: '6.3 inches', alternativeNames: 'M1908C3XG, willow', batteryCode: 'BN46', repairDifficulty: 'متوسط' , imageUrl: 'https://papay.ma/1547-large_default/afficheur-redmi-note-8t-original-lcd-display-xiaomi-note-8t-m1908c3xg.jpg' },
+  { id: 'xi_rn7', brandId: 'b4', modelName: 'Redmi Note 7', lcdScreenCode: 'XIA-RN7_7P-LCD', displayType: 'IPS LCD', screenSize: '6.3 inches', alternativeNames: 'M1901F7G, lavender', batteryCode: 'BN4A', repairDifficulty: 'متوسط' , imageUrl: 'https://papay.ma/2022-large_default/afficheur-redmi-note-7-pro-original-lcd-xiaomi-note-7-pro-m1901f7h-m1901f7g.jpg' },
   { id: 'xi_rn7pro', brandId: 'b4', modelName: 'Redmi Note 7 Pro', lcdScreenCode: 'XIA-RN7_7P-LCD', displayType: 'IPS LCD', screenSize: '6.3 inches', alternativeNames: 'M1901F7S, violet', batteryCode: 'BN4A', repairDifficulty: 'متوسط' },
   { id: 'xi_rn12_4g', brandId: 'b4', modelName: 'Redmi Note 12 4G', lcdScreenCode: 'XIA-RN13_12-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.67 inches', alternativeNames: '23021RAAEG, tapas', repairDifficulty: 'متوسط' },
   { id: 'xi_rn13_4g', brandId: 'b4', modelName: 'Redmi Note 13 4G', lcdScreenCode: 'XIA-RN13_12-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.67 inches', alternativeNames: '23129RAA4G, sapphire', repairDifficulty: 'متوسط' },
@@ -1013,10 +1013,10 @@ export const phoneModels: PhoneModel[] = [
   { id: 'hw_nova3i', brandId: 'b3', modelName: 'Huawei Nova 3i', lcdScreenCode: 'HW-NOVA3I-LCD', displayType: 'IPS LCD', screenSize: '6.3 inches', alternativeNames: 'INE-LX1, INE-LX2, P Smart+', repairDifficulty: 'متوسط' },
   { id: 'hw_p_smart_plus', brandId: 'b3', modelName: 'Huawei P Smart Plus', lcdScreenCode: 'HW-NOVA3I-LCD', displayType: 'IPS LCD', screenSize: '6.3 inches', alternativeNames: 'Nova 3i global', repairDifficulty: 'متوسط' },
   { id: 'hw_y7_2019', brandId: 'b3', modelName: 'Huawei Y7 (2019)', lcdScreenCode: 'HW-Y7_2019-LCD', displayType: 'IPS LCD', screenSize: '6.26 inches', alternativeNames: 'DUB-LX1, DUB-LX2, Y7 Prime 2019', repairDifficulty: 'متوسط' },
-  { id: 'hw_y7_prime_2019', brandId: 'b3', modelName: 'Huawei Y7 Prime (2019)', lcdScreenCode: 'HW-Y7_2019-LCD', displayType: 'IPS LCD', screenSize: '6.26 inches', alternativeNames: 'DUB-LX3, Y7 Pro 2019', repairDifficulty: 'متوسط' },
+  { id: 'hw_y7_prime_2019', brandId: 'b3', modelName: 'Huawei Y7 Prime (2019)', lcdScreenCode: 'HW-Y7_2019-LCD', displayType: 'IPS LCD', screenSize: '6.26 inches', alternativeNames: 'DUB-LX3, Y7 Pro 2019', repairDifficulty: 'متوسط' , imageUrl: 'https://papay.ma/2665-large_default/afficheur-huawei-y7-pro-2019-original-lcd-display-dub-lx1-dub-lx2.jpg' },
   { id: 'hw_y6_2019', brandId: 'b3', modelName: 'Huawei Y6 (2019)', lcdScreenCode: 'HW-Y6_2019-LCD', displayType: 'IPS LCD', screenSize: '6.09 inches', alternativeNames: 'MRD-LX1, MRD-LX2, Y6 Prime 2019', repairDifficulty: 'متوسط' },
   { id: 'hw_y6s', brandId: 'b3', modelName: 'Huawei Y6s', lcdScreenCode: 'HW-Y6_2019-LCD', displayType: 'IPS LCD', screenSize: '6.09 inches', alternativeNames: 'JAT-LX1, JAT-LX3', repairDifficulty: 'متوسط' },
-  { id: 'hon_x7b', brandId: 'b11', modelName: 'Honor X7b', lcdScreenCode: 'HON-X7B_HON90L-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.8 inches', alternativeNames: 'CLK-LX1, CLK-LX2, Honor X7b', repairDifficulty: 'متوسط' },
+  { id: 'hon_x7b', brandId: 'b11', modelName: 'Honor X7b', lcdScreenCode: 'HON-X7B_HON90L-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.8 inches', alternativeNames: 'CLK-LX1, CLK-LX2, Honor X7b', repairDifficulty: 'متوسط' , imageUrl: 'https://papay.ma/2657-large_default/afficheur-honor-x7b-huawei-original-oem-lcd-display-clk-lx1-clk-lx2-clk-lx3.jpg' },
   { id: 'hon_90_lite', brandId: 'b11', modelName: 'Honor 90 Lite', lcdScreenCode: 'HON-X7B_HON90L-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.7 inches', alternativeNames: 'CRT-LX1, CRT-LX2, CRT-LX3', repairDifficulty: 'متوسط' },
   { id: 'hon_200_lite', brandId: 'b11', modelName: 'Honor 200 Lite', lcdScreenCode: 'HON-200L-AMOLED', displayType: 'AMOLED', screenSize: '6.7 inches', alternativeNames: 'LLY-NX1, Honor 200 Lite', repairDifficulty: 'متوسط' },
   { id: 'hon_200', brandId: 'b11', modelName: 'Honor 200 (5G)', lcdScreenCode: 'HON-200-OLED', displayType: 'OLED (120Hz)', screenSize: '6.7 inches', alternativeNames: 'ELI-NX9, Honor 200 5G', repairDifficulty: 'صعب' },
@@ -1100,9 +1100,9 @@ export const phoneModels: PhoneModel[] = [
   { id: 'tec_camon30spro', brandId: 'b9', modelName: 'Tecno Camon 30S Pro', lcdScreenCode: 'TEC-CLA6-AMOLED', displayType: 'AMOLED (120Hz)', screenSize: '6.78 inches', alternativeNames: 'CLA6, Camon 30S Pro', screenProtectorCode: 'TEC-C30SP-GLASS', repairDifficulty: 'متوسط' },
 
   // --- HONOR BUDGET (X5/X6/X7/X8/X9) ---
-  { id: 'hon_x5plus', brandId: 'b11', modelName: 'Honor X5 Plus', lcdScreenCode: 'HON-X5P-LCD', displayType: 'TFT LCD (90Hz)', screenSize: '6.56 inches', alternativeNames: 'WOD-LX1, WOD-LX2, WOD-LX3, X5 Plus', screenProtectorCode: 'HON-X5P-GLASS', repairDifficulty: 'سهل' },
+  { id: 'hon_x5plus', brandId: 'b11', modelName: 'Honor X5 Plus', lcdScreenCode: 'HON-X5P-LCD', displayType: 'TFT LCD (90Hz)', screenSize: '6.56 inches', alternativeNames: 'WOD-LX1, WOD-LX2, WOD-LX3, X5 Plus', screenProtectorCode: 'HON-X5P-GLASS', repairDifficulty: 'سهل' , imageUrl: 'https://papay.ma/2659-large_default/afficheur-honor-x5-plus-original-huawei-oem-lcd-display-wod-lx1-wod-lx2-wod-lx3.jpg' },
   { id: 'hon_x5cplus', brandId: 'b11', modelName: 'Honor X5c Plus', lcdScreenCode: 'HON-X5CP-LCD', displayType: 'TFT LCD (90Hz)', screenSize: '6.74 inches', alternativeNames: 'NLA-LX1, X5c Plus', screenProtectorCode: 'HON-X5CP-GLASS', repairDifficulty: 'سهل' },
-  { id: 'hon_x6a', brandId: 'b11', modelName: 'Honor X6a', lcdScreenCode: 'HON-X6A-LCD', displayType: 'TFT LCD (90Hz)', screenSize: '6.56 inches', alternativeNames: 'WDY-LX1, WDY-LX2, X6a', screenProtectorCode: 'HON-X6A-GLASS', repairDifficulty: 'سهل' },
+  { id: 'hon_x6a', brandId: 'b11', modelName: 'Honor X6a', lcdScreenCode: 'HON-X6A-LCD', displayType: 'TFT LCD (90Hz)', screenSize: '6.56 inches', alternativeNames: 'WDY-LX1, WDY-LX2, X6a', screenProtectorCode: 'HON-X6A-GLASS', repairDifficulty: 'سهل' , imageUrl: 'https://papay.ma/1936-large_default/afficheur-honor-x6a-huawei-oem-original-lcd-display-wdy-lx1.jpg' },
   { id: 'hon_x6b', brandId: 'b11', modelName: 'Honor X6b', lcdScreenCode: 'HON-X6B-LCD', displayType: 'TFT LCD (90Hz)', screenSize: '6.56 inches', alternativeNames: 'JDY-LX1, JDY-LX2, X6b', screenProtectorCode: 'HON-X6B-GLASS', repairDifficulty: 'سهل' },
   { id: 'hon_x6c', brandId: 'b11', modelName: 'Honor X6c', lcdScreenCode: 'HON-X6C-LCD', displayType: 'TFT LCD (90Hz)', screenSize: '6.61 inches', alternativeNames: 'NIC-LX1, NIC-LX2, NIC-LX3, X6c', screenProtectorCode: 'HON-X6C-GLASS', repairDifficulty: 'سهل' },
   { id: 'hon_x7c', brandId: 'b11', modelName: 'Honor X7c', lcdScreenCode: 'HON-X7C_200SMART-LCD', displayType: 'IPS LCD (90Hz)', screenSize: '6.77 inches', alternativeNames: 'ALT-NX1, X7c, Honor 200 Smart 5G', screenProtectorCode: 'HON-X7C-GLASS', repairDifficulty: 'سهل' },

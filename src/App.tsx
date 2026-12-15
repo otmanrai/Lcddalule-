@@ -109,6 +109,12 @@ function ScreenFallback({ label }: { label?: string }) {
   );
 }
 
+
+/** Real photo (Papay) when available, otherwise the generated local thumbnail. */
+function modelImage(model: PhoneModel): string {
+  return model.imageUrl || `/models/${model.id}.svg`;
+}
+
 const updateFaviconAndTouchIcon = (faviconUrl?: string, appIconUrl?: string) => {
   if (typeof window === 'undefined') return;
   if (faviconUrl) {
@@ -2549,13 +2555,13 @@ function ModelSelectScreen({ brand, allPhoneModels, searchQuery, setSearchQuery,
                   <div 
                     onClick={(e) => {
                       e.stopPropagation();
-                      setLightboxImage(model.imageUrl || null);
+                      setLightboxImage(modelImage(model));
                       setLightboxTitle(model.modelName);
                     }}
                     className="w-12 h-12 rounded-lg bg-obsidian shrink-0 border border-midnight-teal flex items-center justify-center overflow-hidden cursor-pointer hover:border-cyber-cyan/60 transition-all active:scale-95 shadow-md"
                     title={language === 'ar' ? 'عرض الصورة بالحجم الكامل' : 'View full image'}
                   >
-                    <img src={model.imageUrl} className="w-full h-full object-contain p-0.5" alt={model.modelName} loading="lazy" />
+                    <img src={modelImage(model)} className="w-full h-full object-contain p-0.5" alt={model.modelName} loading="lazy" />
                   </div>
                 ) : (
                   <div className="w-12 h-12 rounded-lg bg-obsidian flex items-center justify-center border border-midnight-teal text-gray-green shrink-0">
@@ -2820,12 +2826,12 @@ function ResultsScreen({ selectedModel, compatibleModels, category, onBack, onAd
         <div className="flex flex-col gap-4 border-b border-midnight-teal/50 pb-6">
           <div className="flex items-start gap-4">
             <div 
-              onClick={() => { if (selectedModel?.imageUrl) { setLightboxImage(selectedModel.imageUrl); setLightboxTitle(selectedModel.modelName); } }}
+              onClick={() => { if (selectedModel) { setLightboxImage(modelImage(selectedModel)); setLightboxTitle(selectedModel.modelName); } }}
               className={`w-20 h-20 bg-obsidian rounded-xl border border-midnight-teal flex items-center justify-center overflow-hidden shrink-0 group relative shadow-md transition-all ${selectedModel?.imageUrl ? 'cursor-pointer hover:border-cyber-cyan/50 active:scale-95' : ''}`}
               title={selectedModel?.imageUrl ? (language === 'ar' ? 'عرض الصورة بالحجم الكامل' : 'View full image') : undefined}
             >
               {selectedModel?.imageUrl ? (
-                <img src={selectedModel.imageUrl} className="w-full h-full object-contain p-1" alt={selectedModel.modelName} />
+                <img src={modelImage(selectedModel)} className="w-full h-full object-contain p-1" alt={selectedModel.modelName} />
               ) : (
                 <Smartphone size={40} className="text-cyber-cyan opacity-80" />
               )}
@@ -3153,7 +3159,7 @@ function ResultsScreen({ selectedModel, compatibleModels, category, onBack, onAd
                           className="w-10 h-10 bg-obsidian rounded-lg border border-midnight-teal flex items-center justify-center overflow-hidden shrink-0 cursor-pointer hover:border-cyber-cyan transition-all active:scale-95 shadow-sm"
                           title={language === 'ar' ? 'عرض الصورة بالحجم الكامل' : 'View full image'}
                         >
-                          <img src={model.imageUrl} className="w-full h-full object-contain p-0.5" alt={model.modelName} loading="lazy" />
+                          <img src={modelImage(model)} className="w-full h-full object-contain p-0.5" alt={model.modelName} loading="lazy" />
                         </div>
                       ) : (
                         <div className="w-10 h-10 bg-obsidian rounded-lg border border-midnight-teal flex items-center justify-center text-gray-green shrink-0">
@@ -5698,17 +5704,17 @@ function GlobalSearchScreen({ allPhoneModels, brands, language, t, onViewCompati
                       {/* Interactive Image or Fallback */}
                       <div 
                         onClick={(e) => {
-                          if (model.imageUrl) {
+                          if (modelImage(model)) {
                             e.stopPropagation();
                             setLightboxImage(model.imageUrl || null);
                             setLightboxTitle(model.modelName);
                           }
                         }}
                         className={`w-12 h-12 bg-obsidian rounded-2xl flex items-center justify-center overflow-hidden border border-midnight-teal flex-shrink-0 relative transition-all ${model.imageUrl ? 'cursor-pointer hover:border-cyber-cyan/60 active:scale-95 shadow-md' : ''}`}
-                        title={model.imageUrl ? (language === 'ar' ? 'عرض الصورة بالحجم الكامل' : 'View full image') : undefined}
+                        title={language === 'ar' ? 'عرض الصورة بالحجم الكامل' : 'View full image'}
                       >
                         {model.imageUrl ? (
-                          <img src={model.imageUrl} alt={model.modelName} loading="lazy" className="w-full h-full object-contain p-0.5" />
+                          <img src={modelImage(model)} alt={model.modelName} loading="lazy" className="w-full h-full object-contain p-0.5" />
                         ) : (
                           <Smartphone size={22} className="text-gray-green" />
                         )}
