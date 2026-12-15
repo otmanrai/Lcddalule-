@@ -82,6 +82,10 @@ import {
 import type { Screen, Category } from './lib/constants';
 import { categoryConfigs } from './lib/constants';
 import { translations } from './lib/translations';
+import { BrandLogo, SafeBrandLogo } from './components/BrandLogos';
+import { NavButton } from './components/NavButton';
+import { SettingsToggle, SettingsItem } from './components/SettingsControls';
+
 
 export default function App() {
   return (
@@ -2244,83 +2248,6 @@ function CompatibilityFlowScreen({
   );
 }
 
-function BrandLogo({ brand, textClassName = "font-black text-sm" }: { brand: Brand; textClassName?: string }) {
-  const [logoFailed, setLogoFailed] = useState(false);
-  
-  const getBrandColorStyles = (brandName: string) => {
-    const name = brandName.toLowerCase();
-    if (name.includes('samsung')) return 'bg-blue-950/20 text-blue-300 border-blue-500/20';
-    if (name.includes('apple')) return 'bg-slate-900 border-midnight-teal text-slate-100';
-    if (name.includes('huawei')) return 'bg-rose-950/20 text-rose-300 border-rose-500/20';
-    if (name.includes('xiaomi')) return 'bg-orange-950/20 text-orange-300 border-orange-500/20';
-    if (name.includes('oppo')) return 'bg-emerald-950/20 text-emerald-300 border-emerald-500/20';
-    if (name.includes('vivo')) return 'bg-sky-950/20 text-sky-300 border-sky-500/20';
-    if (name.includes('realme')) return 'bg-amber-950/20 text-amber-300 border-amber-500/20';
-    if (name.includes('honor')) return 'bg-purple-950/20 text-purple-300 border-purple-500/20';
-    return 'bg-slate-950/20 text-slate-300 border-midnight-teal';
-  };
-
-  const initial = brand.name.charAt(0).toUpperCase();
-
-  return (
-    <div className={`w-11 h-11 rounded-2xl flex items-center justify-center border shadow-sm transition-all overflow-hidden p-1.5 shrink-0 group-hover:scale-105 group-hover:shadow-md ${getBrandColorStyles(brand.name)}`}>
-      {brand.logoUrl && !logoFailed ? (
-        <img 
-          src={brand.logoUrl} 
-          className="w-full h-full object-contain" 
-          alt="" 
-          referrerPolicy="no-referrer"
-          onError={() => setLogoFailed(true)} 
-        />
-      ) : (
-        <span className={textClassName}>{initial}</span>
-      )}
-    </div>
-  );
-}
-
-function SafeBrandLogo({ brand, className = "w-5 h-5 rounded object-contain grayscale opacity-50 shrink-0", textClassName = "text-[9px] font-black" }: { brand: Brand | undefined; className?: string; textClassName?: string }) {
-  const [logoFailed, setLogoFailed] = useState(false);
-  
-  useEffect(() => {
-    setLogoFailed(false);
-  }, [brand?.id]);
-
-  if (!brand) {
-    return <Smartphone className={className.split(' ').filter(c => c.startsWith('w-') || c.startsWith('h-') || c.includes('shrink')).join(' ') + " text-sky-500"} />;
-  }
-
-  const getBrandColorStyles = (brandName: string) => {
-    const name = brandName.toLowerCase();
-    if (name.includes('samsung')) return 'bg-blue-50 text-blue-600 border-blue-100';
-    if (name.includes('apple')) return 'bg-slate-50 text-slate-800 border-slate-200';
-    if (name.includes('huawei')) return 'bg-rose-50 text-rose-600 border-rose-100';
-    if (name.includes('xiaomi')) return 'bg-orange-50 text-orange-600 border-orange-100';
-    if (name.includes('oppo')) return 'bg-emerald-50 text-emerald-600 border-emerald-100';
-    if (name.includes('vivo')) return 'bg-sky-50 text-sky-600 border-sky-100';
-    if (name.includes('realme')) return 'bg-amber-50 text-amber-600 border-amber-200';
-    if (name.includes('honor')) return 'bg-purple-50 text-purple-600 border-purple-100';
-    return 'bg-slate-50 text-slate-600 border-slate-100';
-  };
-
-  const initial = brand.name.charAt(0).toUpperCase();
-
-  return (
-    <div className={`flex items-center justify-center border rounded font-black shrink-0 ${className} ${getBrandColorStyles(brand.name)}`}>
-      {brand.logoUrl && !logoFailed ? (
-        <img 
-          src={brand.logoUrl} 
-          className="w-[90%] h-[90%] object-contain rounded-sm" 
-          alt={brand.name} 
-          referrerPolicy="no-referrer"
-          onError={() => setLogoFailed(true)} 
-        />
-      ) : (
-        <span className={textClassName}>{initial}</span>
-      )}
-    </div>
-  );
-}
 
 function BrandSelectScreen({ 
   searchQuery, 
@@ -3704,29 +3631,6 @@ function AddSuggestionModal({ onClose, onAdd }: any) {
   );
 }
 
-function NavButton({ icon, active, label, onClick }: { icon: React.ReactNode, active: boolean, label: string, onClick?: () => void }) {
-  return (
-    <button 
-      onClick={onClick}
-      type="button"
-      aria-label={label}
-      aria-current={active ? 'page' : undefined}
-      className={`relative flex flex-col items-center justify-center px-2 py-2.5 min-h-[48px] min-w-[56px] rounded-2xl transition-all duration-200 cursor-pointer active:scale-95 ${
-        active 
-          ? 'bg-cyber-cyan/15 text-cyber-cyan glow-cyan-sm font-bold' 
-          : 'text-gray-green hover:text-slate-100 hover:bg-white/5'
-      }`}
-    >
-      {active && (
-        <span aria-hidden="true" className="absolute top-1.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-cyber-cyan" />
-      )}
-      <div className={`transition-transform duration-200 ${active ? 'scale-110' : ''}`} aria-hidden="true">
-        {icon}
-      </div>
-      <span className="text-[10px] font-black mt-1 tracking-tight leading-none whitespace-nowrap" aria-hidden="true">{label}</span>
-    </button>
-  );
-}
 
 function SettingsPage({ profile, language, onChangeLanguage, onBack, onNavigate, isAdmin, allPhoneModels, brands, googleAds, onSaveGoogleAds, appBranding, onSaveAppBranding, isPremium, onSubscribe, onInstallApp }: any) {
   const [isDarkMode, setIsDarkMode] = useState(false);
@@ -5372,47 +5276,6 @@ function AIAssistantScreen({ onBack, initialPrompt, onClearInitialPrompt }: any)
   );
 }
 
-function SettingsToggle({ icon, title, desc, value, onChange }: any) {
-  return (
-    <div className="flex items-center gap-4 p-5">
-      <div className="w-10 h-10 bg-obsidian border border-midnight-teal text-cyber-cyan rounded-xl flex items-center justify-center shrink-0">
-        {icon}
-      </div>
-      <div className="flex-1 rtl:text-right ltr:text-left min-w-0">
-        <h4 className="text-sm font-bold text-slate-100 truncate">{title}</h4>
-        {desc && <p className="text-[10px] text-gray-green leading-tight block truncate">{desc}</p>}
-      </div>
-      <button 
-        onClick={() => onChange(!value)}
-        type="button"
-        role="switch"
-        aria-checked={value}
-        aria-label={title}
-        className={`w-12 h-7 min-w-[48px] min-h-[28px] rounded-full relative transition-colors shrink-0 cursor-pointer active:scale-95 ${value ? 'bg-cyber-cyan glow-cyan-sm' : 'bg-midnight-teal'}`}
-      >
-        <span
-          aria-hidden="true"
-          className={`absolute top-1/2 -translate-y-1/2 start-[3px] w-5 h-5 bg-white rounded-full shadow-sm pointer-events-none transition-transform duration-200 ease-out ${value ? 'translate-x-[22px] rtl:-translate-x-[22px]' : 'translate-x-0'}`}
-        />
-      </button>
-    </div>
-  );
-}
-
-function SettingsItem({ icon, title, desc, onClick }: any) {
-  return (
-    <button onClick={onClick} className="w-full flex items-center gap-4 p-5 hover:bg-obsidian/45 transition-colors border-b border-midnight-teal/20 text-right">
-      <div className="w-10 h-10 bg-obsidian border border-midnight-teal text-cyber-cyan rounded-xl flex items-center justify-center shrink-0">
-        {icon}
-      </div>
-      <div className="flex-1 text-right min-w-0">
-        <h4 className="text-sm font-bold text-slate-100 truncate">{title}</h4>
-        <p className="text-[10px] text-gray-green tracking-tight truncate">{desc}</p>
-      </div>
-      <ChevronRight size={16} className="text-gray-green shrink-0" />
-    </button>
-  );
-}
 
 function GlobalSearchScreen({ allPhoneModels, brands, language, t, onViewCompatibility, onExpandModel, onBack, initialQuery, onClearInitialQuery, onOpenAiWithQuery }: any) {
   const [searchWord, setSearchWord] = useState(initialQuery || '');
