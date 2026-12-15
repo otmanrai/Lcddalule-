@@ -1,4 +1,6 @@
-const CACHE_NAME = 'lcd-dalule-android-v3';
+// Version-driven cache: bumping APP_VERSION invalidates old caches automatically.
+const APP_VERSION = '1.1.0';
+const CACHE_NAME = 'lcd-dalule-android-' + APP_VERSION;
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',

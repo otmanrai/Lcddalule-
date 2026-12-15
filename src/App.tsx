@@ -57,6 +57,7 @@ import {
   Clock
 } from 'lucide-react';
 import { brands, phoneModels, Brand, PhoneModel, CommunitySuggestion, getCategoryCode, formatDisplayCode } from './data';
+import { APP_VERSION } from './lib/version';
 import Markdown from 'react-markdown';
 // Heavy screens are loaded lazily to keep the initial bundle small and fast on mobile networks.
 const ComparatorScreen = lazy(() => import('./components/ComparatorScreen'));
@@ -4578,7 +4579,7 @@ function SettingsPage({ profile, language, onChangeLanguage, onBack, onNavigate,
           <h3 className="text-[10px] font-bold text-gray-green uppercase tracking-widest px-2 text-right">حول تطبيق LCD DALULE</h3>
           <div className="bg-obsidian/80 rounded-[25px] overflow-hidden border border-midnight-teal divide-y divide-midnight-teal/50">
             <div className="p-4 flex justify-between items-center">
-              <span className="text-xs font-bold text-slate-100">LCD DALULE v1.0.0</span>
+              <span className="text-xs font-bold text-slate-100">LCD DALULE v{APP_VERSION}</span>
               <span className="text-[10px] font-bold text-gray-green">اسم التطبيق</span>
             </div>
             <div className="p-4 flex justify-between items-center">
