@@ -169,7 +169,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
             {!profile ? (
               <button 
                 onClick={() => {
-                  localStorage.removeItem('guest_mode');
+                  localStorage.setItem('guest_mode', 'false');
                   window.location.reload();
                 }} 
                 className="text-[10px] font-bold text-emerald-300 uppercase bg-emerald-950/40 border border-emerald-500/20 px-3 py-1 rounded-full flex items-center gap-1 cursor-pointer"
@@ -181,7 +181,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
               <button 
                 onClick={() => {
                   logout();
-                  localStorage.removeItem('guest_mode');
+                  localStorage.setItem('guest_mode', 'false');
                 }} 
                 className="text-[10px] font-bold text-rose-300 uppercase bg-rose-950/40 border border-rose-500/20 px-3 py-1 rounded-full flex items-center gap-1 cursor-pointer"
               >

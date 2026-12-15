@@ -363,13 +363,39 @@ export function HomeScreen({ onSelectCategory, onNavigateComparator, onNavigateL
               <FileText size={10} />
               <span>robots.txt</span>
             </a>
-            <button
-              onClick={() => onNavigateLegal('NOT_FOUND')}
-              className="px-2.5 py-1 bg-obsidian/40 hover:bg-rose-500/20 border border-rose-500/30 rounded-lg text-rose-300 hover:text-rose-100 transition-all flex items-center gap-1 cursor-pointer"
-            >
-              <AlertTriangle size={10} />
-              <span>{isAr ? 'صفحة 404 (تجربة)' : 'Test 404 Page'}</span>
-            </button>
+          </div>
+
+          {/* Editorial guides (static, crawlable content pages) */}
+          <div className="mt-3 pt-3 border-t border-midnight-teal/20">
+            <p className="text-[10px] font-black text-slate-200 mb-2 text-center">
+              {isAr ? '📚 أدلة ومقالات مفيدة لفنيي الصيانة' : '📚 Useful guides for repair technicians'}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <a
+                href="/guides/"
+                className="px-2.5 py-1 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-cyber-cyan hover:text-white transition-all"
+              >
+                {isAr ? 'كل الأدلة' : 'All guides'}
+              </a>
+              <a
+                href="/guides/how-to-use.html"
+                className="px-2.5 py-1 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-gray-green hover:text-white transition-all"
+              >
+                {isAr ? 'كيف تستخدم التطبيق؟' : 'How to use'}
+              </a>
+              <a
+                href="/guides/faq.html"
+                className="px-2.5 py-1 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-gray-green hover:text-white transition-all"
+              >
+                {isAr ? 'الأسئلة الشائعة' : 'FAQ'}
+              </a>
+              <a
+                href="/guides/screen-codes-explained.html"
+                className="px-2.5 py-1 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-gray-green hover:text-white transition-all"
+              >
+                {isAr ? 'شرح أكواد الشاشات' : 'Screen codes explained'}
+              </a>
+            </div>
           </div>
 
           <div className="text-center mt-3 text-[9px] text-gray-green/60 font-mono tracking-wider font-extrabold uppercase">

@@ -439,8 +439,10 @@ function AppContent() {
   const [modelMetadata, setModelMetadata] = useState<Record<string, { imageUrl: string }>>({});
   const [userVotes, setUserVotes] = useState<Record<string, boolean>>({}); // suggestionId -> isLike
   const [showAddModal, setShowAddModal] = useState(false);
+  // Public browsing by default (important for SEO/AdSense reviewers and visitors).
+  // Only an explicit login request ('false') shows the login screen.
   const [guestMode, setGuestMode] = useState<boolean>(() => {
-    return localStorage.getItem('guest_mode') === 'true';
+    return localStorage.getItem('guest_mode') !== 'false';
   });
   const [showLimitModal, setShowLimitModal] = useState(false);
   const [limitExceededType, setLimitExceededType] = useState<'GUEST' | 'MEMBER'>('GUEST');
@@ -653,11 +655,7 @@ function AppContent() {
 
   const handleSetGuestMode = (val: boolean) => {
     setGuestMode(val);
-    if (val) {
-      localStorage.setItem('guest_mode', 'true');
-    } else {
-      localStorage.removeItem('guest_mode');
-    }
+    localStorage.setItem('guest_mode', val ? 'true' : 'false');
   };
 
   // Sync suggestions from Firestore
@@ -1094,7 +1092,7 @@ function AppContent() {
               searchUsageList={searchUsageList}
               onUpgradeClick={() => navigateTo('SETTINGS')}
               onLoginClick={() => {
-                localStorage.removeItem('guest_mode');
+                localStorage.setItem('guest_mode', 'false');
                 window.location.reload();
               }}
               googleAds={googleAds}
@@ -1413,7 +1411,7 @@ function AppContent() {
                   <button
                     onClick={() => {
                       setShowLimitModal(false);
-                      localStorage.removeItem('guest_mode');
+                      localStorage.setItem('guest_mode', 'false');
                       window.location.reload();
                     }}
                     className="w-full py-3 bg-[#4A7BFF] hover:bg-blue-600 text-white font-black rounded-2xl text-xs tracking-wide shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
@@ -1425,7 +1423,7 @@ function AppContent() {
                     onClick={() => {
                       setShowLimitModal(false);
                       setGuestMode(false);
-                      localStorage.removeItem('guest_mode');
+                      localStorage.setItem('guest_mode', 'false');
                     }}
                     className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl text-xs transition-colors cursor-pointer"
                   >
