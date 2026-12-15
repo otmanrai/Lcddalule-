@@ -74,6 +74,7 @@ import {
   setDoc, 
   serverTimestamp, 
   getDoc,
+  getDocs,
   deleteDoc,
   updateDoc
 } from 'firebase/firestore';
@@ -224,10 +225,13 @@ function AppContent() {
     };
   });
 
+  // One-shot read (a long-lived onSnapshot listener here kept a connection open
+  // for the whole session and delayed page-load completion metrics).
   useEffect(() => {
-    const docRef = doc(db, 'settings', 'app_branding');
-    const unsubscribe = onSnapshot(docRef, (docSnap) => {
-      if (docSnap.exists()) {
+    let active = true;
+    getDoc(doc(db, 'settings', 'app_branding'))
+      .then((docSnap) => {
+        if (!active || !docSnap.exists()) return;
         const data = docSnap.data();
         setAppBranding({
           appIconUrl: data.appIconUrl || '',
@@ -235,21 +239,28 @@ function AppContent() {
         });
         localStorage.setItem('app_branding_offline_fallback', JSON.stringify(data));
         updateFaviconAndTouchIcon(data.faviconUrl, data.appIconUrl);
-      }
-    }, (error) => {
-      console.warn("Error subscribing to app_branding settings:", error);
-    });
-    return unsubscribe;
+      })
+      .catch((error) => console.warn("Error loading app_branding settings:", error));
+    return () => { active = false; };
   }, []);
 
   const handleSaveAppBranding = async (newBranding: any) => {
     try {
       const docRef = doc(db, 'settings', 'app_branding');
-      await setDoc(docRef, {
+      const next = {
         ...newBranding,
         updatedAt: Date.now(),
         updatedBy: user?.email || 'admin'
+      };
+      await setDoc(docRef, next);
+      // Reflect the change immediately since the settings screen no longer
+      // relies on a live Firestore listener.
+      setAppBranding({
+        appIconUrl: next.appIconUrl || '',
+        faviconUrl: next.faviconUrl || ''
       });
+      localStorage.setItem('app_branding_offline_fallback', JSON.stringify(next));
+      updateFaviconAndTouchIcon(next.faviconUrl, next.appIconUrl);
       return true;
     } catch (e: any) {
       console.error("Failed to save App Branding", e);
@@ -274,18 +285,18 @@ function AppContent() {
     };
   });
 
+  // One-shot read (no long-lived listener on first page view).
   useEffect(() => {
-    const docRef = doc(db, 'settings', 'google_ads');
-    const unsubscribe = onSnapshot(docRef, (docSnap) => {
-      if (docSnap.exists()) {
+    let active = true;
+    getDoc(doc(db, 'settings', 'google_ads'))
+      .then((docSnap) => {
+        if (!active || !docSnap.exists()) return;
         const data = docSnap.data();
         setGoogleAds(data);
         localStorage.setItem('google_ads_offline_fallback', JSON.stringify(data));
-      }
-    }, (error) => {
-      console.warn("Error subscribing to google_ads settings:", error);
-    });
-    return unsubscribe;
+      })
+      .catch((error) => console.warn("Error loading google_ads settings:", error));
+    return () => { active = false; };
   }, []);
 
   // Set up dynamic routing & deep-linking for Search Engine Robots & Users
@@ -412,11 +423,14 @@ function AppContent() {
   const handleSaveGoogleAds = async (newAds: any) => {
     try {
       const docRef = doc(db, 'settings', 'google_ads');
-      await setDoc(docRef, {
+      const next = {
         ...newAds,
         updatedAt: Date.now(),
         updatedBy: user?.email || 'admin'
-      });
+      };
+      await setDoc(docRef, next);
+      setGoogleAds(next);
+      localStorage.setItem('google_ads_offline_fallback', JSON.stringify(next));
       return true;
     } catch (e: any) {
       console.error("Failed to save Ads", e);
@@ -655,48 +669,54 @@ function AppContent() {
     localStorage.setItem('guest_mode', val ? 'true' : 'false');
   };
 
-  // Sync suggestions from Firestore
+  // One-shot load of community suggestions; a live listener is attached only
+  // while the Community screen is open (below).
   useEffect(() => {
+    let active = true;
+    getDocs(query(collection(db, 'suggestions'), orderBy('createdAt', 'desc')))
+      .then((snapshot) => {
+        if (!active) return;
+        setSuggestions(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as CommunitySuggestion)));
+      })
+      .catch((error) => console.warn("Error loading suggestions:", error));
+    return () => { active = false; };
+  }, []);
+
+  // Live updates only while the user is actually on the Community screen.
+  useEffect(() => {
+    if (currentScreen !== 'COMMUNITY') return;
     const q = query(collection(db, 'suggestions'), orderBy('createdAt', 'desc'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as CommunitySuggestion));
-      setSuggestions(data);
-    }, (error) => {
-      console.warn("Error subscribing to suggestions:", error);
-    });
+      setSuggestions(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as CommunitySuggestion)));
+    }, (error) => console.warn("Error subscribing to suggestions:", error));
     return unsubscribe;
-  }, []);
+  }, [currentScreen]);
 
-  // Sync model metadata from Firestore
+  // One-shot load of model metadata (uploaded photos).
   useEffect(() => {
-    const q = query(collection(db, 'model_metadata'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data: Record<string, { imageUrl: string }> = {};
-      snapshot.docs.forEach(doc => {
-        data[doc.id] = { imageUrl: doc.data().imageUrl };
-      });
-      setModelMetadata(data);
-    }, (error) => {
-      console.warn("Error subscribing to model metadata:", error);
-    });
-    return unsubscribe;
+    let active = true;
+    getDocs(collection(db, 'model_metadata'))
+      .then((snapshot) => {
+        if (!active) return;
+        const data: Record<string, { imageUrl: string }> = {};
+        snapshot.docs.forEach(doc => { data[doc.id] = { imageUrl: doc.data().imageUrl }; });
+        setModelMetadata(data);
+      })
+      .catch((error) => console.warn("Error loading model metadata:", error));
+    return () => { active = false; };
   }, []);
 
-  // Sync AI-generated hardware models from Firestore 'ai_models' (DeepSeek Studio)
+  // One-shot load of AI-generated hardware models from Firestore 'ai_models' (DeepSeek Studio)
   const [cloudAiModels, setCloudAiModels] = useState<PhoneModel[]>([]);
   useEffect(() => {
-    try {
-      const q = query(collection(db, 'ai_models'));
-      const unsubscribe = onSnapshot(q, (snapshot) => {
-        const list = snapshot.docs.map(d => ({ id: d.id, ...d.data() } as PhoneModel));
-        setCloudAiModels(list);
-      }, (error) => {
-        console.warn("Error subscribing to ai_models:", error);
-      });
-      return unsubscribe;
-    } catch (e) {
-      console.warn("Could not setup ai_models listener:", e);
-    }
+    let active = true;
+    getDocs(collection(db, 'ai_models'))
+      .then((snapshot) => {
+        if (!active) return;
+        setCloudAiModels(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as PhoneModel)));
+      })
+      .catch((error) => console.warn("Error loading ai_models:", error));
+    return () => { active = false; };
   }, []);
 
   // Fetch user votes (perform one-shot getDoc calls to avoid N continuous onSnapshot listeners that cause rate limit errors)
@@ -1159,7 +1179,10 @@ function AppContent() {
               compatibleModels={compatibleModels}
               category={selectedCategory}
               onBack={() => navigateTo('COMPATIBILITY_FLOW')}
-              onAddImage={addImageToModel}
+              onAddImage={async (modelId: string, imageUrl: string) => {
+                await addImageToModel(modelId, imageUrl);
+                setModelMetadata(prev => ({ ...prev, [modelId]: { imageUrl } }));
+              }}
               isAdmin={user?.email === 'dracola.33@gmail.com' || profile?.role === 'admin' || profile?.isAdmin || profile?.email === 'dracola.33@gmail.com'}
               googleAds={googleAds}
               isPremium={isSubscribedComputed}
