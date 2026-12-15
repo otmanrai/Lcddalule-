@@ -50,6 +50,8 @@ function page(title: string, description: string, canonicalPath: string, body: s
 <link rel="canonical" href="${BASE}${canonicalPath}">
 <link rel="stylesheet" href="/guides/style.css">
 <meta name="robots" content="index, follow">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1522797161972650"
+     crossorigin="anonymous"></script>
 </head>
 <body>
 <header>
