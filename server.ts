@@ -672,8 +672,11 @@ ${urlsXml.trim()}
           res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
         } else if (filePath.match(/\.(woff|woff2|eot|ttf|otf)$/)) {
           res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-        } else if (filePath.endsWith('manifest.json') || filePath.endsWith('sw.js')) {
-          res.setHeader('Cache-Control', 'public, max-age=86400'); // Cache PWA configurations for 1 day
+        } else if (filePath.endsWith('manifest.json')) {
+          res.setHeader('Cache-Control', 'public, max-age=86400'); // Cache PWA manifest for 1 day
+        } else if (filePath.endsWith('sw.js')) {
+          // Service worker must be revalidated immediately so clients pick up new versions
+          res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
         }
       }
     })); 
@@ -694,6 +697,8 @@ ${urlsXml.trim()}
           html = html.replace(/<meta\s+property=["']twitter:url["'][^>]*>/i, `<meta property="twitter:url" content="${canonicalUrl}" />`);
           html = html.replace(/<link\s+rel=["']amphtml["'][^>]*>/i, `<link rel="amphtml" href="${origin}/amp.html" />`);
 
+          // HTML shell must always be revalidated so new hashed assets are discovered immediately
+          res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
           res.send(html);
         } else {
           res.status(404).send("Not found");

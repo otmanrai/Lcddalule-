@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lcd-dalule-android-v1';
+const CACHE_NAME = 'lcd-dalule-android-v2';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -34,6 +34,22 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   // Only cache same-origin resources
   if (url.origin !== self.location.origin) return;
+
+  // Navigations (opening the app): network-first so users see new versions immediately,
+  // falling back to cache only when offline.
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, networkResponse.clone());
+          });
+        }
+        return networkResponse;
+      }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
