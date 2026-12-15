@@ -58,7 +58,6 @@ import {
 } from 'lucide-react';
 import { brands, phoneModels, Brand, PhoneModel, CommunitySuggestion, getCategoryCode, formatDisplayCode } from './data';
 import { APP_VERSION } from './lib/version';
-import Markdown from 'react-markdown';
 // Heavy screens are loaded lazily to keep the initial bundle small and fast on mobile networks.
 const ComparatorScreen = lazy(() => import('./components/ComparatorScreen'));
 const LegalPage = lazy(() => import('./components/LegalPages'));
@@ -83,25 +82,23 @@ import { OperationType, handleFirestoreError } from './lib/firestoreError';
 import type { Screen, Category } from './lib/constants';
 import { categoryConfigs } from './lib/constants';
 import { translations } from './lib/translations';
-import { BrandLogo, SafeBrandLogo } from './components/BrandLogos';
 import { NavButton } from './components/NavButton';
-import { SettingsToggle, SettingsItem } from './components/SettingsControls';
-import { SettingsPage } from './components/SettingsPage';
-import { GoogleAdBanner } from './components/GoogleAdBanner';
-import { ResultsScreen } from './components/ResultsScreen';
 import { modelImage } from './lib/modelImage';
 import { getCompatibleModels } from './lib/compatibility';
-import { GlobalSearchScreen } from './components/GlobalSearchScreen';
-import { AIAssistantScreen } from './components/AIAssistantScreen';
-import { AddSuggestionModal } from './components/AddSuggestionModal';
-import { BrandSelectScreen } from './components/BrandSelectScreen';
-import { CommunityPage } from './components/CommunityPage';
-import { CompatibilityFlowScreen } from './components/CompatibilityFlowScreen';
 import { HomeScreen } from './components/HomeScreen';
-import { LoginScreen } from './components/LoginScreen';
-import { ModelSelectScreen } from './components/ModelSelectScreen';
-import { CategoryCard } from './components/CategoryCard';
 import { PrintCheatSheetView } from './components/PrintCheatSheetView';
+
+// Code-split screens: loaded only when first opened, keeping the initial bundle small.
+const SettingsPage = lazy(() => import('./components/SettingsPage').then(m => ({ default: m.SettingsPage })));
+const ResultsScreen = lazy(() => import('./components/ResultsScreen').then(m => ({ default: m.ResultsScreen })));
+const GlobalSearchScreen = lazy(() => import('./components/GlobalSearchScreen').then(m => ({ default: m.GlobalSearchScreen })));
+const AIAssistantScreen = lazy(() => import('./components/AIAssistantScreen').then(m => ({ default: m.AIAssistantScreen })));
+const AddSuggestionModal = lazy(() => import('./components/AddSuggestionModal').then(m => ({ default: m.AddSuggestionModal })));
+const BrandSelectScreen = lazy(() => import('./components/BrandSelectScreen').then(m => ({ default: m.BrandSelectScreen })));
+const CommunityPage = lazy(() => import('./components/CommunityPage').then(m => ({ default: m.CommunityPage })));
+const CompatibilityFlowScreen = lazy(() => import('./components/CompatibilityFlowScreen').then(m => ({ default: m.CompatibilityFlowScreen })));
+const LoginScreen = lazy(() => import('./components/LoginScreen').then(m => ({ default: m.LoginScreen })));
+const ModelSelectScreen = lazy(() => import('./components/ModelSelectScreen').then(m => ({ default: m.ModelSelectScreen })));
 
 
 export default function App() {
@@ -150,7 +147,7 @@ const updateFaviconAndTouchIcon = (faviconUrl?: string, appIconUrl?: string) => 
 
 
 function AppContent() {
-  const { user, profile, loading } = useAuth();
+  const { user, profile } = useAuth();
   const [guestIsSubscribed, setGuestIsSubscribed] = useState(() => {
     return localStorage.getItem('guest_is_subscribed') === 'true';
   });
@@ -979,47 +976,13 @@ function AppContent() {
 
   const compatibleModels = getCompatibleModels(allPhoneModels, currentSelectedModel, selectedCategory);
 
-  if (loading) {
-    return (
-      <div className="flex flex-col h-[100dvh] bg-obsidian items-center justify-center px-6 relative overflow-hidden font-sans" dir={language === 'ar' ? 'rtl' : 'ltr'}>
-        {/* Soft, beautiful background light-beam ambient gradients to enhance visual weight immediately */}
-        <div className="absolute top-[-25%] left-[-25%] w-[90%] h-[90%] bg-cyber-cyan/5 rounded-full blur-[90px]" />
-        <div className="absolute bottom-[-25%] right-[-25%] w-[90%] h-[90%] bg-cyber-cyan/5 rounded-full blur-[90px]" />
-
-        <div className="z-10 text-center flex flex-col items-center max-w-[320px] animate-pulse">
-          {/* Smooth, lightweight SVG Logo - renders immediately in sub-milliseconds without network dependencies */}
-          <div className="relative w-24 h-24 mb-6">
-            <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' className="w-full h-full filter drop-shadow-[0_4px_12px_rgba(0,210,210,0.30)]">
-              <rect x='20' y='15' width='40' height='70' rx='8' fill='none' stroke='#00D2D2' strokeWidth='6' transform='rotate(15 40 50)' />
-              <rect x='40' y='15' width='40' height='70' rx='8' fill='none' stroke='#FFFFFF' strokeWidth='6' transform='rotate(-15 60 50)' />
-            </svg>
-          </div>
-          
-          <h1 className="text-3xl font-black text-white tracking-widest leading-none mb-1">LCD DALULE</h1>
-          <h2 className="text-xs font-black text-cyber-cyan uppercase tracking-widest mb-3 font-mono">Screen Matching System</h2>
-          
-          <div className="h-[2px] w-12 bg-gradient-to-r from-transparent via-cyber-cyan to-transparent mb-4 font-sans"></div>
-          
-          <h3 className="text-sm font-bold text-slate-200 leading-relaxed mb-1">
-            {language === 'ar' ? 'دليل الشاشات والمطابقات الهندسية' : 'Hardware Parts Compatibility Guide'}
-          </h3>
-          <p className="text-[10px] text-gray-green font-medium">
-            {language === 'ar' ? 'أكبر تجمع وتكامل لفنيي صيانة الهواتف الذكية' : 'The ultimate workspace for smartphone repair technicians'}
-          </p>
-
-          <div className="flex items-center gap-2.5 mt-8 bg-slate-teal border border-midnight-teal px-4.5 py-2.5 rounded-full shadow-lg backdrop-blur-sm">
-            <div className="w-3.5 h-3.5 border-2 border-cyber-cyan/20 border-t-cyber-cyan rounded-full animate-spin"></div>
-            <span className="text-[11px] text-slate-200 font-bold leading-none tracking-wide">
-              {language === 'ar' ? 'جاري مزامنة قاعدة البيانات والترقيات...' : 'Syncing database and optimizations...'}
-            </span>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   if (!user && !guestMode) {
-    return <LoginScreen onGuestAccess={() => handleSetGuestMode(true)} language={language} t={t} appBranding={appBranding} />;
+    return (
+      <Suspense fallback={<div className="flex h-[100dvh] items-center justify-center bg-obsidian"><ScreenFallback /></div>}>
+        <LoginScreen onGuestAccess={() => handleSetGuestMode(true)} language={language} t={t} appBranding={appBranding} />
+      </Suspense>
+    );
   }
 
   if (isPrinting) {
@@ -1341,7 +1304,11 @@ function AppContent() {
           </Suspense>
         </AnimatePresence>
 
-        {showAddModal && <AddSuggestionModal onClose={() => setShowAddModal(false)} onAdd={addSuggestion} />}
+        {showAddModal && (
+          <Suspense fallback={null}>
+            <AddSuggestionModal onClose={() => setShowAddModal(false)} onAdd={addSuggestion} />
+          </Suspense>
+        )}
       </main>
 
       {/* Floating Bottom Navigation */}
