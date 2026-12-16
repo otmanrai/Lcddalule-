@@ -225,9 +225,14 @@ function AppContent() {
     };
   });
 
+  // Firestore collections/settings are loaded once the visitor leaves the home
+  // screen. No Firestore request is made on first paint, keeping load metrics clean.
+  const [cloudCollectionsLoaded, setCloudCollectionsLoaded] = useState(false);
+
   // One-shot read (a long-lived onSnapshot listener here kept a connection open
   // for the whole session and delayed page-load completion metrics).
   useEffect(() => {
+    if (!cloudCollectionsLoaded) return;
     let active = true;
     getDoc(doc(db, 'settings', 'app_branding'))
       .then((docSnap) => {
@@ -242,7 +247,7 @@ function AppContent() {
       })
       .catch((error) => console.warn("Error loading app_branding settings:", error));
     return () => { active = false; };
-  }, []);
+  }, [cloudCollectionsLoaded]);
 
   const handleSaveAppBranding = async (newBranding: any) => {
     try {
@@ -287,6 +292,7 @@ function AppContent() {
 
   // One-shot read (no long-lived listener on first page view).
   useEffect(() => {
+    if (!cloudCollectionsLoaded) return;
     let active = true;
     getDoc(doc(db, 'settings', 'google_ads'))
       .then((docSnap) => {
@@ -297,7 +303,7 @@ function AppContent() {
       })
       .catch((error) => console.warn("Error loading google_ads settings:", error));
     return () => { active = false; };
-  }, []);
+  }, [cloudCollectionsLoaded]);
 
   // Set up dynamic routing & deep-linking for Search Engine Robots & Users
   useEffect(() => {
@@ -669,9 +675,29 @@ function AppContent() {
     localStorage.setItem('guest_mode', val ? 'true' : 'false');
   };
 
+  // Load cloud collections on first navigation or first user interaction.
+  // Keeps first paint free of Firestore work while preserving the features.
+  useEffect(() => {
+    if (cloudCollectionsLoaded) return;
+    if (currentScreen !== 'HOME') {
+      setCloudCollectionsLoaded(true);
+      return;
+    }
+    const enable = () => setCloudCollectionsLoaded(true);
+    window.addEventListener('pointerdown', enable, { once: true });
+    window.addEventListener('keydown', enable, { once: true });
+    window.addEventListener('scroll', enable, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', enable);
+      window.removeEventListener('keydown', enable);
+      window.removeEventListener('scroll', enable);
+    };
+  }, [currentScreen, cloudCollectionsLoaded]);
+
   // One-shot load of community suggestions; a live listener is attached only
   // while the Community screen is open (below).
   useEffect(() => {
+    if (!cloudCollectionsLoaded) return;
     let active = true;
     getDocs(query(collection(db, 'suggestions'), orderBy('createdAt', 'desc')))
       .then((snapshot) => {
@@ -680,20 +706,21 @@ function AppContent() {
       })
       .catch((error) => console.warn("Error loading suggestions:", error));
     return () => { active = false; };
-  }, []);
+  }, [cloudCollectionsLoaded]);
 
   // Live updates only while the user is actually on the Community screen.
   useEffect(() => {
-    if (currentScreen !== 'COMMUNITY') return;
+    if (!cloudCollectionsLoaded || currentScreen !== 'COMMUNITY') return;
     const q = query(collection(db, 'suggestions'), orderBy('createdAt', 'desc'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       setSuggestions(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as CommunitySuggestion)));
     }, (error) => console.warn("Error subscribing to suggestions:", error));
     return unsubscribe;
-  }, [currentScreen]);
+  }, [cloudCollectionsLoaded, currentScreen]);
 
   // One-shot load of model metadata (uploaded photos).
   useEffect(() => {
+    if (!cloudCollectionsLoaded) return;
     let active = true;
     getDocs(collection(db, 'model_metadata'))
       .then((snapshot) => {
@@ -704,11 +731,12 @@ function AppContent() {
       })
       .catch((error) => console.warn("Error loading model metadata:", error));
     return () => { active = false; };
-  }, []);
+  }, [cloudCollectionsLoaded]);
 
   // One-shot load of AI-generated hardware models from Firestore 'ai_models' (DeepSeek Studio)
   const [cloudAiModels, setCloudAiModels] = useState<PhoneModel[]>([]);
   useEffect(() => {
+    if (!cloudCollectionsLoaded) return;
     let active = true;
     getDocs(collection(db, 'ai_models'))
       .then((snapshot) => {
@@ -717,7 +745,7 @@ function AppContent() {
       })
       .catch((error) => console.warn("Error loading ai_models:", error));
     return () => { active = false; };
-  }, []);
+  }, [cloudCollectionsLoaded]);
 
   // Fetch user votes (perform one-shot getDoc calls to avoid N continuous onSnapshot listeners that cause rate limit errors)
   useEffect(() => {
