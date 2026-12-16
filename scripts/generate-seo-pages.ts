@@ -12,7 +12,7 @@ const esc = (s: string) => String(s ?? '')
 const brandSlug: Record<string, string> = {
   Samsung: 'samsung', Apple: 'apple', Huawei: 'huawei', Xiaomi: 'xiaomi', Oppo: 'oppo',
   Vivo: 'vivo', Realme: 'realme', Infinix: 'infinix', Tecno: 'tecno', Itel: 'itel',
-  HONOR: 'honor', OnePlus: 'oneplus', Google: 'google',
+  HONOR: 'honor', OnePlus: 'oneplus', Google: 'google', ZTE: 'zte',
 };
 
 const style = `:root{--ink:#0f2b33;--muted:#5a6f74;--cyan:#00a3a3;--bg:#f6f9f9}
