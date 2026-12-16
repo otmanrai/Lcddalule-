@@ -3,7 +3,6 @@ import { motion } from 'motion/react';
 import { Smartphone, Cpu, ShieldAlert, Battery, Sparkles, Info, Search, Download, ChevronRight, Mail, Shield, FileText, ExternalLink, AlertTriangle } from 'lucide-react';
 import { CategoryCard } from './CategoryCard';
 import { GoogleAdBanner } from './GoogleAdBanner';
-import { signInWithGoogle } from '../lib/firebase';
 
 export function HomeScreen({ onSelectCategory, onNavigateComparator, onNavigateLegal, onSearchQueryClick, onPrintPdfClick, t, profile, user, searchUsageList = [], onUpgradeClick, onLoginClick, googleAds, isPremium, appBranding, onInstallApp }: any) {
   const isAr = !t.appName.includes("Compatibility");

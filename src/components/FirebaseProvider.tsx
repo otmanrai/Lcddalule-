@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
-import { doc, onSnapshot } from 'firebase/firestore';
-import { auth, db } from '../lib/firebase';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from '../lib/firebaseApp';
 
 interface UserProfile {
   id: string;
@@ -16,7 +15,7 @@ interface UserProfile {
 }
 
 interface AuthContextType {
-  user: FirebaseUser | null;
+  user: any;
   profile: UserProfile | null;
   loading: boolean;
 }
@@ -26,7 +25,7 @@ const AuthContext = createContext<AuthContextType>({ user: null, profile: null, 
 export const useAuth = () => useContext(AuthContext);
 
 export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<FirebaseUser | null>(null);
+  const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -55,32 +54,45 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   }, []);
 
+  // Profile data uses Firestore; load the Firestore SDK only when a user is signed in.
   useEffect(() => {
-    if (user) {
-      const profileSafetyTimer = setTimeout(() => {
-        setLoading(false);
-      }, 2000);
+    if (!user) return;
+    let cancelled = false;
+    let unsubscribeProfile: (() => void) | undefined;
+    const profileSafetyTimer = setTimeout(() => setLoading(false), 2000);
 
-      const unsubscribeProfile = onSnapshot(
-        doc(db, 'users', user.uid),
-        (doc) => {
-          clearTimeout(profileSafetyTimer);
-          if (doc.exists()) {
-            setProfile(doc.data() as UserProfile);
-          }
-          setLoading(false);
-        },
-        (err) => {
-          clearTimeout(profileSafetyTimer);
-          console.warn("Firestore user profile snapshot error:", err);
-          setLoading(false);
-        }
-      );
-      return () => {
-        clearTimeout(profileSafetyTimer);
-        unsubscribeProfile();
-      };
-    }
+    (async () => {
+      try {
+        const [{ doc, onSnapshot }, { db }] = await Promise.all([
+          import('firebase/firestore'),
+          import('../lib/firebase'),
+        ]);
+        if (cancelled) return;
+        unsubscribeProfile = onSnapshot(
+          doc(db, 'users', user.uid),
+          (docSnap) => {
+            if (cancelled) return;
+            if (docSnap.exists()) {
+              setProfile(docSnap.data() as UserProfile);
+            }
+            setLoading(false);
+          },
+          (err) => {
+            console.warn("Firestore user profile snapshot error:", err);
+            setLoading(false);
+          },
+        );
+      } catch (err) {
+        console.warn("Could not load Firestore profile:", err);
+        if (!cancelled) setLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(profileSafetyTimer);
+      if (unsubscribeProfile) unsubscribeProfile();
+    };
   }, [user]);
 
   return (

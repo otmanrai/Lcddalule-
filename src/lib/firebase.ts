@@ -1,19 +1,15 @@
-import { initializeApp } from 'firebase/app';
 import { 
-  getAuth, 
   GoogleAuthProvider, 
   signInWithPopup, 
-  onAuthStateChanged, 
-  User as FirebaseUser,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   updateProfile
 } from 'firebase/auth';
 import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, onSnapshot, writeBatch, increment, serverTimestamp, Timestamp } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
+import { app, auth } from './firebaseApp';
 
-const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
+export { auth };
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 
 const googleProvider = new GoogleAuthProvider();

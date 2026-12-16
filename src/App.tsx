@@ -63,21 +63,6 @@ const ComparatorScreen = lazy(() => import('./components/ComparatorScreen'));
 const LegalPage = lazy(() => import('./components/LegalPages'));
 const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
 import { FirebaseProvider, useAuth } from './components/FirebaseProvider';
-import { signInWithGoogle, logout, subscribeUser, db, addImageToModel, signInWithEmail, signUpWithEmail, auth } from './lib/firebase';
-import { 
-  collection, 
-  onSnapshot, 
-  query, 
-  orderBy, 
-  doc, 
-  runTransaction, 
-  setDoc, 
-  serverTimestamp, 
-  getDoc,
-  getDocs,
-  deleteDoc,
-  updateDoc
-} from 'firebase/firestore';
 import { OperationType, handleFirestoreError } from './lib/firestoreError';
 
 import type { Screen, Category } from './lib/constants';
@@ -234,30 +219,33 @@ function AppContent() {
   useEffect(() => {
     if (!cloudCollectionsLoaded) return;
     let active = true;
-    getDoc(doc(db, 'settings', 'app_branding'))
-      .then((docSnap) => {
-        if (!active || !docSnap.exists()) return;
-        const data = docSnap.data();
+    (async () => {
+      try {
+        const cloud = await import('./lib/cloud');
+        const data = await cloud.loadSetting('app_branding');
+        if (!active || !data) return;
         setAppBranding({
           appIconUrl: data.appIconUrl || '',
           faviconUrl: data.faviconUrl || ''
         });
         localStorage.setItem('app_branding_offline_fallback', JSON.stringify(data));
         updateFaviconAndTouchIcon(data.faviconUrl, data.appIconUrl);
-      })
-      .catch((error) => console.warn("Error loading app_branding settings:", error));
+      } catch (error) {
+        console.warn("Error loading app_branding settings:", error);
+      }
+    })();
     return () => { active = false; };
   }, [cloudCollectionsLoaded]);
 
   const handleSaveAppBranding = async (newBranding: any) => {
     try {
-      const docRef = doc(db, 'settings', 'app_branding');
       const next = {
         ...newBranding,
         updatedAt: Date.now(),
         updatedBy: user?.email || 'admin'
       };
-      await setDoc(docRef, next);
+      const cloud = await import('./lib/cloud');
+      await cloud.saveSetting('app_branding', next);
       // Reflect the change immediately since the settings screen no longer
       // relies on a live Firestore listener.
       setAppBranding({
@@ -294,14 +282,17 @@ function AppContent() {
   useEffect(() => {
     if (!cloudCollectionsLoaded) return;
     let active = true;
-    getDoc(doc(db, 'settings', 'google_ads'))
-      .then((docSnap) => {
-        if (!active || !docSnap.exists()) return;
-        const data = docSnap.data();
+    (async () => {
+      try {
+        const cloud = await import('./lib/cloud');
+        const data = await cloud.loadSetting('google_ads');
+        if (!active || !data) return;
         setGoogleAds(data);
         localStorage.setItem('google_ads_offline_fallback', JSON.stringify(data));
-      })
-      .catch((error) => console.warn("Error loading google_ads settings:", error));
+      } catch (error) {
+        console.warn("Error loading google_ads settings:", error);
+      }
+    })();
     return () => { active = false; };
   }, [cloudCollectionsLoaded]);
 
@@ -428,13 +419,13 @@ function AppContent() {
 
   const handleSaveGoogleAds = async (newAds: any) => {
     try {
-      const docRef = doc(db, 'settings', 'google_ads');
       const next = {
         ...newAds,
         updatedAt: Date.now(),
         updatedBy: user?.email || 'admin'
       };
-      await setDoc(docRef, next);
+      const cloud = await import('./lib/cloud');
+      await cloud.saveSetting('google_ads', next);
       setGoogleAds(next);
       localStorage.setItem('google_ads_offline_fallback', JSON.stringify(next));
       return true;
@@ -596,7 +587,8 @@ function AppContent() {
       if (activeVisitId) {
         // Session exists, update the last active screen and heartbeat
         try {
-          await updateDoc(doc(db, 'visits', activeVisitId), {
+          const cloud = await import('./lib/cloud');
+          await cloud.updateVisit(activeVisitId, {
             lastScreen: screenInfo,
             lastActive: Date.now(),
             userName: profile?.displayName || user.displayName || 'عضو مسجل'
@@ -610,9 +602,8 @@ function AppContent() {
         // Create a new visit session doc in firestore
         try {
           const sessionMeta = getSessionMeta();
-          const visitRef = doc(collection(db, 'visits'));
-          await setDoc(visitRef, {
-            id: visitRef.id,
+          const cloud = await import('./lib/cloud');
+          const visitId = await cloud.createVisit({
             userId: user.uid,
             userEmail: user.email || '',
             userName: profile?.displayName || user.displayName || 'عضو مسجل',
@@ -631,7 +622,7 @@ function AppContent() {
             timestamp: Date.now(),
             lastActive: Date.now()
           });
-          sessionStorage.setItem('active_visit_id', visitRef.id);
+          sessionStorage.setItem('active_visit_id', visitId);
         } catch (e) {
           handleFirestoreError(e, OperationType.CREATE, 'visits');
         }
@@ -699,37 +690,54 @@ function AppContent() {
   useEffect(() => {
     if (!cloudCollectionsLoaded) return;
     let active = true;
-    getDocs(query(collection(db, 'suggestions'), orderBy('createdAt', 'desc')))
-      .then((snapshot) => {
-        if (!active) return;
-        setSuggestions(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as CommunitySuggestion)));
-      })
-      .catch((error) => console.warn("Error loading suggestions:", error));
+    (async () => {
+      try {
+        const cloud = await import('./lib/cloud');
+        const list = await cloud.loadSuggestions();
+        if (active) setSuggestions(list);
+      } catch (error) {
+        console.warn("Error loading suggestions:", error);
+      }
+    })();
     return () => { active = false; };
   }, [cloudCollectionsLoaded]);
 
   // Live updates only while the user is actually on the Community screen.
   useEffect(() => {
     if (!cloudCollectionsLoaded || currentScreen !== 'COMMUNITY') return;
-    const q = query(collection(db, 'suggestions'), orderBy('createdAt', 'desc'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      setSuggestions(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as CommunitySuggestion)));
-    }, (error) => console.warn("Error subscribing to suggestions:", error));
-    return unsubscribe;
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+    (async () => {
+      try {
+        const cloud = await import('./lib/cloud');
+        if (!active) return;
+        unsubscribe = cloud.subscribeSuggestions(
+          (list) => setSuggestions(list),
+          (error) => console.warn("Error subscribing to suggestions:", error),
+        );
+      } catch (error) {
+        console.warn("Error subscribing to suggestions:", error);
+      }
+    })();
+    return () => {
+      active = false;
+      if (unsubscribe) unsubscribe();
+    };
   }, [cloudCollectionsLoaded, currentScreen]);
 
   // One-shot load of model metadata (uploaded photos).
   useEffect(() => {
     if (!cloudCollectionsLoaded) return;
     let active = true;
-    getDocs(collection(db, 'model_metadata'))
-      .then((snapshot) => {
-        if (!active) return;
-        const data: Record<string, { imageUrl: string }> = {};
-        snapshot.docs.forEach(doc => { data[doc.id] = { imageUrl: doc.data().imageUrl }; });
-        setModelMetadata(data);
-      })
-      .catch((error) => console.warn("Error loading model metadata:", error));
+    (async () => {
+      try {
+        const cloud = await import('./lib/cloud');
+        const data = await cloud.loadModelMetadata();
+        if (active) setModelMetadata(data);
+      } catch (error) {
+        console.warn("Error loading model metadata:", error);
+      }
+    })();
     return () => { active = false; };
   }, [cloudCollectionsLoaded]);
 
@@ -738,16 +746,19 @@ function AppContent() {
   useEffect(() => {
     if (!cloudCollectionsLoaded) return;
     let active = true;
-    getDocs(collection(db, 'ai_models'))
-      .then((snapshot) => {
-        if (!active) return;
-        setCloudAiModels(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as PhoneModel)));
-      })
-      .catch((error) => console.warn("Error loading ai_models:", error));
+    (async () => {
+      try {
+        const cloud = await import('./lib/cloud');
+        const list = await cloud.loadAiModels();
+        if (active) setCloudAiModels(list);
+      } catch (error) {
+        console.warn("Error loading ai_models:", error);
+      }
+    })();
     return () => { active = false; };
   }, [cloudCollectionsLoaded]);
 
-  // Fetch user votes (perform one-shot getDoc calls to avoid N continuous onSnapshot listeners that cause rate limit errors)
+  // Fetch user votes in parallel (one-shot reads).
   useEffect(() => {
     if (!user || suggestions.length === 0) {
       setUserVotes({});
@@ -755,29 +766,15 @@ function AppContent() {
     }
 
     let isMounted = true;
-
-    const fetchVotes = async () => {
-      const votesMap: Record<string, boolean> = {};
+    (async () => {
       try {
-        // Fetch matching suggestions' votes in parallel using getDoc
-        await Promise.all(
-          suggestions.map(async (s) => {
-            const voteRef = doc(db, 'suggestions', s.id, 'votes', user.uid);
-            const docSnap = await getDoc(voteRef);
-            if (isMounted && docSnap.exists()) {
-              votesMap[s.id] = docSnap.data().isLike;
-            }
-          })
-        );
-        if (isMounted) {
-          setUserVotes(votesMap);
-        }
+        const cloud = await import('./lib/cloud');
+        const votesMap = await cloud.loadUserVotes(suggestions.map((s) => s.id), user.uid);
+        if (isMounted) setUserVotes(votesMap);
       } catch (err) {
         console.error("Error fetching user votes:", err);
       }
-    };
-
-    fetchVotes();
+    })();
 
     return () => {
       isMounted = false;
@@ -872,66 +869,9 @@ function AppContent() {
 
   const voteForSuggestion = async (suggestionId: string, isLike: boolean) => {
     if (!user) return;
-
-    const voteRef = doc(db, 'suggestions', suggestionId, 'votes', user.uid);
-    const suggestionRef = doc(db, 'suggestions', suggestionId);
-
     try {
-      await runTransaction(db, async (transaction) => {
-        const voteSnap = await transaction.get(voteRef);
-        const suggestionSnap = await transaction.get(suggestionRef);
-
-        if (!suggestionSnap.exists()) return;
-
-        const data = suggestionSnap.data();
-        let newLikes = data.likesCount || 0;
-        let newDislikes = data.dislikesCount || 0;
-
-        if (voteSnap.exists()) {
-          const prevIsLike = voteSnap.data().isLike;
-          if (prevIsLike === isLike) {
-            // User clicked the identical option again.
-            // Under existing security rules, we don't allow delete operations.
-            // So we gracefully do nothing and exit without throwing an error!
-            return;
-          } else {
-            // Flipping the vote (changing choice)
-            if (isLike) {
-              // Changed from Dislike to Like
-              newLikes += 1;
-              newDislikes = Math.max(0, newDislikes - 1);
-            } else {
-              // Changed from Like to Dislike
-              newDislikes += 1;
-              newLikes = Math.max(0, newLikes - 1);
-            }
-          }
-        } else {
-          // New vote
-          if (isLike) {
-            newLikes += 1;
-          } else {
-            newDislikes += 1;
-          }
-        }
-
-        // Threshold: 50 likes AND likes > dislikes
-        const approved = newLikes > 50 && newLikes > newDislikes;
-
-        transaction.set(voteRef, {
-          userId: user.uid,
-          suggestionId,
-          isLike,
-          createdAt: Date.now()
-        });
-
-        transaction.update(suggestionRef, {
-          likesCount: newLikes,
-          dislikesCount: newDislikes,
-          isApproved: approved || data.isApproved
-        });
-      });
-
+      const cloud = await import('./lib/cloud');
+      await cloud.voteForSuggestion(suggestionId, isLike, user.uid);
       // Update local state after successful transaction
       setUserVotes((prev) => ({
         ...prev,
@@ -947,7 +887,8 @@ function AppContent() {
     if (!isAdmin) return;
     if (!window.confirm(language === 'ar' ? 'هل أنت متأكد من حذف هذا الاقتراح نهائياً؟' : 'Are you sure you want to delete this suggestion?')) return;
     try {
-      await deleteDoc(doc(db, 'suggestions', suggestionId));
+      const cloud = await import('./lib/cloud');
+      await cloud.removeSuggestion(suggestionId);
       alert(language === 'ar' ? 'تم الحذف بنجاح.' : 'Deleted successfully.');
     } catch (e: any) {
       console.error("Delete failed:", e);
@@ -958,9 +899,8 @@ function AppContent() {
   const toggleApproveSuggestion = async (suggestionId: string, currentStatus: boolean) => {
     if (!isAdmin) return;
     try {
-      await updateDoc(doc(db, 'suggestions', suggestionId), {
-        isApproved: !currentStatus
-      });
+      const cloud = await import('./lib/cloud');
+      await cloud.setSuggestionApproved(suggestionId, !currentStatus);
       alert(language === 'ar' ? 'تم تحديث حالة الموافقة.' : 'Approval status updated.');
     } catch (e: any) {
       console.error("Toggle approval failed:", e);
@@ -971,9 +911,7 @@ function AppContent() {
   const addSuggestion = async (brand: string, model: string, code: string, imageUrl?: string) => {
     if (!user) return;
 
-    const newSuggestionRef = doc(collection(db, 'suggestions'));
     const newSuggestion = {
-      id: newSuggestionRef.id,
       brand,
       model,
       suggestedCompatibleCode: code,
@@ -987,7 +925,9 @@ function AppContent() {
     };
 
     try {
-      await setDoc(newSuggestionRef, newSuggestion);
+      const cloud = await import('./lib/cloud');
+      const id = await cloud.createSuggestion(newSuggestion);
+      setSuggestions((prev) => [{ ...newSuggestion, id } as CommunitySuggestion, ...prev]);
       setShowAddModal(false);
     } catch (e) {
       console.error("Failed to add suggestion:", e);
@@ -1208,7 +1148,8 @@ function AppContent() {
               category={selectedCategory}
               onBack={() => navigateTo('COMPATIBILITY_FLOW')}
               onAddImage={async (modelId: string, imageUrl: string) => {
-                await addImageToModel(modelId, imageUrl);
+                const cloud = await import('./lib/cloud');
+                await cloud.uploadModelImage(modelId, imageUrl);
                 setModelMetadata(prev => ({ ...prev, [modelId]: { imageUrl } }));
               }}
               isAdmin={user?.email === 'dracola.33@gmail.com' || profile?.role === 'admin' || profile?.isAdmin || profile?.email === 'dracola.33@gmail.com'}
