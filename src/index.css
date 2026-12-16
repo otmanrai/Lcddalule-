@@ -6,16 +6,92 @@
   --font-display: "Cairo", "Space Grotesk", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Premium Dark Cyan/Teal Slate Color Palette */
-  --color-obsidian: #021419;
-  --color-slate-teal: #0A262D;
-  --color-midnight-teal: #143B45;
-  --color-cyber-cyan: #00D2D2;
-  /* Lightened from #7C989E for WCAG AA contrast on dark teal backgrounds */
-  --color-gray-green: #9DB8BE;
+  /* Semantic palette: legacy utilities now resolve through the theme tokens
+     below, so existing screens automatically adopt the refined dark palette. */
+  --color-obsidian: var(--app-bg);
+  --color-slate-teal: var(--app-surface);
+  --color-midnight-teal: var(--app-border);
+  --color-cyber-cyan: var(--app-accent);
+  --color-gray-green: var(--app-muted);
 
   /* Safe-area aware bottom offset for the floating navigation bar */
   --spacing-nav-offset: calc(6rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------------------------------------------------------------------------
+   Design tokens — "Optical Calm"
+   Dark ("Obsidian") is the default; Home uses data-theme="light" ("Porcelain").
+   --------------------------------------------------------------------------- */
+:root {
+  --app-bg: #051114;
+  --app-bg-soft: #07171A;
+  --app-surface: #0A2228;
+  --app-surface-2: #0E2C33;
+  --app-border: #173D44;
+  --app-hairline: rgba(255,255,255,.075);
+  --app-ink: #EAF7F5;
+  --app-ink-2: #CFEDEA;
+  --app-muted: #9DB8BE;
+  --app-accent: #2DE2C4;
+  --app-accent-2: #57E6FF;
+  --app-on-accent: #062019;
+  --app-nav-label-active: #2DE2C4;
+  --app-nav-pill-bg: linear-gradient(145deg,#2DE2C4,#57E6FF);
+  --app-nav-pill-ink: #062019;
+  --app-mint-soft: rgba(45,226,196,.12);
+  --app-amber: #F2C062;
+  --app-amber-soft: rgba(242,192,98,.12);
+  --app-violet: #A497FF;
+  --app-violet-soft: rgba(164,151,255,.12);
+  --app-blue: #58A6FF;
+  --app-blue-soft: rgba(88,166,255,.12);
+  --app-good: #73EBA9;
+  --app-card-grad: linear-gradient(145deg, rgba(255,255,255,.065), rgba(255,255,255,.025));
+  --app-card-shadow: 0 12px 34px rgba(0,0,0,.35);
+  --app-nav-bg: rgba(10,34,40,.86);
+  --app-nav-border: rgba(255,255,255,.08);
+  --app-nav-shadow: 0 18px 44px rgba(0,0,0,.5);
+  --app-field-bg: rgba(255,255,255,.045);
+  --app-field-border: rgba(255,255,255,.08);
+  --app-chip-bg: rgba(255,255,255,.045);
+  --app-chip-border: rgba(255,255,255,.075);
+  --app-home-bg: radial-gradient(300px 220px at 105% -5%, rgba(45,226,196,.14), transparent 70%), radial-gradient(320px 260px at -15% 108%, rgba(47,145,255,.12), transparent 72%), linear-gradient(180deg,#07171A 0%,#051114 100%);
+}
+
+[data-theme="light"] {
+  --app-bg: #F4F8F7;
+  --app-bg-soft: #F7FBFA;
+  --app-surface: #FFFFFF;
+  --app-surface-2: #F1F6F6;
+  --app-border: #DCE8E6;
+  --app-hairline: rgba(12,43,49,.075);
+  --app-ink: #0C2B31;
+  --app-ink-2: #36575C;
+  --app-muted: #66848A;
+  --app-accent: #0B7C7B;
+  --app-accent-2: #0EA5A4;
+  --app-on-accent: #FFFFFF;
+  --app-nav-label-active: #0B7C7B;
+  --app-nav-pill-bg: linear-gradient(145deg,#0F8E8D,#12ADA9);
+  --app-nav-pill-ink: #FFFFFF;
+  --app-mint-soft: #E7F8F5;
+  --app-amber: #B87A1E;
+  --app-amber-soft: #FFF5E5;
+  --app-violet: #7A68F0;
+  --app-violet-soft: #F0EDFF;
+  --app-blue: #2C7FC7;
+  --app-blue-soft: #EAF4FF;
+  --app-good: #1E9C74;
+  --app-card-grad: linear-gradient(145deg,#FFFFFF,#FBFDFD);
+  --app-card-shadow: 0 10px 26px rgba(12,43,49,.06);
+  --app-nav-bg: rgba(255,255,255,.9);
+  --app-nav-border: rgba(12,43,49,.07);
+  --app-nav-shadow: 0 16px 36px rgba(12,43,49,.14);
+  --app-field-bg: #FFFFFF;
+  --app-field-border: rgba(12,43,49,.075);
+  --app-chip-bg: #F1F6F6;
+  --app-chip-border: #E3ECEC;
+  --app-home-bg: radial-gradient(300px 240px at 105% -5%, rgba(14,164,165,.14), transparent 70%), radial-gradient(340px 260px at -15% 105%, rgba(61,155,233,.12), transparent 72%), linear-gradient(180deg,#F7FBFA 0%,#F1F7F6 100%);
 }
 
 @layer base {
@@ -27,11 +103,11 @@
     background: transparent;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #143B45;
+    background: var(--app-border);
     border-radius: 20px;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #00D2D2;
+    background: var(--app-accent);
   }
 
   /* Hide scrollbars on horizontal shortcut rails while keeping scrollability */
@@ -64,7 +140,7 @@
 
   /* Accessible, visible keyboard focus for all interactive elements */
   :focus-visible {
-    outline: 2px solid #00D2D2;
+    outline: 2px solid var(--app-accent);
     outline-offset: 2px;
     border-radius: 6px;
   }

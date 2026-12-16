@@ -68,7 +68,7 @@ import { OperationType, handleFirestoreError } from './lib/firestoreError';
 import type { Screen, Category } from './lib/constants';
 import { categoryConfigs } from './lib/constants';
 import { translations } from './lib/translations';
-import { NavButton } from './components/NavButton';
+import { BottomNav } from './components/BottomNav';
 import { modelImage } from './lib/modelImage';
 import { getCompatibleModels } from './lib/compatibility';
 import { HomeScreen } from './components/HomeScreen';
@@ -996,13 +996,17 @@ function AppContent() {
     );
   }
 
+  const isHome = currentScreen === 'HOME';
+
   return (
     <div 
       dir={language === 'ar' ? 'rtl' : 'ltr'}
-      className={`flex flex-col h-[100dvh] bg-obsidian font-sans text-slate-100 overflow-hidden max-w-[450px] mx-auto shadow-[0_0_65px_rgba(0,210,210,0.15)] relative border-x border-midnight-teal ${language === 'ar' ? 'text-right' : 'text-left'}`}
+      data-theme={isHome ? 'light' : 'dark'}
+      style={isHome ? { background: 'var(--app-home-bg)' } : undefined}
+      className={`flex flex-col h-[100dvh] bg-obsidian font-sans overflow-hidden max-w-[450px] mx-auto relative border-x border-midnight-teal ${isHome ? 'text-[var(--app-ink)] shadow-[0_20px_60px_rgba(12,43,49,0.12)]' : 'text-slate-100 shadow-[0_0_65px_rgba(0,210,210,0.15)]'} ${language === 'ar' ? 'text-right' : 'text-left'}`}
     >
-      {/* Ad Banner for non-subscribers */}
-      {!isSubscribedComputed && (
+      {/* Ad Banner for non-subscribers (Home has its own compact PRO chip) */}
+      {!isHome && currentScreen !== 'RESULTS' && !isSubscribedComputed && (
         <div className="bg-slate-teal px-4 py-2 flex items-center justify-between text-[10px] font-bold text-cyber-cyan border-b border-midnight-teal relative z-50 font-sans">
           <div className="flex items-center gap-2">
             <AlertTriangle size={14} className="text-cyber-cyan" />
@@ -1011,10 +1015,12 @@ function AppContent() {
           <button onClick={() => navigateTo('SETTINGS')} className="underline hover:text-white transition-colors">{language === 'ar' ? 'ترقية' : 'UPGRADE'}</button>
         </div>
       )}
-      <div className="absolute top-0 left-0 w-full h-[155px] bg-gradient-to-b from-slate-teal to-obsidian border-b border-midnight-teal/65 rounded-b-[40px] z-0 overflow-hidden shadow-lg shadow-cyber-cyan/5 flex flex-col items-center justify-center px-8">
-        <div className="absolute top-[-10%] right-[-10%] w-64 h-64 bg-white/5 rounded-full blur-3xl wave"></div>
-        <div className="absolute bottom-[-20%] left-[-10%] w-48 h-48 bg-black/5 rounded-full blur-2xl"></div>
-      </div>
+      {!isHome && (
+        <div className="absolute top-0 left-0 w-full h-[155px] bg-gradient-to-b from-slate-teal to-obsidian border-b border-midnight-teal/65 rounded-b-[40px] z-0 overflow-hidden shadow-lg shadow-cyber-cyan/5 flex flex-col items-center justify-center px-8">
+          <div className="absolute top-[-10%] right-[-10%] w-64 h-64 bg-white/5 rounded-full blur-3xl wave"></div>
+          <div className="absolute bottom-[-20%] left-[-10%] w-48 h-48 bg-black/5 rounded-full blur-2xl"></div>
+        </div>
+      )}
 
       {/* Main Content Area */}
       <main className={`flex-1 z-10 relative custom-scrollbar ${
@@ -1022,6 +1028,10 @@ function AppContent() {
           ? 'overflow-hidden flex flex-col h-full min-h-0 pt-4 px-6 pb-[var(--spacing-nav-offset)]'
           : currentScreen === 'BRAND_SELECT'
           ? 'overflow-y-auto pt-0 px-0'
+          : currentScreen === 'HOME'
+          ? 'overflow-y-auto pt-0 px-0 pb-[var(--spacing-nav-offset)]'
+          : currentScreen === 'RESULTS'
+          ? 'overflow-y-auto px-[18px] pt-0 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]'
           : 'overflow-y-auto px-6 pt-4 pb-[var(--spacing-nav-offset)]'
       }`}>
         <AnimatePresence mode="wait">
@@ -1037,6 +1047,7 @@ function AppContent() {
                 navigateTo('GLOBAL_SEARCH');
               }}
               onPrintPdfClick={() => setIsPrinting(true)}
+              onOpenModel={(model: PhoneModel) => handleViewCompatibility(model, 'LCD')}
               t={t} 
               profile={profile}
               user={user}
@@ -1147,6 +1158,8 @@ function AppContent() {
               compatibleModels={compatibleModels}
               category={selectedCategory}
               onBack={() => navigateTo('COMPATIBILITY_FLOW')}
+              onChangeCategory={(nextCategory: Category) => setSelectedCategory(nextCategory)}
+              onOpenModel={(model: PhoneModel) => handleViewCompatibility(model, selectedCategory)}
               onAddImage={async (modelId: string, imageUrl: string) => {
                 const cloud = await import('./lib/cloud');
                 await cloud.uploadModelImage(modelId, imageUrl);
@@ -1303,46 +1316,22 @@ function AppContent() {
         )}
       </main>
 
-      {/* Floating Bottom Navigation */}
-      <div className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-full max-w-[450px] flex justify-center px-4 z-50">
-        <nav aria-label={language === 'ar' ? 'التنقل الرئيسي' : 'Main navigation'} className="w-full max-w-[390px] bg-slate-teal/90 backdrop-blur-xl border-2 border-midnight-teal shadow-[0_15px_35px_rgba(0,0,0,0.45)] rounded-[30px] px-2.5 py-1.5 flex justify-around items-center gap-1 font-sans">
-          <NavButton 
-            icon={<Home size={20} />} 
-            active={currentScreen === 'HOME'} 
-            label={t.home}
-            onClick={() => navigateTo('HOME')} 
-          />
-          <NavButton 
-            icon={<Search size={20} />} 
-            active={currentScreen === 'GLOBAL_SEARCH'} 
-            label={t.search}
-            onClick={() => {
-              setSearchQuery('');
-              navigateTo('GLOBAL_SEARCH');
-            }} 
-          />
-          <NavButton 
-            icon={<Users size={20} />} 
-            active={currentScreen === 'COMMUNITY'} 
-            label={t.community}
-            onClick={() => navigateTo('COMMUNITY')} 
-          />
-          {isSubscribedComputed && (
-            <NavButton 
-              icon={<Sparkles size={20} />} 
-              active={currentScreen === 'AI_ASSISTANT'} 
-              label={t.aiAssistant}
-              onClick={() => navigateTo('AI_ASSISTANT')} 
-            />
-          )}
-          <NavButton 
-            icon={<Settings size={20} />} 
-            active={currentScreen === 'SETTINGS'} 
-            label={t.settings}
-            onClick={() => navigateTo('SETTINGS')} 
-          />
-        </nav>
-      </div>
+      {/* Floating glass navigation (Results uses its own action dock) */}
+      {currentScreen !== 'RESULTS' && (
+        <BottomNav
+          currentScreen={currentScreen}
+          isSubscribed={isSubscribedComputed}
+          t={t}
+          onHome={() => navigateTo('HOME')}
+          onSearch={() => {
+            setSearchQuery('');
+            navigateTo('GLOBAL_SEARCH');
+          }}
+          onCommunity={() => navigateTo('COMMUNITY')}
+          onSettings={() => navigateTo('SETTINGS')}
+          onAi={() => navigateTo('AI_ASSISTANT')}
+        />
+      )}
 
       {showLimitModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-6 text-right" dir="rtl">

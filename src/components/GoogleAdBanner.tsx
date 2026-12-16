@@ -40,20 +40,20 @@ export function GoogleAdBanner({ googleAds, isPremium, language, isAdminView = f
   }, [googleAds.adSenseClient, googleAds.adSenseSlot, googleAds.adFormat]);
 
   return (
-    <div className="my-4 bg-amber-50/60 border border-amber-200/60 rounded-2xl p-3 shadow-[0_2px_12px_rgba(245,158,11,0.05)] text-slate-800 text-right overflow-hidden relative">
-      <div className="flex justify-between items-center mb-1.5 border-b border-amber-100 pb-1">
-        <span className="text-[8px] uppercase tracking-wider text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full font-black">
+    <div className="my-4 overflow-hidden rounded-[22px] border border-[var(--app-hairline)] bg-[var(--app-card-grad)] p-3 text-right text-[var(--app-ink)] shadow-[var(--app-card-shadow)]">
+      <div className="mb-1.5 flex items-center justify-between border-b border-[var(--app-hairline)] pb-1.5">
+        <span className="rounded-full border border-[rgba(231,165,63,.28)] bg-[var(--app-amber-soft)] px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wider text-[var(--app-amber)]">
           {googleAds.adTitle || (language === 'ar' ? 'إعلان ممول من جوجل' : 'Google Sponsored')}
         </span>
         {isAdminView && (
-          <span className="text-[8px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded font-bold uppercase tracking-widest">
+          <span className="rounded bg-red-500/15 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-widest text-red-400">
             {language === 'ar' ? 'معاينة مسؤول' : 'Admin Preview'}
           </span>
         )}
       </div>
 
       {googleAds.adFormat === 'adsense' && googleAds.adSenseClient ? (
-        <div className="w-full flex justify-center py-2 overflow-hidden" key={`${googleAds.adSenseClient}-${googleAds.adSenseSlot}`}>
+        <div className="flex w-full justify-center overflow-hidden py-2" key={`${googleAds.adSenseClient}-${googleAds.adSenseSlot}`}>
           <ins 
             className="adsbygoogle"
             style={{ display: 'block', minWidth: '250px', width: '100%', minHeight: '90px' }}
@@ -65,7 +65,7 @@ export function GoogleAdBanner({ googleAds, isPremium, language, isAdminView = f
         </div>
       ) : isHtml ? (
         <div 
-          className="text-xs text-center justify-center flex flex-col ad-embed-container"
+          className="ad-embed-container flex flex-col justify-center text-center text-xs"
           dangerouslySetInnerHTML={{ __html: googleAds.bannerUrlOrHtml }} 
         />
       ) : (
@@ -73,14 +73,14 @@ export function GoogleAdBanner({ googleAds, isPremium, language, isAdminView = f
           href={googleAds.linkUrl || '#'} 
           target="_blank" 
           rel="noopener noreferrer"
-          className="block group anim-pulse-once"
+          className="group block"
         >
           {googleAds.bannerImageUrl ? (
-            <div className="w-full h-24 rounded-lg overflow-hidden border border-slate-200">
-              <img src={googleAds.bannerImageUrl} alt="Google Ad Banner" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+            <div className="h-24 w-full overflow-hidden rounded-xl border border-[var(--app-hairline)]">
+              <img src={googleAds.bannerImageUrl} alt="Google Ad Banner" className="h-full w-full object-cover transition-transform group-hover:scale-105" />
             </div>
           ) : (
-            <div className="p-3 bg-white rounded-xl border border-amber-100 group-hover:border-amber-400 transition-colors text-xs font-semibold text-slate-800 leading-relaxed text-right rtl:text-right ltr:text-left shadow-sm">
+            <div className="rounded-xl border border-[var(--app-hairline)] bg-[var(--app-surface-2)] p-3 text-right text-xs font-semibold leading-relaxed text-[var(--app-ink-2)] transition-colors group-hover:border-[var(--app-accent)]">
               {googleAds.bannerUrlOrHtml}
             </div>
           )}
@@ -89,10 +89,10 @@ export function GoogleAdBanner({ googleAds, isPremium, language, isAdminView = f
 
       {!isPremium && !isAdminView && (
         <div className="mt-1.5 flex justify-end">
-          <span className="text-[8px] text-slate-400 font-bold block">
+          <span className="text-[8px] font-bold text-[var(--app-muted)]">
             {language === 'ar' ? 'الترقية تمنحك تجربة خالية تماماً من الإعلانات 🚀' : 'Upgrade to remove Ads 🚀'}
           </span>
-         </div>
+        </div>
       )}
     </div>
   );
