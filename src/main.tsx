@@ -103,6 +103,10 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js')
       .then((reg) => {
         console.log('PWA Service Worker registered successfully:', reg.scope);
+        // On a first visit there is no controller. `clients.claim()` then fires
+        // `controllerchange` when the worker activates; reloading at that point
+        // would reload the page on first load (bad UX and hurts Core Web Vitals).
+        const hadController = !!navigator.serviceWorker.controller;
 
         const activateWaiting = (worker: ServiceWorker | null) => {
           if (!worker) return;
@@ -123,10 +127,11 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
           });
         });
 
-        // When the controlling SW changes, reload once to show the fresh build.
+        // When the controlling SW changes (a real update), reload once to show
+        // the fresh build. Skip the first-install claim.
         let reloading = false;
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (reloading) return;
+          if (!hadController || reloading) return;
           reloading = true;
           window.location.reload();
         });

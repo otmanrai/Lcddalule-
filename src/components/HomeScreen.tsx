@@ -155,6 +155,7 @@ export function HomeScreen({ onSelectCategory, onNavigateComparator, onNavigateL
               <button
                 key={shortcut.id}
                 id={`shortcut-tab-${shortcut.id}`}
+                style={{ backgroundColor: isActive ? '#00D2D2' : '#0A262D' }}
                 onClick={() => handleShortcutClick(shortcut)}
                 className={`flex-shrink-0 rounded-3xl p-4 w-[114px] text-center space-y-3 flex flex-col items-center transition-all border duration-300 transform active:scale-95 cursor-pointer ${
                   isActive
@@ -281,7 +282,7 @@ export function HomeScreen({ onSelectCategory, onNavigateComparator, onNavigateL
             <button
               key={idx}
               onClick={() => onSearchQueryClick?.(item.query)}
-              className="text-[10px] font-bold bg-[#0A2E35] hover:bg-cyber-cyan hover:text-obsidian text-slate-200 px-3 py-1.5 rounded-xl border border-[#14444F] transition-all active:scale-95 cursor-pointer"
+              className="text-[11px] font-bold bg-[#0A2E35] hover:bg-cyber-cyan hover:text-obsidian text-slate-200 px-3.5 py-2 min-h-[36px] rounded-xl border border-[#14444F] transition-all active:scale-95 cursor-pointer"
             >
               🔍 {item.label}
             </button>
@@ -308,28 +309,28 @@ export function HomeScreen({ onSelectCategory, onNavigateComparator, onNavigateL
           <div className="grid grid-cols-2 gap-3 text-center">
             <button 
               onClick={() => onNavigateLegal('ABOUT_US')}
-              className="text-[11px] font-black text-cyber-cyan hover:underline hover:text-white transition-colors bg-obsidian/30 py-2 px-3 rounded-xl border border-midnight-teal/40 cursor-pointer flex items-center justify-center gap-1.5"
+              className="text-[11px] font-black text-cyber-cyan hover:underline hover:text-white transition-colors bg-obsidian/30 min-h-[44px] py-2 px-3 rounded-xl border border-midnight-teal/40 cursor-pointer flex items-center justify-center gap-1.5"
             >
               <Info size={12} />
               <span>{isAr ? 'من نحن' : 'About Us'}</span>
             </button>
             <button 
               onClick={() => onNavigateLegal('CONTACT_US')}
-              className="text-[11px] font-black text-[#00D2D2] hover:underline hover:text-white transition-colors bg-obsidian/30 py-2 px-3 rounded-xl border border-midnight-teal/40 cursor-pointer flex items-center justify-center gap-1.5"
+              className="text-[11px] font-black text-[#00D2D2] hover:underline hover:text-white transition-colors bg-obsidian/30 min-h-[44px] py-2 px-3 rounded-xl border border-midnight-teal/40 cursor-pointer flex items-center justify-center gap-1.5"
             >
               <Mail size={12} />
               <span>{isAr ? 'اتصل بنا' : 'Contact Us'}</span>
             </button>
             <button 
               onClick={() => onNavigateLegal('PRIVACY_POLICY')}
-              className="text-[11px] font-black text-cyber-cyan hover:underline hover:text-white transition-colors bg-obsidian/30 py-2 px-3 rounded-xl border border-midnight-teal/40 cursor-pointer flex items-center justify-center gap-1.5"
+              className="text-[11px] font-black text-cyber-cyan hover:underline hover:text-white transition-colors bg-obsidian/30 min-h-[44px] py-2 px-3 rounded-xl border border-midnight-teal/40 cursor-pointer flex items-center justify-center gap-1.5"
             >
               <Shield size={12} />
               <span>{isAr ? 'سياسة الخصوصية' : 'Privacy Policy'}</span>
             </button>
             <button 
               onClick={() => onNavigateLegal('TERMS_OF_SERVICE')}
-              className="text-[11px] font-black text-cyber-cyan hover:underline hover:text-white transition-colors bg-obsidian/30 py-2 px-3 rounded-xl border border-midnight-teal/40 cursor-pointer flex items-center justify-center gap-1.5"
+              className="text-[11px] font-black text-cyber-cyan hover:underline hover:text-white transition-colors bg-obsidian/30 min-h-[44px] py-2 px-3 rounded-xl border border-midnight-teal/40 cursor-pointer flex items-center justify-center gap-1.5"
             >
               <FileText size={12} />
               <span>{isAr ? 'شروط الخدمة' : 'Terms of Service'}</span>
@@ -342,14 +343,14 @@ export function HomeScreen({ onSelectCategory, onNavigateComparator, onNavigateL
               href="/sitemap.xml"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2.5 py-1 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-cyber-cyan hover:text-white transition-all flex items-center gap-1"
+              className="min-h-[36px] px-3 py-1.5 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-cyber-cyan hover:text-white transition-all flex items-center gap-1"
             >
               <ExternalLink size={10} />
               <span>{isAr ? 'خريطة الفهرسة (Sitemap.xml)' : 'Sitemap.xml'}</span>
             </a>
             <a
               href="/amp.html"
-              className="px-2.5 py-1 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-amber-400 hover:text-white transition-all flex items-center gap-1"
+              className="min-h-[36px] px-3 py-1.5 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-amber-400 hover:text-white transition-all flex items-center gap-1"
             >
               <Sparkles size={10} />
               <span>{isAr ? 'نسخة AMP السريعة' : 'AMP Fast View'}</span>
@@ -358,7 +359,7 @@ export function HomeScreen({ onSelectCategory, onNavigateComparator, onNavigateL
               href="/robots.txt"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2.5 py-1 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-gray-green hover:text-white transition-all flex items-center gap-1"
+              className="min-h-[36px] px-3 py-1.5 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-gray-green hover:text-white transition-all flex items-center gap-1"
             >
               <FileText size={10} />
               <span>robots.txt</span>
@@ -373,25 +374,25 @@ export function HomeScreen({ onSelectCategory, onNavigateComparator, onNavigateL
             <div className="flex flex-wrap items-center justify-center gap-2">
               <a
                 href="/guides/"
-                className="px-2.5 py-1 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-cyber-cyan hover:text-white transition-all"
+                className="min-h-[36px] px-3 py-1.5 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-cyber-cyan hover:text-white transition-all inline-flex items-center"
               >
                 {isAr ? 'كل الأدلة' : 'All guides'}
               </a>
               <a
                 href="/guides/how-to-use"
-                className="px-2.5 py-1 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-gray-green hover:text-white transition-all"
+                className="min-h-[36px] px-3 py-1.5 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-gray-green hover:text-white transition-all inline-flex items-center"
               >
                 {isAr ? 'كيف تستخدم التطبيق؟' : 'How to use'}
               </a>
               <a
                 href="/guides/faq"
-                className="px-2.5 py-1 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-gray-green hover:text-white transition-all"
+                className="min-h-[36px] px-3 py-1.5 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-gray-green hover:text-white transition-all inline-flex items-center"
               >
                 {isAr ? 'الأسئلة الشائعة' : 'FAQ'}
               </a>
               <a
                 href="/guides/screen-codes-explained"
-                className="px-2.5 py-1 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-gray-green hover:text-white transition-all"
+                className="min-h-[36px] px-3 py-1.5 bg-obsidian/40 hover:bg-slate-teal border border-midnight-teal/40 rounded-lg text-gray-green hover:text-white transition-all inline-flex items-center"
               >
                 {isAr ? 'شرح أكواد الشاشات' : 'Screen codes explained'}
               </a>
