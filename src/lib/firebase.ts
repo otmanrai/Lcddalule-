@@ -14,6 +14,18 @@ export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 
 const googleProvider = new GoogleAuthProvider();
 
+// Tell the lazily-loaded auth provider that a sign-in just happened (and persist
+// a hint so the next page load restores the session immediately).
+const markSignedIn = () => {
+  try {
+    localStorage.setItem('lcd_auth_hint', '1');
+    window.dispatchEvent(new Event('lcd-auth-hint'));
+  } catch { /* storage unavailable */ }
+};
+const clearSignInHint = () => {
+  try { localStorage.removeItem('lcd_auth_hint'); } catch { /* storage unavailable */ }
+};
+
 export const signInWithGoogle = async () => {
   try {
     const result = await signInWithPopup(auth, googleProvider);
@@ -35,6 +47,7 @@ export const signInWithGoogle = async () => {
       });
     }
     
+    markSignedIn();
     return user;
   } catch (error) {
     console.error("Error signing in with Google:", error);
@@ -42,11 +55,15 @@ export const signInWithGoogle = async () => {
   }
 };
 
-export const logout = () => auth.signOut();
+export const logout = () => {
+  clearSignInHint();
+  return auth.signOut();
+};
 
 export const signInWithEmail = async (email: string, pass: string) => {
   try {
     const result = await signInWithEmailAndPassword(auth, email, pass);
+    markSignedIn();
     return result.user;
   } catch (error) {
     console.error("Error signing in with Email:", error);
@@ -74,6 +91,7 @@ export const signUpWithEmail = async (email: string, pass: string, name: string)
       createdAt: Date.now()
     });
 
+    markSignedIn();
     return user;
   } catch (error) {
     console.error("Error signing up with Email:", error);

@@ -1,6 +1,4 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '../lib/firebaseApp';
 
 interface UserProfile {
   id: string;
@@ -20,37 +18,70 @@ interface AuthContextType {
   loading: boolean;
 }
 
-const AuthContext = createContext<AuthContextType>({ user: null, profile: null, loading: true });
+const AuthContext = createContext<AuthContextType>({ user: null, profile: null, loading: false });
 
 export const useAuth = () => useContext(AuthContext);
 
 export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<any>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
+  // Firebase Auth is loaded lazily: immediately for returning signed-in users
+  // (local hint) or deep links, otherwise on first user interaction. This keeps
+  // the auth SDK out of the initial page load for visitors.
   useEffect(() => {
-    // Safety timeout to prevent infinite loading screen under poor network
-    const safetyTimer = setTimeout(() => {
-      setLoading(false);
-    }, 2500);
+    let cancelled = false;
+    let started = false;
+    let unsubAuth: (() => void) | undefined;
 
-    const unsubscribeAuth = onAuthStateChanged(auth, (u) => {
-      clearTimeout(safetyTimer);
-      setUser(u);
-      if (!u) {
-        setProfile(null);
-        setLoading(false);
+    const startAuth = async () => {
+      if (started) return;
+      started = true;
+      try {
+        const [{ onAuthStateChanged }, { auth }] = await Promise.all([
+          import('firebase/auth'),
+          import('../lib/firebaseApp'),
+        ]);
+        if (cancelled) return;
+        unsubAuth = onAuthStateChanged(
+          auth,
+          (u) => {
+            if (cancelled) return;
+            setUser(u);
+            try {
+              if (u) localStorage.setItem('lcd_auth_hint', '1');
+              else localStorage.removeItem('lcd_auth_hint');
+            } catch { /* storage unavailable */ }
+            if (!u) setProfile(null);
+          },
+          (err) => console.warn("Auth state error:", err),
+        );
+      } catch (err) {
+        console.warn("Could not initialize Firebase Auth:", err);
       }
-    }, (err) => {
-      console.warn("Auth state error:", err);
-      clearTimeout(safetyTimer);
-      setLoading(false);
-    });
+    };
+    const trigger = () => { void startAuth(); };
+
+    let hasHint = false;
+    try {
+      hasHint = localStorage.getItem('lcd_auth_hint') === '1';
+    } catch { /* storage unavailable */ }
+    const isDeepLink = typeof window !== 'undefined' && (window.location.pathname !== '/' || window.location.search.length > 1);
+    if (hasHint || isDeepLink) void startAuth();
+
+    window.addEventListener('pointerdown', trigger, { once: true });
+    window.addEventListener('keydown', trigger, { once: true });
+    window.addEventListener('scroll', trigger, { once: true, passive: true });
+    window.addEventListener('lcd-auth-hint', trigger);
 
     return () => {
-      clearTimeout(safetyTimer);
-      unsubscribeAuth();
+      cancelled = true;
+      if (unsubAuth) unsubAuth();
+      window.removeEventListener('pointerdown', trigger);
+      window.removeEventListener('keydown', trigger);
+      window.removeEventListener('scroll', trigger);
+      window.removeEventListener('lcd-auth-hint', trigger);
     };
   }, []);
 
