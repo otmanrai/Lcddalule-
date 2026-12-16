@@ -5,6 +5,13 @@ import { auth, signInWithGoogle, signInWithEmail, signUpWithEmail } from '../lib
 
 export function LoginScreen({ onGuestAccess, language, t, appBranding }: any) {
   const displayT = t || translations[language as 'ar' | 'en'] || translations['ar'];
+  const loginTheme = (() => {
+    try {
+      return localStorage.getItem('app_theme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  })();
   
   const [mode, setMode] = useState<'MAIN' | 'EMAIL_LOGIN' | 'EMAIL_REGISTER'>('MAIN');
   const [email, setEmail] = useState('');
@@ -117,7 +124,7 @@ export function LoginScreen({ onGuestAccess, language, t, appBranding }: any) {
   };
 
   return (
-    <div className="flex flex-col h-[100dvh] bg-obsidian overflow-y-auto max-w-[450px] mx-auto relative px-8 py-10 justify-between text-white text-center font-sans border-x border-midnight-teal">
+    <div data-theme={loginTheme} style={{ background: 'var(--app-home-bg)' }} className="flex flex-col h-[100dvh] bg-obsidian overflow-y-auto max-w-[450px] mx-auto relative px-8 py-10 justify-between text-[var(--app-ink)] text-center font-sans border-x border-midnight-teal">
       <div className="absolute top-[-10%] right-[-10%] w-96 h-96 bg-cyber-cyan/5 rounded-full blur-3xl pointer-events-none"></div>
       <div className="absolute bottom-[-10%] left-[-10%] w-96 h-96 bg-slate-teal/20 rounded-full blur-3xl pointer-events-none"></div>
       
@@ -130,8 +137,8 @@ export function LoginScreen({ onGuestAccess, language, t, appBranding }: any) {
           )}
         </div>
         <div className="space-y-1">
-          <h1 className="text-3xl font-black tracking-tight text-white font-display">LCD DALULE</h1>
-          <p className="text-cyber-cyan/80 font-bold tracking-wide uppercase text-[10px] font-sans">
+          <h1 className="text-3xl font-black tracking-tight text-[var(--app-ink)] font-display">LCD DALULE</h1>
+          <p className="text-cyber-cyan font-bold tracking-wide uppercase text-[10px] font-sans">
             {language === 'ar' ? 'مجتمع فنيي صيانة الهواتف الذكية' : 'The Ultimate Smartphone Technician Network'}
           </p>
         </div>
@@ -140,10 +147,10 @@ export function LoginScreen({ onGuestAccess, language, t, appBranding }: any) {
       <div className="my-6 relative z-10 flex-1 flex flex-col justify-center">
         {/* Error notification */}
         {error && (
-          <div className="mb-4 bg-rose-950/30 border border-rose-500/30 rounded-2xl p-3.5 text-xs text-rose-300 text-right leading-relaxed animate-pulse">
+          <div className="mb-4 bg-[var(--app-danger-soft)] border border-rose-500/30 rounded-2xl p-3.5 text-xs text-[var(--app-danger)] text-right leading-relaxed animate-pulse">
             <div className="font-black mb-1 flex items-center gap-1.5 justify-end">
               <span>{language === 'ar' ? 'تنبيه الأمان والاتصال' : 'Security Alert'}</span>
-              <AlertTriangle size={14} className="shrink-0 text-rose-400" />
+              <AlertTriangle size={14} className="shrink-0 text-[var(--app-danger)]" />
             </div>
             <p className="font-bold">{error}</p>
           </div>
@@ -154,12 +161,12 @@ export function LoginScreen({ onGuestAccess, language, t, appBranding }: any) {
             <button 
               onClick={handleGoogleLogin}
               disabled={loading}
-              className="w-full bg-slate-teal hover:bg-midnight-teal text-slate-100 border border-midnight-teal py-3.5 rounded-[22px] font-extrabold flex items-center justify-center gap-4.5 shadow-xl hover:-translate-y-0.5 transition-all text-xs cursor-pointer"
+              className="w-full bg-slate-teal hover:bg-midnight-teal text-[var(--app-ink)] border border-midnight-teal py-3.5 rounded-[22px] font-extrabold flex items-center justify-center gap-4.5 shadow-xl hover:-translate-y-0.5 transition-all text-xs cursor-pointer"
             >
               {loading ? (
                 <div className="w-5 h-5 border-2 border-cyber-cyan/20 border-t-cyber-cyan rounded-full animate-spin"></div>
               ) : (
-                <div className="bg-cyber-cyan rounded-full p-0.5 text-obsidian flex items-center justify-center shrink-0">
+                <div className="bg-cyber-cyan rounded-full p-0.5 text-[var(--app-on-accent)] flex items-center justify-center shrink-0">
                   <User size={16} />
                 </div>
               )}
@@ -168,7 +175,7 @@ export function LoginScreen({ onGuestAccess, language, t, appBranding }: any) {
 
             <button 
               onClick={() => { cleanInputs(); setMode('EMAIL_LOGIN'); }}
-              className="w-full bg-obsidian hover:bg-slate-teal/65 text-slate-200 border border-midnight-teal/70 hover:border-cyber-cyan/40 py-3.5 rounded-[22px] font-bold flex items-center justify-center gap-2 shadow-sm transition-all text-xs cursor-pointer"
+              className="w-full bg-obsidian hover:bg-slate-teal/65 text-[var(--app-ink)] border border-midnight-teal/70 hover:border-cyber-cyan/40 py-3.5 rounded-[22px] font-bold flex items-center justify-center gap-2 shadow-sm transition-all text-xs cursor-pointer"
             >
               <Cpu size={15} className="text-cyber-cyan" />
               <span>{language === 'ar' ? 'الدخول كعضو بالبريد البسيط' : 'Standard Email Credentials LogIn'}</span>
@@ -177,7 +184,7 @@ export function LoginScreen({ onGuestAccess, language, t, appBranding }: any) {
             {onGuestAccess && (
               <button
                 onClick={onGuestAccess}
-                className="w-full bg-slate-teal/30 hover:bg-slate-teal/60 text-gray-green hover:text-white border border-midnight-teal/40 py-3 rounded-[22px] font-extrabold text-[10.5px] tracking-wide transition-all cursor-pointer"
+                className="w-full bg-slate-teal/30 hover:bg-slate-teal/60 text-gray-green hover:text-[var(--app-ink)] border border-midnight-teal/40 py-3 rounded-[22px] font-extrabold text-[10.5px] tracking-wide transition-all cursor-pointer"
               >
                 {displayT.continueAsGuest || 'Continue as Guest'}
               </button>
@@ -200,7 +207,7 @@ export function LoginScreen({ onGuestAccess, language, t, appBranding }: any) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="tech@dalule.com"
-                className="w-full bg-obsidian text-slate-100 placeholder-gray-green/60 text-xs px-4 py-3 rounded-xl border border-midnight-teal outline-none focus:ring-1 focus:ring-cyber-cyan/50 focus:border-cyber-cyan/60 font-sans"
+                className="w-full bg-obsidian text-[var(--app-ink)] placeholder-gray-green/60 text-xs px-4 py-3 rounded-xl border border-midnight-teal outline-none focus:ring-1 focus:ring-cyber-cyan/50 focus:border-cyber-cyan/60 font-sans"
                 required
               />
             </div>
@@ -214,7 +221,7 @@ export function LoginScreen({ onGuestAccess, language, t, appBranding }: any) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••"
-                className="w-full bg-obsidian text-slate-100 placeholder-gray-green/60 text-xs px-4 py-3 rounded-xl border border-midnight-teal outline-none focus:ring-1 focus:ring-cyber-cyan/50 focus:border-cyber-cyan/60 font-sans"
+                className="w-full bg-obsidian text-[var(--app-ink)] placeholder-gray-green/60 text-xs px-4 py-3 rounded-xl border border-midnight-teal outline-none focus:ring-1 focus:ring-cyber-cyan/50 focus:border-cyber-cyan/60 font-sans"
                 required
               />
             </div>
@@ -222,7 +229,7 @@ export function LoginScreen({ onGuestAccess, language, t, appBranding }: any) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian py-3 rounded-xl font-black mt-3 text-xs shadow-lg hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full bg-gradient-to-r from-cyber-cyan to-cyan-500 text-[var(--app-on-accent)] py-3 rounded-xl font-black mt-3 text-xs shadow-lg hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               {loading ? (
                 <div className="w-4 h-4 border-2 border-obsidian/20 border-t-obsidian rounded-full animate-spin"></div>
@@ -244,7 +251,7 @@ export function LoginScreen({ onGuestAccess, language, t, appBranding }: any) {
               <button 
                 type="button" 
                 onClick={() => { cleanInputs(); setMode('EMAIL_LOGIN'); }} 
-                className="text-cyber-cyan hover:text-white font-black transition-colors underline"
+                className="text-cyber-cyan hover:text-[var(--app-ink)] font-black transition-colors underline"
               >
                 {language === 'ar' ? 'تسجيل الدخول للحساب' : 'Already registered'}
               </button>
@@ -254,7 +261,7 @@ export function LoginScreen({ onGuestAccess, language, t, appBranding }: any) {
       </div>
 
       <div className="space-y-2 relative z-10 shrink-0">
-        <p className="text-[9.5px] text-blue-100/55 leading-relaxed uppercase tracking-tighter">
+        <p className="text-[9.5px] text-[var(--app-ink-2)] leading-relaxed uppercase tracking-tighter">
           {language === 'ar' 
             ? 'بتسجيل الدخول، فإنك توافق على شروط الخدمة وتوجيهات مجتمع الفنيين لدليل الشاشات.' 
             : 'By logging in you agree to our terms of service and technician community guidelines.'}

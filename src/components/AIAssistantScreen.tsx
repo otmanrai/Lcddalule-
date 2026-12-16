@@ -82,8 +82,8 @@ export function AIAssistantScreen({ onBack, initialPrompt, onClearInitialPrompt 
       className="flex flex-col flex-1 h-full min-h-0 space-y-4 text-right"
       dir={language === 'ar' ? 'rtl' : 'ltr'}
     >
-      <div className="flex items-center gap-4 text-white p-2">
-        <button onClick={onBack} className="p-2 hover:bg-slate-teal border border-midnight-teal rounded-full transition-colors shrink-0 cursor-pointer">
+      <div className="flex items-center gap-4 text-[var(--app-ink)] p-2">
+        <button type="button" aria-label={language === 'ar' ? 'رجوع' : 'Back'} onClick={onBack} className="p-2 hover:bg-slate-teal border border-midnight-teal rounded-full transition-colors shrink-0 cursor-pointer">
           <ArrowLeft size={24} className="rtl:rotate-180" />
         </button>
         <div className="flex-1 flex flex-col items-center">
@@ -91,7 +91,7 @@ export function AIAssistantScreen({ onBack, initialPrompt, onClearInitialPrompt 
             <Sparkles size={18} className="text-cyber-cyan animate-bounce" />
             <h2 className="text-xl font-bold font-display text-cyber-cyan">{language === 'ar' ? 'المساعد الذكي لكشف التوافق' : 'Compatibility AI Assistant'}</h2>
           </div>
-          <span className="text-[10px] uppercase tracking-widest text-cyber-cyan/80 font-black">Powered by DeepSeek AI</span>
+          <span className="text-[10px] uppercase tracking-widest text-cyber-cyan font-black">Powered by DeepSeek AI</span>
         </div>
       </div>
 
@@ -101,8 +101,8 @@ export function AIAssistantScreen({ onBack, initialPrompt, onClearInitialPrompt 
             <div 
               className={`max-w-[85%] p-4 rounded-[20px] text-xs font-semibold shadow-md leading-relaxed ${
                 m.role === 'user' 
-                  ? 'bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian font-black rounded-tr-none text-right' 
-                  : 'bg-obsidian text-slate-200 border border-midnight-teal rounded-tl-none text-right'
+                  ? 'bg-gradient-to-r from-cyber-cyan to-cyan-500 text-[var(--app-on-accent)] font-black rounded-tr-none text-right' 
+                  : 'bg-obsidian text-[var(--app-ink)] border border-midnight-teal rounded-tl-none text-right'
               }`}
               style={{
                 unicodeBidi: 'plaintext',
@@ -117,8 +117,8 @@ export function AIAssistantScreen({ onBack, initialPrompt, onClearInitialPrompt 
                     components={{
                       ul: ({node, ...props}) => <ul className="list-disc list-inside space-y-1.5 my-2 rtl:text-right ltr:text-left" style={{ paddingInlineStart: '0.5rem' }} {...props} />,
                       ol: ({node, ...props}) => <ol className="list-decimal list-inside space-y-1.5 my-2 rtl:text-right ltr:text-left" style={{ paddingInlineStart: '0.5rem' }} {...props} />,
-                      li: ({node, ...props}) => <li className="mb-1 leading-relaxed text-slate-200 font-semibold" {...props} />,
-                      p: ({node, ...props}) => <p className="mb-2 last:mb-0 leading-relaxed text-slate-200 font-semibold" {...props} />,
+                      li: ({node, ...props}) => <li className="mb-1 leading-relaxed text-[var(--app-ink)] font-semibold" {...props} />,
+                      p: ({node, ...props}) => <p className="mb-2 last:mb-0 leading-relaxed text-[var(--app-ink)] font-semibold" {...props} />,
                       strong: ({node, ...props}) => <strong className="text-cyber-cyan font-black text-[11px] bg-cyber-cyan/15 border border-cyber-cyan/35 px-1.5 py-0.5 rounded mx-0.5 inline-block shrink-0" style={{ direction: 'ltr', unicodeBidi: 'embed' }} {...props} />,
                     }}
                   >
@@ -140,15 +140,18 @@ export function AIAssistantScreen({ onBack, initialPrompt, onClearInitialPrompt 
 
       <div className="flex gap-2 items-center bg-slate-teal p-2.5 rounded-[25px] shadow-2xl border border-midnight-teal">
         <input 
-          className="flex-1 p-3 text-xs outline-none bg-transparent font-bold text-slate-100 placeholder-gray-green rtl:text-right ltr:text-left"
+          aria-label={language === 'ar' ? 'سؤال للمساعد الذكي' : 'Ask the AI assistant'}
+          className="flex-1 p-3 text-xs outline-none bg-transparent font-bold text-[var(--app-ink)] placeholder-gray-green rtl:text-right ltr:text-left"
           placeholder={language === 'ar' ? "اسأل المساعد الذكي عن توافق الشاشات والقطع..." : "Ask AI about screen & parts compatibility..."}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSend()}
         />
         <button 
+          type="button"
+          aria-label={language === 'ar' ? 'إرسال الرسالة' : 'Send message'}
           onClick={handleSend}
-          className="bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian p-3 rounded-full shadow-lg active:scale-90 transition-all cursor-pointer font-bold"
+          className="bg-gradient-to-r from-cyber-cyan to-cyan-500 text-[var(--app-on-accent)] p-3 rounded-full shadow-lg active:scale-90 transition-all cursor-pointer font-bold"
         >
           <Search size={18} />
         </button>

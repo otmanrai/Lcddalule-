@@ -71,9 +71,9 @@ export default function ComparatorScreen({
         labelEn: '100% Fully Compatible Match! ⭐',
         descAr: `الجهزان ${deviceA.modelName} و ${deviceB.modelName} يتشاركان في نفس كود تصنيع الشاشة الفرعي (${codeA}). يمكنك تركيب واستبدال الشاشات بينهما مباشرة بكل أمان.`,
         descEn: `Devices ${deviceA.modelName} and ${deviceB.modelName} share the identical LCD part code (${codeA}). Screens are physically and programmatically interchangeable.`,
-        colorClass: 'bg-emerald-950/20 text-emerald-300 border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.05)]',
-        badgeColor: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30',
-        icon: <CheckCircle2 className="text-emerald-400 shrink-0" size={24} />
+        colorClass: 'bg-[var(--app-good-soft)]/20 text-[var(--app-good)] border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.05)]',
+        badgeColor: 'bg-emerald-500/20 text-[var(--app-good)] border border-emerald-500/30',
+        icon: <CheckCircle2 className="text-[var(--app-good)] shrink-0" size={24} />
       };
     }
 
@@ -87,9 +87,9 @@ export default function ComparatorScreen({
         labelEn: 'Connector Pins Match Only ⚠️',
         descAr: `يتطابق كابل التوصيل (${pinsA}) في كلا الجهازين، ولكن كود الشاشة المعتمد مختلف (${codeA} مقابل ${codeB}). قد ينجح التوصيل الهيكلي، ولكن يرجى الحذر من عدم توافق نظام التشغيل أو السطوع أو معرّف المشغّل (Drivers).`,
         descEn: `Both devices share the same layout of FPC pins (${pinsA}), but their active LCD codes differ (${codeA} vs ${codeB}). Physical coupling may fit, but check driver identifiers or controller variations.`,
-        colorClass: 'bg-amber-950/20 text-amber-300 border-amber-500/20 shadow-[0_0_15px_rgba(245,158,11,0.05)]',
-        badgeColor: 'bg-amber-500/20 text-amber-300 border border-amber-500/30',
-        icon: <AlertTriangle className="text-amber-400 shrink-0" size={24} />
+        colorClass: 'bg-[var(--app-amber-soft)]/20 text-[var(--app-amber)] border-amber-500/20 shadow-[0_0_15px_rgba(245,158,11,0.05)]',
+        badgeColor: 'bg-amber-500/20 text-[var(--app-amber)] border border-amber-500/30',
+        icon: <AlertTriangle className="text-[var(--app-amber)] shrink-0" size={24} />
       };
     }
 
@@ -99,9 +99,9 @@ export default function ComparatorScreen({
       labelEn: 'No Compatibility Detected 🚫',
       descAr: `لا يتشارك الجهازان في كود الشاشة أو مواصفات فلاتة التوصيل الشائعة. تركيب شاشة أحدهما على الآخر قد يؤدي لتلف الفلاتة أو منفذ اللوحة الأم (Board Connector).`,
       descEn: `No part codes or FPC configurations match between these models. Attempting to fit these screens will cause electrical/connector damage.`,
-      colorClass: 'bg-rose-950/20 text-rose-300 border-rose-500/20 shadow-[0_0_15px_rgba(239,68,68,0.05)]',
-      badgeColor: 'bg-rose-500/20 text-rose-300 border border-rose-500/30',
-      icon: <ShieldAlert className="text-rose-400 shrink-0" size={24} />
+      colorClass: 'bg-[var(--app-danger-soft)]/20 text-[var(--app-danger)] border-rose-500/20 shadow-[0_0_15px_rgba(239,68,68,0.05)]',
+      badgeColor: 'bg-rose-500/20 text-[var(--app-danger)] border border-rose-500/30',
+      icon: <ShieldAlert className="text-[var(--app-danger)] shrink-0" size={24} />
     };
   };
 
@@ -120,8 +120,8 @@ export default function ComparatorScreen({
       className="space-y-6 pb-24"
     >
       {/* Header */}
-      <div className="flex items-center gap-4 text-white">
-        <button onClick={onBack} className="p-2 hover:bg-slate-teal/60 rounded-full transition-colors shrink-0 border border-midnight-teal">
+      <div className="flex items-center gap-4 text-[var(--app-ink)]">
+        <button type="button" aria-label={language === 'ar' ? 'رجوع' : 'Back'} onClick={onBack} className="p-2 hover:bg-slate-teal/60 rounded-full transition-colors shrink-0 border border-midnight-teal">
           <ArrowLeft size={24} className="rtl:rotate-180" />
         </button>
         <div className="flex-1 min-w-0">
@@ -134,7 +134,7 @@ export default function ComparatorScreen({
       {/* Main Card */}
       <div className="bg-slate-teal rounded-[24px] p-6 shadow-[0_8px_32px_rgba(0,0,0,0.25)] space-y-6 border border-midnight-teal">
         <div className="text-center space-y-1">
-          <h3 className="text-base font-extrabold text-slate-100">
+          <h3 className="text-base font-extrabold text-[var(--app-ink)]">
             {isAr ? 'مقارنة فنية ثنائية للهواتف' : 'Dual Phone Specification Comparison'}
           </h3>
           <p className="text-xs text-gray-green max-w-sm mx-auto leading-relaxed">
@@ -182,7 +182,7 @@ export default function ComparatorScreen({
                       dir="rtl"
                     >
                       <div className="flex flex-col items-start text-right">
-                        <span className="text-xs font-black text-slate-100">{m.modelName}</span>
+                        <span className="text-xs font-black text-[var(--app-ink)]">{m.modelName}</span>
                         <span className="text-[9px] text-gray-green uppercase font-bold">{getBrandName(m.brandId)}</span>
                       </div>
                       <span className="font-mono text-[9px] font-extrabold text-cyber-cyan bg-cyber-cyan/10 border border-cyber-cyan/20 px-2 py-0.5 rounded">
@@ -202,13 +202,13 @@ export default function ComparatorScreen({
                     <Smartphone size={20} className="text-cyber-cyan" />
                   </div>
                   <div className="text-right" dir="rtl">
-                    <h4 className="text-xs font-black text-slate-100 leading-tight">{deviceA.modelName}</h4>
+                    <h4 className="text-xs font-black text-[var(--app-ink)] leading-tight">{deviceA.modelName}</h4>
                     <span className="text-[9px] text-gray-green font-bold uppercase">{getBrandName(deviceA.brandId)}</span>
                   </div>
                 </div>
                 <button 
                   onClick={() => setDeviceA(null)} 
-                  className="text-[10px] font-bold text-rose-400 bg-rose-950/20 hover:bg-rose-950/40 border border-rose-500/20 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                  className="text-[10px] font-bold text-[var(--app-danger)] bg-[var(--app-danger-soft)] hover:bg-[var(--app-danger-soft)] border border-rose-500/20 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
                 >
                   {isAr ? 'تغيير' : 'Clear'}
                 </button>
@@ -250,7 +250,7 @@ export default function ComparatorScreen({
                       dir="rtl"
                     >
                       <div className="flex flex-col items-start text-right">
-                        <span className="text-xs font-black text-slate-100">{m.modelName}</span>
+                        <span className="text-xs font-black text-[var(--app-ink)]">{m.modelName}</span>
                         <span className="text-[9px] text-gray-green uppercase font-bold">{getBrandName(m.brandId)}</span>
                       </div>
                       <span className="font-mono text-[9px] font-extrabold text-cyber-cyan bg-cyber-cyan/10 border border-cyber-cyan/20 px-2 py-0.5 rounded">
@@ -270,13 +270,13 @@ export default function ComparatorScreen({
                     <Smartphone size={20} className="text-cyber-cyan" />
                   </div>
                   <div className="text-right" dir="rtl">
-                    <h4 className="text-xs font-black text-slate-100 leading-tight">{deviceB.modelName}</h4>
+                    <h4 className="text-xs font-black text-[var(--app-ink)] leading-tight">{deviceB.modelName}</h4>
                     <span className="text-[9px] text-gray-green font-bold uppercase">{getBrandName(deviceB.brandId)}</span>
                   </div>
                 </div>
                 <button 
                   onClick={() => setDeviceB(null)} 
-                  className="text-[10px] font-bold text-rose-400 bg-rose-950/20 hover:bg-rose-950/40 border border-rose-500/20 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                  className="text-[10px] font-bold text-[var(--app-danger)] bg-[var(--app-danger-soft)] hover:bg-[var(--app-danger-soft)] border border-rose-500/20 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
                 >
                   {isAr ? 'تغيير' : 'Clear'}
                 </button>
@@ -321,8 +321,8 @@ export default function ComparatorScreen({
               {/* Row: Alternate Name */}
               <div className="grid grid-cols-3 p-3.5 hover:bg-midnight-teal/20 transition-colors">
                 <div className="text-gray-green font-extrabold">{isAr ? 'أسماء وموديلات بديلة' : 'Alt Models'}</div>
-                <div className="font-bold text-slate-100 truncate pr-2">{deviceA.alternativeNames || '-'}</div>
-                <div className="font-bold text-slate-100 truncate pr-2 border-r border-midnight-teal/30">{deviceB.alternativeNames || '-'}</div>
+                <div className="font-bold text-[var(--app-ink)] truncate pr-2">{deviceA.alternativeNames || '-'}</div>
+                <div className="font-bold text-[var(--app-ink)] truncate pr-2 border-r border-midnight-teal/30">{deviceB.alternativeNames || '-'}</div>
               </div>
 
               {/* Row: LCD Code */}
@@ -337,15 +337,15 @@ export default function ComparatorScreen({
               {/* Row: Screen size */}
               <div className="grid grid-cols-3 p-3.5 hover:bg-midnight-teal/20 transition-colors">
                 <div className="text-gray-green font-extrabold">{isAr ? 'حجم الشاشة (بالبوصة)' : 'Screen Size'}</div>
-                <div className="font-extrabold text-slate-100">{deviceA.screenSize || '-'}</div>
-                <div className="font-extrabold text-slate-100 pr-2 border-r border-midnight-teal/30">{deviceB.screenSize || '-'}</div>
+                <div className="font-extrabold text-[var(--app-ink)]">{deviceA.screenSize || '-'}</div>
+                <div className="font-extrabold text-[var(--app-ink)] pr-2 border-r border-midnight-teal/30">{deviceB.screenSize || '-'}</div>
               </div>
 
               {/* Row: Screen resolution/Hz */}
               <div className="grid grid-cols-3 p-3.5 hover:bg-midnight-teal/20 transition-colors">
                 <div className="text-gray-green font-extrabold">{isAr ? 'نوع الشاشة والتردد' : 'Display Core'}</div>
-                <div className="font-bold text-slate-100 truncate">{deviceA.displayType || '-'}</div>
-                <div className="font-bold text-slate-100 truncate pr-2 border-r border-midnight-teal/30">{deviceB.displayType || '-'}</div>
+                <div className="font-bold text-[var(--app-ink)] truncate">{deviceA.displayType || '-'}</div>
+                <div className="font-bold text-[var(--app-ink)] truncate pr-2 border-r border-midnight-teal/30">{deviceB.displayType || '-'}</div>
               </div>
 
               {/* Row: FPC Pins */}
@@ -368,12 +368,12 @@ export default function ComparatorScreen({
                 <div className="text-gray-green font-extrabold">{isAr ? 'موديل معالج اللمس Touch IC' : 'Touch Controller'}</div>
                 <div>
                   {deviceA.touchIcModel ? (
-                    <span className="font-mono font-bold bg-orange-950/30 text-orange-300 border border-orange-500/20 px-2 py-0.5 rounded leading-none">{deviceA.touchIcModel}</span>
+                    <span className="font-mono font-bold bg-[var(--app-amber-soft)] text-orange-300 border border-orange-500/20 px-2 py-0.5 rounded leading-none">{deviceA.touchIcModel}</span>
                   ) : <span className="text-gray-green">-</span>}
                 </div>
                 <div className="pr-2 border-r border-midnight-teal/30">
                   {deviceB.touchIcModel ? (
-                    <span className="font-mono font-bold bg-orange-950/30 text-orange-300 border border-orange-500/20 px-2 py-0.5 rounded leading-none mr-2">{deviceB.touchIcModel}</span>
+                    <span className="font-mono font-bold bg-[var(--app-amber-soft)] text-orange-300 border border-orange-500/20 px-2 py-0.5 rounded leading-none mr-2">{deviceB.touchIcModel}</span>
                   ) : <span className="text-gray-green">-</span>}
                 </div>
               </div>
@@ -383,12 +383,12 @@ export default function ComparatorScreen({
                 <div className="text-gray-green font-extrabold">{isAr ? 'مستوى صعوبة الفتح' : 'Disassembly Level'}</div>
                 <div>
                   {deviceA.repairDifficulty ? (
-                    <span className="font-extrabold text-[10px] text-amber-300 bg-amber-950/30 border border-amber-500/25 px-2 py-0.5 rounded-full">{deviceA.repairDifficulty}</span>
+                    <span className="font-extrabold text-[10px] text-[var(--app-amber)] bg-[var(--app-amber-soft)] border border-amber-500/25 px-2 py-0.5 rounded-full">{deviceA.repairDifficulty}</span>
                   ) : <span className="text-gray-green">-</span>}
                 </div>
                 <div className="pr-2 border-r border-midnight-teal/30">
                   {deviceB.repairDifficulty ? (
-                    <span className="font-extrabold text-[10px] text-amber-300 bg-amber-950/30 border border-amber-500/25 px-2 py-0.5 rounded-full mr-2">{deviceB.repairDifficulty}</span>
+                    <span className="font-extrabold text-[10px] text-[var(--app-amber)] bg-[var(--app-amber-soft)] border border-amber-500/25 px-2 py-0.5 rounded-full mr-2">{deviceB.repairDifficulty}</span>
                   ) : <span className="text-gray-green">-</span>}
                 </div>
               </div>
@@ -399,7 +399,7 @@ export default function ComparatorScreen({
 
         {/* Visual Connector Comparison Diagram Simulation */}
         {deviceA && deviceB && (
-          <div className="border border-midnight-teal rounded-3xl p-5 bg-obsidian text-slate-100 space-y-4 shadow-[0_4px_20px_rgba(0,0,0,0.2)]">
+          <div className="border border-midnight-teal rounded-3xl p-5 bg-obsidian text-[var(--app-ink)] space-y-4 shadow-[0_4px_20px_rgba(0,0,0,0.2)]">
             <h4 className="text-xs font-black text-center text-gray-green tracking-wider uppercase">
               {isAr ? 'محاكاة هيكلية لكابل الفلكس (Flex Connector Simulation)' : 'VISUAL FLEX CONNECTOR PORT MATCH'}
             </h4>
@@ -410,7 +410,7 @@ export default function ComparatorScreen({
               <div className="flex flex-col items-center gap-2">
                 <span className="text-[10px] font-bold text-gray-green text-center uppercase">{deviceA.modelName}</span>
                 <div className="w-16 h-28 bg-slate-teal rounded-lg p-2 flex flex-col justify-between border-2 border-midnight-teal relative">
-                  <div className="w-full h-4 bg-cyber-cyan text-obsidian rounded flex items-center justify-center font-mono text-[9px] font-black">
+                  <div className="w-full h-4 bg-cyber-cyan text-[var(--app-on-accent)] rounded flex items-center justify-center font-mono text-[9px] font-black">
                     {deviceA.fpcPins ? deviceA.fpcPins.split('-')[0] : '34'}P
                   </div>
                   <div className="flex-1 flex flex-wrap gap-1 justify-center py-2 relative">
@@ -435,10 +435,10 @@ export default function ComparatorScreen({
               <div className="flex-1 flex flex-col items-center justify-center gap-1.5 font-sans">
                 <span className={`text-[10px] font-black uppercase text-center px-3 py-1 rounded-full ${
                   diagnosis?.status === 'full' 
-                    ? 'bg-emerald-500/15 text-emerald-400' 
+                    ? 'bg-emerald-500/15 text-[var(--app-good)]' 
                     : diagnosis?.status === 'partial' 
-                    ? 'bg-amber-500/15 text-amber-400' 
-                    : 'bg-rose-500/15 text-rose-400'
+                    ? 'bg-amber-500/15 text-[var(--app-amber)]' 
+                    : 'bg-rose-500/15 text-[var(--app-danger)]'
                 }`}>
                   {diagnosis?.status === 'full' ? 'Match 100%' : diagnosis?.status === 'partial' ? 'Pin Coupling' : 'Incompatible'}
                 </span>
@@ -468,7 +468,7 @@ export default function ComparatorScreen({
               <div className="flex flex-col items-center gap-2">
                 <span className="text-[10px] font-bold text-gray-green text-center uppercase">{deviceB.modelName}</span>
                 <div className="w-16 h-28 bg-slate-teal rounded-lg p-2 flex flex-col justify-between border-2 border-midnight-teal relative">
-                  <div className="w-full h-4 bg-cyber-cyan text-obsidian rounded flex items-center justify-center font-mono text-[9px] font-black">
+                  <div className="w-full h-4 bg-cyber-cyan text-[var(--app-on-accent)] rounded flex items-center justify-center font-mono text-[9px] font-black">
                     {deviceB.fpcPins ? deviceB.fpcPins.split('-')[0] : '34'}P
                   </div>
                   <div className="flex-1 flex flex-wrap gap-1 justify-center py-2 relative">
@@ -496,7 +496,7 @@ export default function ComparatorScreen({
         {/* Advisory Tips */}
         <div className="bg-slate-teal/65 border border-midnight-teal p-4 rounded-2xl flex gap-3 shadow-md">
           <Info size={18} className="text-cyber-cyan shrink-0 mt-0.5" />
-          <p className="text-[10px] text-slate-200 leading-relaxed font-semibold rtl:text-right ltr:text-left">
+          <p className="text-[10px] text-[var(--app-ink)] leading-relaxed font-semibold rtl:text-right ltr:text-left">
             <b className="text-cyber-cyan">{isAr ? 'تنبيه صيانة وقائي للفنيين:' : 'TECHNICIAN COUPLE ADVISORY:'}</b>{' '}
             {isAr 
               ? 'تطابق عدد المخرجات PIN على الفلاتة لا يضمن دائمًا سلامة البيانات (Data lines) أو معرّف الإضاءة الخلفية (Backlight Driver). يرجى التأكد أولا من تشابه كود الشاشة أو فحص الشاشة على تستر شاشات خارجي (LCD Tester) قبل اللحام أو التجريب على اللوحة الأم تفاديًا لأي التماس كهربائي.'

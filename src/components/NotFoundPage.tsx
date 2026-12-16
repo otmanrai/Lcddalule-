@@ -87,9 +87,9 @@ export default function NotFoundPage({
 
   const categories = [
     { id: 'LCD' as Category, name: isAr ? 'شاشات الهواتف' : 'LCD Screens', icon: Smartphone, color: 'text-cyber-cyan border-cyber-cyan/30' },
-    { id: 'BATTERY' as Category, name: isAr ? 'البطاريات' : 'Batteries', icon: Battery, color: 'text-amber-400 border-amber-500/30' },
-    { id: 'IC' as Category, name: isAr ? 'أيسيهات الشحن والباور' : 'Power / IC Chips', icon: Cpu, color: 'text-emerald-400 border-emerald-500/30' },
-    { id: 'SCREEN_PROTECTOR' as Category, name: isAr ? 'لاصقات الحماية' : 'Screen Protectors', icon: ShieldCheck, color: 'text-purple-400 border-purple-500/30' }
+    { id: 'BATTERY' as Category, name: isAr ? 'البطاريات' : 'Batteries', icon: Battery, color: 'text-[var(--app-amber)] border-amber-500/30' },
+    { id: 'IC' as Category, name: isAr ? 'أيسيهات الشحن والباور' : 'Power / IC Chips', icon: Cpu, color: 'text-[var(--app-good)] border-emerald-500/30' },
+    { id: 'SCREEN_PROTECTOR' as Category, name: isAr ? 'لاصقات الحماية' : 'Screen Protectors', icon: ShieldCheck, color: 'text-[var(--app-violet)] border-purple-500/30' }
   ];
 
   return (
@@ -100,8 +100,8 @@ export default function NotFoundPage({
         <div className="absolute -bottom-16 -right-16 w-52 h-52 bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
 
         {/* 404 Badge */}
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-black font-mono mb-4">
-          <AlertTriangle size={14} className="text-rose-400 animate-bounce" />
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-500/15 border border-rose-500/40 text-[var(--app-danger)] text-xs font-black font-mono mb-4">
+          <AlertTriangle size={14} className="text-[var(--app-danger)] animate-bounce" />
           <span>HTTP 404: {isAr ? 'الصفحة غير موجودة' : 'NOT FOUND'}</span>
         </div>
 
@@ -110,7 +110,7 @@ export default function NotFoundPage({
           404
         </div>
 
-        <h1 className="text-xl sm:text-2xl font-black text-white mb-2 font-display">
+        <h1 className="text-xl sm:text-2xl font-black text-[var(--app-ink)] mb-2 font-display">
           {isAr ? 'عذراً، الصفحة أو القطعة المطلوبة غير موجودة!' : 'Oops, Page or Model Not Found!'}
         </h1>
 
@@ -129,12 +129,12 @@ export default function NotFoundPage({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={isAr ? "ابحث عن أي موديل (مثل: A15, Note 13, X6515)..." : "Search model (e.g. A15, Note 13, X6515)..."}
-              className={`w-full py-3 ${isAr ? 'pr-9 pl-4' : 'pl-9 pr-4'} bg-obsidian/90 border border-midnight-teal rounded-xl text-xs text-white placeholder-gray-green/60 outline-none focus:ring-1 focus:ring-cyber-cyan font-medium transition-all shadow-inner`}
+              className={`w-full py-3 ${isAr ? 'pr-9 pl-4' : 'pl-9 pr-4'} bg-obsidian/90 border border-midnight-teal rounded-xl text-xs text-[var(--app-ink)] placeholder-gray-green/60 outline-none focus:ring-1 focus:ring-cyber-cyan font-medium transition-all shadow-inner`}
             />
           </div>
           <button
             type="submit"
-            className="px-5 py-3 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian font-black text-xs rounded-xl hover:brightness-110 transition-all cursor-pointer shadow-md shrink-0"
+            className="px-5 py-3 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-[var(--app-on-accent)] font-black text-xs rounded-xl hover:brightness-110 transition-all cursor-pointer shadow-md shrink-0"
           >
             {isAr ? 'بحث' : 'Search'}
           </button>
@@ -142,7 +142,7 @@ export default function NotFoundPage({
 
         {/* Categories Grid */}
         <div className="mb-6 text-right">
-          <h2 className="text-xs font-black text-slate-200 mb-2 flex items-center gap-1.5">
+          <h2 className="text-xs font-black text-[var(--app-ink)] mb-2 flex items-center gap-1.5">
             <Layers size={14} className="text-cyber-cyan" />
             <span>{isAr ? 'تصفح أقسام قطع الغيار:' : 'Explore Parts Categories:'}</span>
           </h2>
@@ -157,7 +157,7 @@ export default function NotFoundPage({
                   className={`p-3 bg-obsidian/70 hover:bg-obsidian border rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-105 active:scale-95 cursor-pointer ${cat.color}`}
                 >
                   <IconComp size={18} />
-                  <span className="text-[11px] font-bold text-slate-200">{cat.name}</span>
+                  <span className="text-[11px] font-bold text-[var(--app-ink)]">{cat.name}</span>
                 </button>
               );
             })}
@@ -166,7 +166,7 @@ export default function NotFoundPage({
 
         {/* Popular Brands Chips */}
         <div className="mb-8 text-right">
-          <h2 className="text-xs font-black text-slate-200 mb-2 flex items-center gap-1.5">
+          <h2 className="text-xs font-black text-[var(--app-ink)] mb-2 flex items-center gap-1.5">
             <Smartphone size={14} className="text-cyber-cyan" />
             <span>{isAr ? 'أشهر الماركات العالمية:' : 'Popular Brands:'}</span>
           </h2>
@@ -178,7 +178,7 @@ export default function NotFoundPage({
                   key={b.id}
                   type="button"
                   onClick={() => matched && onSelectBrand && onSelectBrand(matched)}
-                  className="px-3 py-1.5 bg-obsidian/80 hover:bg-slate-teal border border-midnight-teal hover:border-cyber-cyan/40 text-slate-300 hover:text-cyber-cyan text-[11px] font-bold rounded-xl transition-all cursor-pointer"
+                  className="px-3 py-1.5 bg-obsidian/80 hover:bg-slate-teal border border-midnight-teal hover:border-cyber-cyan/40 text-[var(--app-ink)] hover:text-cyber-cyan text-[11px] font-bold rounded-xl transition-all cursor-pointer"
                 >
                   {isAr ? b.nameAr : b.name}
                 </button>
@@ -192,7 +192,7 @@ export default function NotFoundPage({
           <button
             type="button"
             onClick={onNavigateHome}
-            className="px-5 py-2.5 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian font-black text-xs rounded-xl flex items-center gap-2 hover:brightness-110 transition-all cursor-pointer shadow-md"
+            className="px-5 py-2.5 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-[var(--app-on-accent)] font-black text-xs rounded-xl flex items-center gap-2 hover:brightness-110 transition-all cursor-pointer shadow-md"
           >
             <Home size={15} />
             <span>{isAr ? 'الصفحة الرئيسية' : 'Back to Home'}</span>
@@ -203,7 +203,7 @@ export default function NotFoundPage({
               <button
                 type="button"
                 onClick={() => onNavigateScreen('COMPARATOR')}
-                className="px-4 py-2.5 bg-obsidian hover:bg-slate-teal border border-midnight-teal hover:border-cyber-cyan/40 text-slate-200 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
+                className="px-4 py-2.5 bg-obsidian hover:bg-slate-teal border border-midnight-teal hover:border-cyber-cyan/40 text-[var(--app-ink)] text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
               >
                 <Compass size={14} className="text-cyber-cyan" />
                 <span>{isAr ? 'مقارن الشاشات' : 'Comparator'}</span>
@@ -212,9 +212,9 @@ export default function NotFoundPage({
               <button
                 type="button"
                 onClick={() => onNavigateScreen('COMMUNITY')}
-                className="px-4 py-2.5 bg-obsidian hover:bg-slate-teal border border-midnight-teal hover:border-emerald-500/40 text-slate-200 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
+                className="px-4 py-2.5 bg-obsidian hover:bg-slate-teal border border-midnight-teal hover:border-emerald-500/40 text-[var(--app-ink)] text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
               >
-                <MessageSquare size={14} className="text-emerald-400" />
+                <MessageSquare size={14} className="text-[var(--app-good)]" />
                 <span>{isAr ? 'مجتمع الفنيين' : 'Community'}</span>
               </button>
             </>
@@ -224,7 +224,7 @@ export default function NotFoundPage({
             href="/sitemap.xml"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2.5 bg-obsidian/60 hover:bg-slate-teal border border-midnight-teal text-gray-green hover:text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all"
+            className="px-4 py-2.5 bg-obsidian/60 hover:bg-slate-teal border border-midnight-teal text-gray-green hover:text-[var(--app-ink)] text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all"
           >
             <ExternalLink size={13} />
             <span>{isAr ? 'خريطة الفهرسة (Sitemap)' : 'Sitemap.xml'}</span>

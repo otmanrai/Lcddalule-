@@ -5,6 +5,7 @@ import type { CommunitySuggestion } from '../data';
 
 export function CommunityPage({ suggestions, userVotes = {}, onVote, onAddClick, onBack, isAdmin, onDelete, onToggleApprove }: any) {
   const [selectedZoomImage, setSelectedZoomImage] = useState<string | null>(null);
+  const language = localStorage.getItem('app_language') === 'en' ? 'en' : 'ar';
 
   return (
     <motion.div
@@ -13,8 +14,8 @@ export function CommunityPage({ suggestions, userVotes = {}, onVote, onAddClick,
       exit={{ opacity: 0, scale: 0.95 }}
       className="space-y-6 font-sans text-right"
     >
-      <div className="flex items-center gap-4 text-white">
-        <button onClick={onBack} className="p-2 hover:bg-slate-teal/60 rounded-full transition-colors border border-midnight-teal shrink-0 cursor-pointer">
+      <div className="flex items-center gap-4 text-[var(--app-ink)]">
+        <button type="button" aria-label={language === 'ar' ? 'رجوع' : 'Back'} onClick={onBack} className="p-2 hover:bg-slate-teal/60 rounded-full transition-colors border border-midnight-teal shrink-0 cursor-pointer">
           <ArrowLeft size={24} className="rtl:rotate-180" />
         </button>
         <div className="flex-1">
@@ -51,7 +52,7 @@ export function CommunityPage({ suggestions, userVotes = {}, onVote, onAddClick,
                   
                   <div className="flex gap-4 items-start justify-between">
                     <div className="space-y-1 flex-1">
-                      <div className="text-sm font-bold text-slate-100 tracking-tight text-right">
+                      <div className="text-sm font-bold text-[var(--app-ink)] tracking-tight text-right">
                         {s.brand} {s.model}
                       </div>
                       <div className="text-[10px] text-gray-green text-right">
@@ -81,8 +82,8 @@ export function CommunityPage({ suggestions, userVotes = {}, onVote, onAddClick,
                       onClick={() => onVote(s.id, true)}
                       className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl border transition-all active:scale-95 disabled:opacity-50 cursor-pointer ${
                         userVote === true 
-                          ? "border-emerald-500/40 bg-emerald-950/50 text-emerald-300 font-bold" 
-                          : "border-midnight-teal bg-obsidian text-emerald-400/80 hover:bg-emerald-950/15 hover:text-emerald-400 hover:border-emerald-500/30"
+                          ? "border-emerald-500/40 bg-[var(--app-good-soft)] text-[var(--app-good)] font-bold" 
+                          : "border-midnight-teal bg-obsidian text-[var(--app-good)]/80 hover:bg-[var(--app-good-soft)] hover:text-[var(--app-good)] hover:border-emerald-500/30"
                       }`}
                     >
                       <ThumbsUp size={16} />
@@ -94,8 +95,8 @@ export function CommunityPage({ suggestions, userVotes = {}, onVote, onAddClick,
                       onClick={() => onVote(s.id, false)}
                       className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl border transition-all active:scale-95 disabled:opacity-50 cursor-pointer ${
                         userVote === false 
-                          ? "border-rose-500/40 bg-rose-950/50 text-rose-300 font-bold" 
-                          : "border-midnight-teal bg-obsidian text-rose-450 hover:bg-rose-950/15 hover:text-rose-400 hover:border-rose-500/30"
+                          ? "border-rose-500/40 bg-[var(--app-danger-soft)] text-[var(--app-danger)] font-bold" 
+                          : "border-midnight-teal bg-obsidian text-rose-450 hover:bg-[var(--app-danger-soft)] hover:text-[var(--app-danger)] hover:border-rose-500/30"
                       }`}
                     >
                       <ThumbsDown size={16} />
@@ -106,7 +107,7 @@ export function CommunityPage({ suggestions, userVotes = {}, onVote, onAddClick,
                   
                   {s.isApproved && (
                     <div className="pt-2 text-right">
-                      <div className="bg-emerald-950/30 border border-emerald-500/25 text-emerald-300 text-[9px] font-bold px-3 py-1 rounded-full inline-flex items-center gap-1 uppercase tracking-widest leading-none">
+                      <div className="bg-[var(--app-good-soft)]/30 border border-emerald-500/25 text-[var(--app-good)] text-[9px] font-bold px-3 py-1 rounded-full inline-flex items-center gap-1 uppercase tracking-widest leading-none">
                         <CheckCircle2 size={10} />
                         تم التضمين تلقائياً
                       </div>
@@ -115,18 +116,18 @@ export function CommunityPage({ suggestions, userVotes = {}, onVote, onAddClick,
 
                   {/* Admin controls panel inside suggestions card */}
                   {isAdmin && (
-                    <div className="flex gap-2 bg-rose-950/10 p-2.5 rounded-xl border border-dashed border-rose-500/20 justify-end items-center mt-3">
-                      <span className="text-[8px] font-black text-rose-400 uppercase tracking-widest leading-none mr-auto">تحكم المدير</span>
+                    <div className="flex gap-2 bg-[var(--app-danger-soft)] p-2.5 rounded-xl border border-dashed border-rose-500/20 justify-end items-center mt-3">
+                      <span className="text-[8px] font-black text-[var(--app-danger)] uppercase tracking-widest leading-none mr-auto">تحكم المدير</span>
                       <button
                         onClick={() => onToggleApprove(s.id, !!s.isApproved)}
-                        className={`text-[9px] font-bold px-2.5 py-1.5 rounded-lg border transition-colors flex items-center gap-1 cursor-pointer bg-slate-teal border-midnight-teal text-slate-200 hover:text-cyber-cyan hover:border-cyber-cyan/35`}
+                        className={`text-[9px] font-bold px-2.5 py-1.5 rounded-lg border transition-colors flex items-center gap-1 cursor-pointer bg-slate-teal border-midnight-teal text-[var(--app-ink)] hover:text-cyber-cyan hover:border-cyber-cyan/35`}
                       >
                         <CheckCircle2 size={10} />
                         {s.isApproved ? 'إلغاء الاعتماد' : 'اعتماد يدوي'}
                       </button>
                       <button
                         onClick={() => onDelete(s.id)}
-                        className="text-[9px] font-bold bg-rose-950/20 border border-rose-500/20 text-rose-300 px-2.5 py-1.5 rounded-lg hover:bg-rose-950/45 hover:text-rose-200 transition-colors flex items-center gap-1 cursor-pointer"
+                        className="text-[9px] font-bold bg-[var(--app-danger-soft)] border border-rose-500/20 text-[var(--app-danger)] px-2.5 py-1.5 rounded-lg hover:bg-[var(--app-danger-soft)] hover:text-rose-200 transition-colors flex items-center gap-1 cursor-pointer"
                       >
                         <X size={10} />
                         حذف الاقتراح

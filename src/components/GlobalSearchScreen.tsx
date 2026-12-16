@@ -79,7 +79,7 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
       className="space-y-5 pb-32 text-right"
     >
       {/* Header */}
-      <div className="flex items-center gap-3 text-white">
+      <div className="flex items-center gap-3 text-[var(--app-ink)]">
         <button type="button" aria-label={language === 'ar' ? 'رجوع' : 'Back'} onClick={onBack} className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-slate-teal border border-midnight-teal rounded-full transition-all shrink-0 cursor-pointer active:scale-95">
           <ArrowLeft size={24} className="rtl:rotate-180" aria-hidden="true" />
         </button>
@@ -98,14 +98,14 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
           value={searchWord}
           onChange={(e) => setSearchWord(e.target.value)}
           placeholder={t.globalSearchPlaceholder}
-          className={`w-full bg-slate-teal text-slate-100 rounded-[20px] ${language === 'ar' ? 'pr-12 pl-12' : 'pl-12 pr-12'} py-3.5 min-h-[52px] text-sm font-semibold border border-midnight-teal placeholder-gray-green focus:outline-none focus:ring-2 focus:ring-cyber-cyan/60 focus:border-cyber-cyan/40 transition-all rtl:text-right ltr:text-left`}
+          className={`w-full bg-slate-teal text-[var(--app-ink)] rounded-[20px] ${language === 'ar' ? 'pr-12 pl-12' : 'pl-12 pr-12'} py-3.5 min-h-[52px] text-sm font-semibold border border-midnight-teal placeholder-gray-green focus:outline-none focus:ring-2 focus:ring-cyber-cyan/60 focus:border-cyber-cyan/40 transition-all rtl:text-right ltr:text-left`}
         />
         {searchWord && (
           <button 
             type="button"
             aria-label={language === 'ar' ? 'مسح البحث' : 'Clear search'}
             onClick={() => setSearchWord('')}
-            className={`absolute ${language === 'ar' ? 'left-2' : 'right-2'} top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center bg-obsidian hover:bg-midnight-teal rounded-full border border-midnight-teal text-gray-green hover:text-white cursor-pointer active:scale-95 transition-all`}
+            className={`absolute ${language === 'ar' ? 'left-2' : 'right-2'} top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center bg-obsidian hover:bg-midnight-teal rounded-full border border-midnight-teal text-gray-green hover:text-[var(--app-ink)] cursor-pointer active:scale-95 transition-all`}
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -151,7 +151,7 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
         <button
           onClick={() => setActiveCategory('ALL')}
           className={`py-2 text-[10px] font-black rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-            activeCategory === 'ALL' ? 'bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/25' : 'text-gray-green hover:text-slate-200 border border-transparent'
+            activeCategory === 'ALL' ? 'bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/25' : 'text-gray-green hover:text-[var(--app-ink)] border border-transparent'
           }`}
         >
           {t.allCategories}
@@ -159,7 +159,7 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
         <button
           onClick={() => setActiveCategory('LCD')}
           className={`py-2 text-[10px] font-black rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-            activeCategory === 'LCD' ? 'bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/25' : 'text-gray-green hover:text-slate-200 border border-transparent'
+            activeCategory === 'LCD' ? 'bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/25' : 'text-gray-green hover:text-[var(--app-ink)] border border-transparent'
           }`}
         >
           {t.partLcd}
@@ -167,7 +167,7 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
         <button
           onClick={() => setActiveCategory('IC')}
           className={`py-2 text-[10px] font-black rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-            activeCategory === 'IC' ? 'bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/25' : 'text-gray-green hover:text-slate-200 border border-transparent'
+            activeCategory === 'IC' ? 'bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/25' : 'text-gray-green hover:text-[var(--app-ink)] border border-transparent'
           }`}
         >
           {t.partIc}
@@ -175,7 +175,7 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
         <button
           onClick={() => setActiveCategory('SCREEN_PROTECTOR')}
           className={`py-2 text-[10px] font-black rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-            activeCategory === 'SCREEN_PROTECTOR' ? 'bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/25' : 'text-gray-green hover:text-slate-200 border border-transparent'
+            activeCategory === 'SCREEN_PROTECTOR' ? 'bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/25' : 'text-gray-green hover:text-[var(--app-ink)] border border-transparent'
           }`}
         >
           {t.partSp}
@@ -183,7 +183,7 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
         <button
           onClick={() => setActiveCategory('BATTERY')}
           className={`py-2 text-[10px] font-black rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-            activeCategory === 'BATTERY' ? 'bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/25' : 'text-gray-green hover:text-slate-200 border border-transparent'
+            activeCategory === 'BATTERY' ? 'bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/25' : 'text-gray-green hover:text-[var(--app-ink)] border border-transparent'
           }`}
         >
           {t.partBattery}
@@ -205,7 +205,7 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
               <div className="w-14 h-14 bg-obsidian border border-midnight-teal rounded-2xl mx-auto flex items-center justify-center text-cyber-cyan shadow-inner">
                 <Sparkles size={28} className="animate-pulse" />
               </div>
-              <p className="text-sm font-bold text-slate-100">{t.noMatchesFound} "{searchWord}"</p>
+              <p className="text-sm font-bold text-[var(--app-ink)]">{t.noMatchesFound} "{searchWord}"</p>
               <p className="text-xs text-gray-green leading-normal max-w-sm mx-auto">
                 {language === 'ar' 
                   ? 'هذا الموديل غير مسجل في قاعدة البيانات المحلية بعد، أو قد يكون إصداراً نادراً/جديداً. يمكنك البحث عنه فوراً باستخدام الذكاء الاصطناعي لكشف الشاشات والقطع المتوافقة معه بدقة.' 
@@ -217,7 +217,7 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
                   <button
                     onClick={() => handleAskAiForMissingModel(searchWord)}
                     disabled={aiLoading}
-                    className="w-full bg-gradient-to-r from-cyber-cyan to-cyan-500 hover:from-cyan-400 hover:to-cyan-600 text-obsidian py-3.5 px-4 rounded-2xl font-black text-xs flex items-center justify-center gap-2 shadow-lg hover:shadow-cyan-500/20 active:scale-95 transition-all cursor-pointer"
+                    className="w-full bg-gradient-to-r from-cyber-cyan to-cyan-500 hover:from-cyan-400 hover:to-cyan-600 text-[var(--app-on-accent)] py-3.5 px-4 rounded-2xl font-black text-xs flex items-center justify-center gap-2 shadow-lg hover:shadow-cyan-500/20 active:scale-95 transition-all cursor-pointer"
                   >
                     {aiLoading ? (
                       <>
@@ -253,8 +253,8 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
             )}
 
             {aiError && (
-              <div className="bg-rose-950/40 border border-rose-500/40 rounded-2xl p-4 text-xs text-rose-300 text-right space-y-1">
-                <div className="font-black flex items-center justify-end gap-1.5 text-rose-400">
+              <div className="bg-[var(--app-danger-soft)]/40 border border-rose-500/40 rounded-2xl p-4 text-xs text-[var(--app-danger)] text-right space-y-1">
+                <div className="font-black flex items-center justify-end gap-1.5 text-[var(--app-danger)]">
                   <span>{language === 'ar' ? 'تنبيه الاتصال' : 'Connection Alert'}</span>
                   <AlertTriangle size={14} />
                 </div>
@@ -275,7 +275,7 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
                       <Sparkles size={16} />
                     </div>
                     <div>
-                      <h4 className="text-xs font-black text-white">
+                      <h4 className="text-xs font-black text-[var(--app-ink)]">
                         {language === 'ar' ? 'نتيجة التحليل والتوافق بالذكاء الاصطناعي' : 'AI Hardware Compatibility Report'}
                       </h4>
                       <span className="text-[10px] text-cyber-cyan font-mono font-bold">
@@ -290,12 +290,12 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
                       setCopiedAi(true);
                       setTimeout(() => setCopiedAi(false), 2000);
                     }}
-                    className="p-2 bg-obsidian hover:bg-midnight-teal border border-midnight-teal rounded-xl text-gray-green hover:text-white transition-all text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                    className="p-2 bg-obsidian hover:bg-midnight-teal border border-midnight-teal rounded-xl text-gray-green hover:text-[var(--app-ink)] transition-all text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                   >
                     {copiedAi ? (
                       <>
-                        <CheckCircle2 size={13} className="text-emerald-400" />
-                        <span className="text-emerald-400">{language === 'ar' ? 'تم النسخ' : 'Copied'}</span>
+                        <CheckCircle2 size={13} className="text-[var(--app-good)]" />
+                        <span className="text-[var(--app-good)]">{language === 'ar' ? 'تم النسخ' : 'Copied'}</span>
                       </>
                     ) : (
                       <>
@@ -306,14 +306,14 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
                   </button>
                 </div>
 
-                <div className="text-xs leading-relaxed text-slate-200 space-y-2 max-h-[420px] overflow-y-auto custom-scrollbar p-1">
+                <div className="text-xs leading-relaxed text-[var(--app-ink)] space-y-2 max-h-[420px] overflow-y-auto custom-scrollbar p-1">
                   <div className="markdown-body">
                     <Markdown
                       components={{
                         ul: ({node, ...props}) => <ul className="list-disc list-inside space-y-1.5 my-2 rtl:text-right ltr:text-left" style={{ paddingInlineStart: '0.5rem' }} {...props} />,
                         ol: ({node, ...props}) => <ol className="list-decimal list-inside space-y-1.5 my-2 rtl:text-right ltr:text-left" style={{ paddingInlineStart: '0.5rem' }} {...props} />,
-                        li: ({node, ...props}) => <li className="mb-1 leading-relaxed text-slate-200 font-semibold" {...props} />,
-                        p: ({node, ...props}) => <p className="mb-2 last:mb-0 leading-relaxed text-slate-200 font-semibold" {...props} />,
+                        li: ({node, ...props}) => <li className="mb-1 leading-relaxed text-[var(--app-ink)] font-semibold" {...props} />,
+                        p: ({node, ...props}) => <p className="mb-2 last:mb-0 leading-relaxed text-[var(--app-ink)] font-semibold" {...props} />,
                         strong: ({node, ...props}) => <strong className="text-cyber-cyan font-black text-[11px] bg-cyber-cyan/15 border border-cyber-cyan/35 px-1.5 py-0.5 rounded mx-0.5 inline-block shrink-0" style={{ direction: 'ltr', unicodeBidi: 'embed' }} {...props} />,
                       }}
                     >
@@ -362,9 +362,9 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
                       {otherDevices.slice(0, 8).map((od: any) => {
                         const odBrand = brands.find((b: any) => b.id === od.brandId);
                         return (
-                          <span key={od.id} className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-slate-teal border border-midnight-teal rounded text-[9px] font-bold text-slate-200 hover:border-cyber-cyan/30 transition-all">
+                          <span key={od.id} className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-slate-teal border border-midnight-teal rounded text-[9px] font-bold text-[var(--app-ink)] hover:border-cyber-cyan/30 transition-all">
                             <span className="text-[7.5px] text-gray-green uppercase tracking-widest font-black shrink-0">{odBrand?.name || 'Device'}</span>
-                            <span className="text-slate-100 font-extrabold">{od.modelName}</span>
+                            <span className="text-[var(--app-ink)] font-extrabold">{od.modelName}</span>
                           </span>
                         );
                       })}
@@ -422,7 +422,7 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
                         <span className="text-[9px] font-extrabold text-cyber-cyan bg-cyber-cyan/10 border border-cyber-cyan/15 px-2.5 py-0.5 rounded-full inline-block mb-1">
                           {brandObj?.name || 'Device'}
                         </span>
-                        <h4 className="font-extrabold text-slate-100 text-sm tracking-tight truncate">{model.modelName}</h4>
+                        <h3 className="font-extrabold text-[var(--app-ink)] text-sm tracking-tight truncate">{model.modelName}</h3>
                       </div>
                     </div>
 
@@ -445,10 +445,10 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
                         <div className="space-y-1">
                           <div className="flex items-center justify-between py-2 px-3 bg-slate-teal rounded-2xl border border-midnight-teal text-xs">
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="font-bold text-slate-200 truncate">{t.partLcd}</span>
+                              <span className="font-bold text-[var(--app-ink)] truncate">{t.partLcd}</span>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="font-mono bg-cyan-950/40 border border-cyan-500/20 text-cyan-300 px-3 py-1 rounded-xl text-[11px] font-black">
+                              <span className="font-mono bg-[var(--app-chip-bg)] border border-[var(--app-chip-border)] text-[var(--app-accent)] px-3 py-1 rounded-xl text-[11px] font-black">
                                 {getCategoryCode(model, 'LCD')}
                               </span>
                               <button
@@ -468,10 +468,10 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
                         <div className="space-y-1">
                           <div className="flex items-center justify-between py-2 px-3 bg-slate-teal rounded-2xl border border-midnight-teal text-xs">
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="font-bold text-slate-200 truncate">{t.partIc}</span>
+                              <span className="font-bold text-[var(--app-ink)] truncate">{t.partIc}</span>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="font-mono bg-amber-950/40 border border-amber-500/20 text-amber-300 px-3 py-1 rounded-xl text-[11px] font-black">
+                              <span className="font-mono bg-[var(--app-amber-soft)] border border-amber-500/20 text-[var(--app-amber)] px-3 py-1 rounded-xl text-[11px] font-black">
                                 {getCategoryCode(model, 'IC')}
                               </span>
                               <button
@@ -491,10 +491,10 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
                         <div className="space-y-1">
                           <div className="flex items-center justify-between py-2 px-3 bg-slate-teal rounded-2xl border border-midnight-teal text-xs">
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="font-bold text-slate-200 truncate">{t.partSp}</span>
+                              <span className="font-bold text-[var(--app-ink)] truncate">{t.partSp}</span>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="font-mono bg-emerald-950/40 border border-emerald-500/20 text-emerald-300 px-3 py-1 rounded-xl text-[11px] font-black">
+                              <span className="font-mono bg-[var(--app-good-soft)] border border-emerald-500/20 text-[var(--app-good)] px-3 py-1 rounded-xl text-[11px] font-black">
                                 {getCategoryCode(model, 'SCREEN_PROTECTOR')}
                               </span>
                               <button
@@ -514,10 +514,10 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
                         <div className="space-y-1">
                           <div className="flex items-center justify-between py-2 px-3 bg-slate-teal rounded-2xl border border-midnight-teal text-xs">
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="font-bold text-slate-200 truncate">{t.partBattery}</span>
+                              <span className="font-bold text-[var(--app-ink)] truncate">{t.partBattery}</span>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="font-mono bg-rose-950/40 border border-rose-500/20 text-rose-300 px-3 py-1 rounded-xl text-[11px] font-black">
+                              <span className="font-mono bg-[var(--app-danger-soft)] border border-rose-500/20 text-[var(--app-danger)] px-3 py-1 rounded-xl text-[11px] font-black">
                                 {getCategoryCode(model, 'BATTERY')}
                               </span>
                               <button
@@ -552,7 +552,7 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
           <div className="absolute top-4 right-4 z-[210]">
             <button 
               onClick={() => { setLightboxImage(null); setLightboxTitle(''); }}
-              className="bg-obsidian/80 border border-midnight-teal text-white p-3 rounded-full hover:bg-rose-600 hover:border-rose-500 transition-colors cursor-pointer"
+              className="bg-obsidian/80 border border-midnight-teal text-[var(--app-ink)] p-3 rounded-full hover:bg-rose-600 hover:border-rose-500 transition-colors cursor-pointer"
             >
               <X size={24} />
             </button>

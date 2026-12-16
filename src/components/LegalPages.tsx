@@ -31,7 +31,7 @@ export default function LegalPage({ pageType, language, onBack }: LegalPageProps
 
   const renderHeader = (titleAr: string, titleEn: string, Icon: any) => {
     return (
-      <div className="flex items-center gap-4 text-white pb-4 border-b border-midnight-teal/40">
+      <div className="flex items-center gap-4 text-[var(--app-ink)] pb-4 border-b border-midnight-teal/40">
         <button 
           onClick={onBack} 
           className="p-2 hover:bg-slate-teal/60 rounded-full transition-colors border border-midnight-teal shrink-0 cursor-pointer"
@@ -65,7 +65,7 @@ export default function LegalPage({ pageType, language, onBack }: LegalPageProps
         <>
           {renderHeader("سياسة الخصوصية وملفات تعريف الارتباط", "Privacy & Cookie Policy", Shield)}
           
-          <div className="bg-slate-teal p-6 rounded-3xl border border-midnight-teal text-slate-200 space-y-6 leading-relaxed text-sm">
+          <div className="bg-slate-teal p-6 rounded-3xl border border-midnight-teal text-[var(--app-ink)] space-y-6 leading-relaxed text-sm">
             <div>
               <p className="text-gray-green text-xs font-mono font-bold tracking-wider uppercase mb-1">
                 {isAr ? "آخر تحديث: يونيو 2026" : "Last updated: June 2026"}
@@ -91,7 +91,7 @@ export default function LegalPage({ pageType, language, onBack }: LegalPageProps
                   : "We use cookies to enhance device lookup speeds, store localization choices, and deliver personalized experiences safely."}
               </p>
               <div className="p-4 bg-obsidian/60 border border-midnight-teal/80 rounded-2xl space-y-3">
-                <h4 className="text-xs font-black text-[#00D2D2] uppercase tracking-wider">
+                <h4 className="text-xs font-black text-[var(--app-accent)] uppercase tracking-wider">
                   {isAr ? "إفصاح وإعلانات جوجل AdSense الهام (معرف الناشر: pub-1522797161972650)" : "Google AdSense Disclosures (Publisher ID: pub-1522797161972650)"}
                 </h4>
                 <ul className="list-disc list-inside space-y-2 text-xs text-gray-green">
@@ -151,7 +151,7 @@ export default function LegalPage({ pageType, language, onBack }: LegalPageProps
         <>
           {renderHeader("شروط الخدمة والاتفاقية الفنية", "Terms of Service & Usage Agreement", FileText)}
 
-          <div className="bg-slate-teal p-6 rounded-3xl border border-midnight-teal text-slate-200 space-y-6 leading-relaxed text-sm">
+          <div className="bg-slate-teal p-6 rounded-3xl border border-midnight-teal text-[var(--app-ink)] space-y-6 leading-relaxed text-sm">
             <div>
               <p className="text-gray-green text-xs font-mono font-bold tracking-wider uppercase mb-1">
                 {isAr ? "شروط الاستخدام لفنيي الصيانة" : "Terms Of Use for Repair Engineers"}
@@ -166,8 +166,8 @@ export default function LegalPage({ pageType, language, onBack }: LegalPageProps
               </p>
             </div>
 
-            <div className="p-4 bg-amber-500/10 border border-amber-500/25 rounded-2xl flex gap-3 text-amber-200 text-xs">
-              <AlertTriangle size={20} className="shrink-0 text-amber-400" />
+            <div className="p-4 bg-amber-500/10 border border-amber-500/25 rounded-2xl flex gap-3 text-[var(--app-amber)] text-xs">
+              <AlertTriangle size={20} className="shrink-0 text-[var(--app-amber)]" />
               <div>
                 <b className="font-extrabold block mb-1">{isAr ? "تنويه وإخلاء مسؤولية فنية:" : "CRITICAL TECHNICIAN DISCLAIMER:"}</b>
                 {isAr
@@ -206,9 +206,9 @@ export default function LegalPage({ pageType, language, onBack }: LegalPageProps
         <>
           {renderHeader("من نحن - قصة LCD DALULE", "About Us - LCD DALULE Hub", Info)}
 
-          <div className="bg-slate-teal p-6 rounded-3xl border border-midnight-teal text-slate-200 space-y-6 leading-relaxed text-sm">
+          <div className="bg-slate-teal p-6 rounded-3xl border border-midnight-teal text-[var(--app-ink)] space-y-6 leading-relaxed text-sm">
             <div className="text-center font-display space-y-2 py-4 border-b border-midnight-teal/20">
-              <span className="text-2xl font-black text-[#00D2D2] tracking-wide block">LCD DALULE</span>
+              <span className="text-2xl font-black text-[var(--app-accent)] tracking-wide block">LCD DALULE</span>
               <p className="text-xs text-gray-green">
                 {isAr ? "محرك ومطابق شاشات وقطع الهواتف الذكية الأول عالمياً" : "The #1 smartphone screen and electronic parts search engine"}
               </p>
@@ -243,7 +243,7 @@ export default function LegalPage({ pageType, language, onBack }: LegalPageProps
             </div>
 
             <div className="text-center pt-2">
-              <span className="text-xs text-[#00D2D2] font-black">
+              <span className="text-xs text-[var(--app-accent)] font-black">
                 {isAr 
                   ? "نحن نؤمن بدعم المصلحين، وصيانة الأجهزة لتقليل النفايات الإلكترونية وحفظ كوكب الأرض. 🌱" 
                   : "Supporting phone repairers to decrease electronic waste and care for our planet. 🌱"}
@@ -259,7 +259,7 @@ export default function LegalPage({ pageType, language, onBack }: LegalPageProps
           {renderHeader("اتصل بنا - دعم فني مباشر", "Contact Us - Human Support", Mail)}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6">
-            <div className="bg-slate-teal p-6 rounded-3xl border border-midnight-teal text-slate-200 space-y-5 leading-relaxed text-sm">
+            <div className="bg-slate-teal p-6 rounded-3xl border border-midnight-teal text-[var(--app-ink)] space-y-5 leading-relaxed text-sm">
               <h3 className="text-base font-black text-cyber-cyan">
                 {isAr ? "قنوات الدعم والمسؤولون" : "Official Support & Authority"}
               </h3>
@@ -275,18 +275,18 @@ export default function LegalPage({ pageType, language, onBack }: LegalPageProps
                     <Mail size={16} />
                   </div>
                   <div>
-                    <span className="block text-[10px] text-gray-500">{isAr ? "البريد الإلكتروني المعتمد" : "Inquiries Mail"}</span>
+                    <span className="block text-[10px] text-[var(--app-muted)]">{isAr ? "البريد الإلكتروني المعتمد" : "Inquiries Mail"}</span>
                     <a href="mailto:lcddalule@gmail.com" className="text-cyber-cyan font-bold hover:underline">lcddalule@gmail.com</a>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="p-1.5 bg-obsidian rounded-lg border border-midnight-teal text-[#00D2D2]">
+                  <div className="p-1.5 bg-obsidian rounded-lg border border-midnight-teal text-[var(--app-accent)]">
                     <PhoneCall size={16} />
                   </div>
                   <div>
-                    <span className="block text-[10px] text-gray-500">{isAr ? "إدارة التطبيق الفنية" : "WhatsApp Helpline"}</span>
-                    <a href="https://wa.me/212677421903" target="_blank" rel="noopener noreferrer" className="text-[#00D2D2] font-bold hover:underline">+212 677 421 903</a>
+                    <span className="block text-[10px] text-[var(--app-muted)]">{isAr ? "إدارة التطبيق الفنية" : "WhatsApp Helpline"}</span>
+                    <a href="https://wa.me/212677421903" target="_blank" rel="noopener noreferrer" className="text-[var(--app-accent)] font-bold hover:underline">+212 677 421 903</a>
                   </div>
                 </div>
               </div>
@@ -299,12 +299,12 @@ export default function LegalPage({ pageType, language, onBack }: LegalPageProps
             </div>
 
             {/* Direct Feedback Form */}
-            <div className="bg-slate-teal p-6 rounded-3xl border border-midnight-teal text-slate-200">
+            <div className="bg-slate-teal p-6 rounded-3xl border border-midnight-teal text-[var(--app-ink)]">
               {isSubmitted ? (
                 <div className="flex flex-col items-center justify-center text-center space-y-4 py-8">
-                  <CheckCircle2 size={45} className="text-[#00D2D2] animate-bounce" />
+                  <CheckCircle2 size={45} className="text-[var(--app-accent)] animate-bounce" />
                   <div className="space-y-1">
-                    <h4 className="text-lg font-bold text-white">
+                    <h4 className="text-lg font-bold text-[var(--app-ink)]">
                       {isAr ? "تم إرسال رسالتك بنجاح! 🎉" : "Message Sent Successfully! 🎉"}
                     </h4>
                     <p className="text-xs text-gray-green">
@@ -331,7 +331,7 @@ export default function LegalPage({ pageType, language, onBack }: LegalPageProps
                       value={formData.name} 
                       onChange={e => setFormData({ ...formData, name: e.target.value })}
                       placeholder={isAr ? "مثال: فني هلال صيانة" : "e.g., Engineer Jack"}
-                      className="w-full bg-obsidian border border-midnight-teal focus:border-cyber-cyan px-3 py-2 rounded-xl text-xs text-white outline-none transition-colors"
+                      className="w-full bg-obsidian border border-midnight-teal focus:border-cyber-cyan px-3 py-2 rounded-xl text-xs text-[var(--app-ink)] outline-none transition-colors"
                     />
                   </div>
 
@@ -343,7 +343,7 @@ export default function LegalPage({ pageType, language, onBack }: LegalPageProps
                       value={formData.email} 
                       onChange={e => setFormData({ ...formData, email: e.target.value })}
                       placeholder="jack@example.com"
-                      className="w-full bg-obsidian border border-midnight-teal focus:border-cyber-cyan px-3 py-2 rounded-xl text-xs text-white outline-none transition-colors"
+                      className="w-full bg-obsidian border border-midnight-teal focus:border-cyber-cyan px-3 py-2 rounded-xl text-xs text-[var(--app-ink)] outline-none transition-colors"
                     />
                   </div>
 
@@ -354,7 +354,7 @@ export default function LegalPage({ pageType, language, onBack }: LegalPageProps
                       value={formData.subject} 
                       onChange={e => setFormData({ ...formData, subject: e.target.value })}
                       placeholder={isAr ? "مثال: طلب شراكة / اقتراح بديل" : "e.g., Integration offer / Database fix"}
-                      className="w-full bg-obsidian border border-midnight-teal focus:border-cyber-cyan px-3 py-2 rounded-xl text-xs text-white outline-none transition-colors"
+                      className="w-full bg-obsidian border border-midnight-teal focus:border-cyber-cyan px-3 py-2 rounded-xl text-xs text-[var(--app-ink)] outline-none transition-colors"
                     />
                   </div>
 
@@ -366,14 +366,14 @@ export default function LegalPage({ pageType, language, onBack }: LegalPageProps
                       value={formData.message} 
                       onChange={e => setFormData({ ...formData, message: e.target.value })}
                       placeholder={isAr ? "اكتب المحتوى بالتفصيل..." : "Details of your technical query..."}
-                      className="w-full bg-obsidian border border-midnight-teal focus:border-cyber-cyan px-3 py-2 rounded-xl text-xs text-white outline-none transition-colors resize-none"
+                      className="w-full bg-obsidian border border-midnight-teal focus:border-cyber-cyan px-3 py-2 rounded-xl text-xs text-[var(--app-ink)] outline-none transition-colors resize-none"
                     />
                   </div>
 
                   <button 
                     type="submit"
                     disabled={isSubmitting || !formData.email || !formData.message}
-                    className="w-full bg-gradient-to-r from-[#00D2D2] to-[#0B3C73] hover:brightness-110 text-white font-extrabold text-xs py-2.5 rounded-xl cursor-pointer flex items-center justify-center gap-2 transition-all shadow-[0_4px_12px_rgba(0,210,210,0.15)] disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full bg-gradient-to-r from-[var(--app-accent)] to-[#0B3C73] hover:brightness-110 text-white font-extrabold text-xs py-2.5 rounded-xl cursor-pointer flex items-center justify-center gap-2 transition-all shadow-[0_4px_12px_rgba(0,210,210,0.15)] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? (
                       <span className="animate-pulse">{isAr ? "جاري الإرسال والأرشفة..." : "Submitting record..."}</span>

@@ -373,7 +373,7 @@ export default function DeepSeekDevStudio({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-black font-display text-white tracking-wide">
+                <h3 className="text-base font-black font-display text-[var(--app-ink)] tracking-wide">
                   {isAr ? 'مركز التطوير والحماية الذكي المباشر' : 'DeepSeek In-App Studio & Guardian'}
                 </h3>
                 <span className="bg-cyber-cyan/20 text-cyber-cyan border border-cyber-cyan/30 text-[9px] font-black px-2 py-0.5 rounded-full uppercase">
@@ -392,13 +392,13 @@ export default function DeepSeekDevStudio({
           <div className="flex flex-wrap items-center gap-2">
             <div className="bg-obsidian/80 border border-emerald-500/30 px-3 py-1.5 rounded-xl flex items-center gap-2 shadow-inner">
               <div className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-              <span className="text-[10px] font-bold text-emerald-300">
+              <span className="text-[10px] font-bold text-[var(--app-good)]">
                 {isAr ? 'الدرع نشط' : 'Shield: Active'} ({shieldSettings.securityScore}%)
               </span>
             </div>
             <div className="bg-obsidian/80 border border-cyber-cyan/30 px-3 py-1.5 rounded-xl flex items-center gap-2 shadow-inner">
               <Database size={12} className="text-cyber-cyan" />
-              <span className="text-[10px] font-mono font-bold text-slate-200">
+              <span className="text-[10px] font-mono font-bold text-[var(--app-ink)]">
                 {allPhoneModels.length} {isAr ? 'موديل بالقاعدة' : 'models'}
               </span>
             </div>
@@ -408,25 +408,25 @@ export default function DeepSeekDevStudio({
         {/* Lock / Unlock Gate */}
         {!devUnlocked ? (
           <div className="mt-5 p-4 bg-obsidian/90 rounded-2xl border border-midnight-teal flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2.5 text-slate-300 text-xs font-semibold">
-              <Lock size={18} className="text-amber-400 shrink-0" />
+            <div className="flex items-center gap-2.5 text-[var(--app-ink)] text-xs font-semibold">
+              <Lock size={18} className="text-[var(--app-amber)] shrink-0" />
               <span>
                 {isAr 
                   ? 'قسم التطوير الداخلي محمي. أدخل رمز المسؤول للتفعيل المباشر أو سجّل الدخول بحساب المشرف.'
                   : 'In-app Dev Studio is locked. Enter admin PIN to enable direct editing.'}
               </span>
             </div>
-            <form onSubmit={handleUnlockWithPin} className="flex items-center gap-2 w-full md:w-auto">
+            <form onSubmit={handleUnlockWithPin} className="flex w-full flex-col items-stretch gap-2 sm:flex-row sm:items-center md:w-auto">
               <input
                 type="password"
                 placeholder={isAr ? "رمز المطور (PIN)..." : "Developer PIN..."}
                 value={pinInput}
                 onChange={(e) => { setPinInput(e.target.value); setPinError(false); }}
-                className={`px-3 py-2 bg-slate-teal border rounded-xl text-xs text-white outline-none focus:ring-1 focus:ring-cyber-cyan/50 font-mono text-center ${pinError ? 'border-rose-500 bg-rose-950/20' : 'border-midnight-teal'}`}
+                className={`w-full min-w-0 px-3 py-2 bg-slate-teal border rounded-xl text-xs text-[var(--app-ink)] outline-none focus:ring-1 focus:ring-cyber-cyan/50 font-mono text-center sm:w-auto sm:flex-1 md:w-44 ${pinError ? 'border-rose-500 bg-[var(--app-danger-soft)]' : 'border-midnight-teal'}`}
               />
               <button
                 type="submit"
-                className="px-4 py-2 bg-cyber-cyan text-obsidian font-black text-xs rounded-xl hover:brightness-110 transition-all cursor-pointer shrink-0 flex items-center gap-1"
+                className="flex w-full shrink-0 items-center justify-center gap-1 rounded-xl bg-cyber-cyan px-4 py-2 text-xs font-black text-[var(--app-on-accent)] transition-all hover:brightness-110 cursor-pointer sm:w-auto"
               >
                 <Unlock size={14} />
                 {isAr ? 'تفعيل الوضع' : 'Unlock'}
@@ -440,7 +440,7 @@ export default function DeepSeekDevStudio({
               <button
                 type="button"
                 onClick={() => setActiveTab('DATABASE')}
-                className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${activeTab === 'DATABASE' ? 'bg-gradient-to-r from-cyber-cyan/20 to-cyan-500/20 text-cyber-cyan border border-cyber-cyan/40 shadow-sm font-black' : 'text-gray-green hover:text-slate-200'}`}
+                className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${activeTab === 'DATABASE' ? 'bg-gradient-to-r from-cyber-cyan/20 to-cyan-500/20 text-cyber-cyan border border-cyber-cyan/40 shadow-sm font-black' : 'text-gray-green hover:text-[var(--app-ink)]'}`}
               >
                 <Database size={14} />
                 <span>{isAr ? 'تطوير قاعدة البيانات' : 'Database Evolution'}</span>
@@ -454,11 +454,11 @@ export default function DeepSeekDevStudio({
               <button
                 type="button"
                 onClick={() => setActiveTab('SECURITY')}
-                className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${activeTab === 'SECURITY' ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm font-black' : 'text-gray-green hover:text-slate-200'}`}
+                className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${activeTab === 'SECURITY' ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/20 text-[var(--app-good)] border border-emerald-500/40 shadow-sm font-black' : 'text-gray-green hover:text-[var(--app-ink)]'}`}
               >
                 <ShieldCheck size={14} />
                 <span>{isAr ? 'درع الأمان والحماية' : 'Security Shield'}</span>
-                <span className="bg-emerald-950/60 text-emerald-400 border border-emerald-500/30 text-[9px] px-1.5 py-0.2 rounded-full font-mono font-bold">
+                <span className="bg-[var(--app-good-soft)]/60 text-[var(--app-good)] border border-emerald-500/30 text-[9px] px-1.5 py-0.2 rounded-full font-mono font-bold">
                   {shieldSettings.securityScore}%
                 </span>
               </button>
@@ -466,7 +466,7 @@ export default function DeepSeekDevStudio({
               <button
                 type="button"
                 onClick={() => setActiveTab('DEV_CONSOLE')}
-                className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${activeTab === 'DEV_CONSOLE' ? 'bg-gradient-to-r from-purple-500/20 to-indigo-500/20 text-purple-300 border border-purple-500/40 shadow-sm font-black' : 'text-gray-green hover:text-slate-200'}`}
+                className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${activeTab === 'DEV_CONSOLE' ? 'bg-gradient-to-r from-purple-500/20 to-indigo-500/20 text-[var(--app-violet)] border border-purple-500/40 shadow-sm font-black' : 'text-gray-green hover:text-[var(--app-ink)]'}`}
               >
                 <Terminal size={14} />
                 <span>{isAr ? 'المستشار الذكي للمطور' : 'Dev Console'}</span>
@@ -493,7 +493,7 @@ export default function DeepSeekDevStudio({
                 <div className="flex items-center justify-between border-b border-midnight-teal pb-3">
                   <div className="flex items-center gap-2">
                     <Sparkles className="text-cyber-cyan" size={18} />
-                    <h4 className="text-sm font-black text-slate-100">
+                    <h4 className="text-sm font-black text-[var(--app-ink)]">
                       {isAr ? 'توليد وتوسيع توافقات القطع والشاشات عبر DeepSeek AI' : 'Generate Hardware Compatibilities via DeepSeek'}
                     </h4>
                   </div>
@@ -511,7 +511,7 @@ export default function DeepSeekDevStudio({
                     <select
                       value={selectedBrand}
                       onChange={(e) => setSelectedBrand(e.target.value)}
-                      className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl text-xs font-bold text-white outline-none focus:ring-1 focus:ring-cyber-cyan"
+                      className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl text-xs font-bold text-[var(--app-ink)] outline-none focus:ring-1 focus:ring-cyber-cyan"
                     >
                       <option value="samsung">Samsung (سامسونج)</option>
                       <option value="xiaomi">Xiaomi / Redmi / Poco (شاومي)</option>
@@ -537,7 +537,7 @@ export default function DeepSeekDevStudio({
                       value={targetSeries}
                       onChange={(e) => setTargetSeries(e.target.value)}
                       placeholder={isAr ? "مثال: Galaxy A15, A25, A35 أو Redmi Note 13 Series..." : "e.g. Galaxy A15, A25 or Redmi Note 13..."}
-                      className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl text-xs font-bold text-white outline-none focus:ring-1 focus:ring-cyber-cyan"
+                      className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl text-xs font-bold text-[var(--app-ink)] outline-none focus:ring-1 focus:ring-cyber-cyan"
                     />
                   </div>
                 </div>
@@ -559,7 +559,7 @@ export default function DeepSeekDevStudio({
                         setSelectedBrand(chip.brand);
                         setTargetSeries(chip.text);
                       }}
-                      className="text-[9px] font-semibold bg-obsidian hover:bg-slate-teal border border-midnight-teal text-slate-300 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                      className="text-[9px] font-semibold bg-obsidian hover:bg-slate-teal border border-midnight-teal text-[var(--app-ink)] px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
                     >
                       {chip.label}
                     </button>
@@ -575,7 +575,7 @@ export default function DeepSeekDevStudio({
                         key={cnt}
                         type="button"
                         onClick={() => setModelsCount(cnt)}
-                        className={`w-8 h-8 rounded-lg text-xs font-bold border transition-all cursor-pointer ${modelsCount === cnt ? 'bg-cyber-cyan text-obsidian font-black border-cyber-cyan' : 'bg-obsidian border-midnight-teal text-gray-green'}`}
+                        className={`w-8 h-8 rounded-lg text-xs font-bold border transition-all cursor-pointer ${modelsCount === cnt ? 'bg-cyber-cyan text-[var(--app-on-accent)] font-black border-cyber-cyan' : 'bg-obsidian border-midnight-teal text-gray-green'}`}
                       >
                         {cnt}
                       </button>
@@ -586,7 +586,7 @@ export default function DeepSeekDevStudio({
                     type="button"
                     onClick={handleGenerateCompatibilities}
                     disabled={isGenerating}
-                    className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian font-extrabold text-xs rounded-xl flex items-center justify-center gap-2 hover:brightness-110 transition-all disabled:opacity-50 cursor-pointer shadow-md"
+                    className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-[var(--app-on-accent)] font-extrabold text-xs rounded-xl flex items-center justify-center gap-2 hover:brightness-110 transition-all disabled:opacity-50 cursor-pointer shadow-md"
                   >
                     {isGenerating ? (
                       <>
@@ -603,14 +603,14 @@ export default function DeepSeekDevStudio({
                 </div>
 
                 {genError && (
-                  <div className="p-3 bg-rose-950/40 border border-rose-500/30 rounded-xl text-rose-300 text-xs font-medium flex items-center gap-2">
+                  <div className="p-3 bg-[var(--app-danger-soft)] border border-rose-500/30 rounded-xl text-[var(--app-danger)] text-xs font-medium flex items-center gap-2">
                     <AlertTriangle size={15} className="shrink-0" />
                     <span>{genError}</span>
                   </div>
                 )}
 
                 {savedSuccessMsg && (
-                  <div className="p-3 bg-emerald-950/40 border border-emerald-500/30 rounded-xl text-emerald-300 text-xs font-bold flex items-center gap-2">
+                  <div className="p-3 bg-[var(--app-good-soft)] border border-emerald-500/30 rounded-xl text-[var(--app-good)] text-xs font-bold flex items-center gap-2">
                     <CheckCircle2 size={16} className="shrink-0" />
                     <span>{savedSuccessMsg}</span>
                   </div>
@@ -622,8 +622,8 @@ export default function DeepSeekDevStudio({
                 <div className="bg-slate-teal rounded-[25px] p-6 border border-cyber-cyan/40 shadow-xl space-y-4">
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-midnight-teal pb-3">
                     <div>
-                      <h4 className="text-sm font-black text-white flex items-center gap-2">
-                        <CheckCircle2 size={16} className="text-emerald-400" />
+                      <h4 className="text-sm font-black text-[var(--app-ink)] flex items-center gap-2">
+                        <CheckCircle2 size={16} className="text-[var(--app-good)]" />
                         <span>{isAr ? 'نتائج التوليد الذكي المقترحة من DeepSeek' : 'DeepSeek Hardware Cluster Generated'}</span>
                         <span className="text-xs font-normal text-gray-green">({generatedModels.length} {isAr ? 'موديل' : 'models'})</span>
                       </h4>
@@ -638,7 +638,7 @@ export default function DeepSeekDevStudio({
                       type="button"
                       onClick={handleSaveAllToCloud}
                       disabled={isSavingAll}
-                      className="px-4 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-obsidian font-black text-xs rounded-xl flex items-center gap-1.5 hover:brightness-110 transition-all disabled:opacity-50 cursor-pointer shadow-md"
+                      className="px-4 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-[var(--app-on-accent)] font-black text-xs rounded-xl flex items-center gap-1.5 hover:brightness-110 transition-all disabled:opacity-50 cursor-pointer shadow-md"
                     >
                       {isSavingAll ? (
                         <div className="w-4 h-4 border-2 border-obsidian/30 border-t-obsidian rounded-full animate-spin" />
@@ -658,7 +658,7 @@ export default function DeepSeekDevStudio({
                             <span className="text-[9px] font-black uppercase text-cyber-cyan bg-cyber-cyan/10 px-2 py-0.5 rounded-full border border-cyber-cyan/20">
                               {model.brandId}
                             </span>
-                            <h5 className="font-extrabold text-slate-100 text-xs mt-1">
+                            <h5 className="font-extrabold text-[var(--app-ink)] text-xs mt-1">
                               {model.modelName}
                             </h5>
                             {model.alternativeNames && (
@@ -672,7 +672,7 @@ export default function DeepSeekDevStudio({
                             type="button"
                             onClick={() => handleSaveModelToCloud(model, idx)}
                             disabled={savingIndex === idx}
-                            className="px-2.5 py-1 bg-slate-teal hover:bg-cyber-cyan hover:text-obsidian text-cyber-cyan text-[10px] font-bold rounded-lg border border-cyber-cyan/30 transition-all flex items-center gap-1 cursor-pointer shrink-0"
+                            className="px-2.5 py-1 bg-slate-teal hover:bg-cyber-cyan hover:text-[var(--app-on-accent)] text-cyber-cyan text-[10px] font-bold rounded-lg border border-cyber-cyan/30 transition-all flex items-center gap-1 cursor-pointer shrink-0"
                           >
                             {savingIndex === idx ? (
                               <div className="w-3 h-3 border border-current border-t-transparent rounded-full animate-spin" />
@@ -691,21 +691,21 @@ export default function DeepSeekDevStudio({
                           </div>
                           <div className="p-2 bg-slate-teal/50 rounded-xl border border-midnight-teal">
                             <span className="text-gray-green block text-[8px] font-bold">موديل البطارية (Battery):</span>
-                            <span className="text-amber-300 font-mono font-bold">{model.batteryCode || '—'}</span>
+                            <span className="text-[var(--app-amber)] font-mono font-bold">{model.batteryCode || '—'}</span>
                           </div>
                           <div className="p-2 bg-slate-teal/50 rounded-xl border border-midnight-teal">
                             <span className="text-gray-green block text-[8px] font-bold">آيسي الباور/الشحن (IC):</span>
-                            <span className="text-emerald-300 font-mono font-bold">{model.icChipCode || '—'}</span>
+                            <span className="text-[var(--app-good)] font-mono font-bold">{model.icChipCode || '—'}</span>
                           </div>
                           <div className="p-2 bg-slate-teal/50 rounded-xl border border-midnight-teal">
                             <span className="text-gray-green block text-[8px] font-bold">لاصقة الحماية (Glass):</span>
-                            <span className="text-purple-300 font-mono font-bold">{model.screenProtectorCode || '—'}</span>
+                            <span className="text-[var(--app-violet)] font-mono font-bold">{model.screenProtectorCode || '—'}</span>
                           </div>
                         </div>
 
                         {/* Tips */}
                         {model.repairTips && (
-                          <div className="p-2 bg-slate-teal/20 rounded-xl text-[9px] text-slate-300 flex items-start gap-1.5 border border-midnight-teal/40">
+                          <div className="p-2 bg-slate-teal/20 rounded-xl text-[9px] text-[var(--app-ink)] flex items-start gap-1.5 border border-midnight-teal/40">
                             <Info size={11} className="text-cyber-cyan shrink-0 mt-0.5" />
                             <span>{model.repairTips}</span>
                           </div>
@@ -721,7 +721,7 @@ export default function DeepSeekDevStudio({
                 <div className="flex items-center justify-between border-b border-midnight-teal pb-3">
                   <div className="flex items-center gap-2">
                     <Database className="text-cyber-cyan" size={18} />
-                    <h4 className="text-sm font-black text-slate-100">
+                    <h4 className="text-sm font-black text-[var(--app-ink)]">
                       {isAr ? 'الموديلات والتوافقات النشطة في السحابة (Firestore)' : 'Active AI Cloud Models in Database'}
                     </h4>
                   </div>
@@ -752,21 +752,21 @@ export default function DeepSeekDevStudio({
                             <span className="text-[9px] font-black uppercase text-cyber-cyan bg-cyber-cyan/10 px-1.5 py-0.5 rounded border border-cyber-cyan/20">
                               {m.brandId}
                             </span>
-                            <span className="font-extrabold text-slate-100 truncate">
+                            <span className="font-extrabold text-[var(--app-ink)] truncate">
                               {m.modelName}
                             </span>
                           </div>
                           <div className="flex flex-wrap gap-2 text-[10px] text-gray-green font-mono">
                             <span>LCD: <b className="text-cyber-cyan">{m.lcdScreenCode}</b></span>
-                            {m.batteryCode && <span>Batt: <b className="text-amber-300">{m.batteryCode}</b></span>}
-                            {m.icChipCode && <span>IC: <b className="text-emerald-300">{m.icChipCode}</b></span>}
+                            {m.batteryCode && <span>Batt: <b className="text-[var(--app-amber)]">{m.batteryCode}</b></span>}
+                            {m.icChipCode && <span>IC: <b className="text-[var(--app-good)]">{m.icChipCode}</b></span>}
                           </div>
                         </div>
 
                         <button
                           type="button"
                           onClick={() => handleDeleteCloudModel(m.id, m.modelName)}
-                          className="p-2 text-gray-green hover:text-rose-400 hover:bg-rose-950/30 rounded-xl transition-colors cursor-pointer shrink-0"
+                          className="p-2 text-gray-green hover:text-[var(--app-danger)] hover:bg-[var(--app-danger-soft)] rounded-xl transition-colors cursor-pointer shrink-0"
                           title={isAr ? "حذف من السحابة" : "Delete"}
                         >
                           <Trash2 size={15} />
@@ -792,11 +792,11 @@ export default function DeepSeekDevStudio({
               <div className="bg-slate-teal rounded-[25px] p-6 border border-midnight-teal shadow-md space-y-4">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-midnight-teal pb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                    <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-[var(--app-good)]">
                       <Shield size={24} />
                     </div>
                     <div>
-                      <h4 className="text-sm font-black text-white">
+                      <h4 className="text-sm font-black text-[var(--app-ink)]">
                         {isAr ? 'فحص وتطوير حماية التطبيق بواسطة DeepSeek Guardian' : 'DeepSeek Application Security Guardian'}
                       </h4>
                       <p className="text-[10px] text-gray-green">
@@ -811,7 +811,7 @@ export default function DeepSeekDevStudio({
                     type="button"
                     onClick={handleRunSecurityAudit}
                     disabled={isAuditing}
-                    className="w-full sm:w-auto px-5 py-3 bg-gradient-to-r from-emerald-500 to-teal-500 text-obsidian font-black text-xs rounded-xl flex items-center justify-center gap-2 hover:brightness-110 transition-all disabled:opacity-50 cursor-pointer shadow-md"
+                    className="w-full sm:w-auto px-5 py-3 bg-gradient-to-r from-emerald-500 to-teal-500 text-[var(--app-on-accent)] font-black text-xs rounded-xl flex items-center justify-center gap-2 hover:brightness-110 transition-all disabled:opacity-50 cursor-pointer shadow-md"
                   >
                     {isAuditing ? (
                       <>
@@ -828,14 +828,14 @@ export default function DeepSeekDevStudio({
                 </div>
 
                 {auditError && (
-                  <div className="p-3 bg-rose-950/40 border border-rose-500/30 rounded-xl text-rose-300 text-xs font-medium flex items-center gap-2">
+                  <div className="p-3 bg-[var(--app-danger-soft)] border border-rose-500/30 rounded-xl text-[var(--app-danger)] text-xs font-medium flex items-center gap-2">
                     <AlertTriangle size={15} className="shrink-0" />
                     <span>{auditError}</span>
                   </div>
                 )}
 
                 {shieldSuccessMsg && (
-                  <div className="p-3 bg-emerald-950/40 border border-emerald-500/30 rounded-xl text-emerald-300 text-xs font-bold flex items-center gap-2">
+                  <div className="p-3 bg-[var(--app-good-soft)] border border-emerald-500/30 rounded-xl text-[var(--app-good)] text-xs font-bold flex items-center gap-2">
                     <CheckCircle2 size={16} className="shrink-0" />
                     <span>{shieldSuccessMsg}</span>
                   </div>
@@ -848,15 +848,15 @@ export default function DeepSeekDevStudio({
                       <div className="p-4 bg-obsidian rounded-2xl border border-emerald-500/30 flex items-center justify-between">
                         <div>
                           <span className="text-[10px] text-gray-green font-bold block">{isAr ? 'مؤشر الحماية العام' : 'Security Score'}</span>
-                          <span className="text-2xl font-black text-emerald-400">{auditReport.score || 96}%</span>
+                          <span className="text-2xl font-black text-[var(--app-good)]">{auditReport.score || 96}%</span>
                         </div>
-                        <ShieldCheck size={28} className="text-emerald-400" />
+                        <ShieldCheck size={28} className="text-[var(--app-good)]" />
                       </div>
 
                       <div className="p-4 bg-obsidian rounded-2xl border border-midnight-teal flex items-center justify-between">
                         <div>
                           <span className="text-[10px] text-gray-green font-bold block">{isAr ? 'حالة النظام' : 'System Posture'}</span>
-                          <span className="text-xs font-black text-slate-100">{auditReport.status || 'SECURE_PROTECTED'}</span>
+                          <span className="text-xs font-black text-[var(--app-ink)]">{auditReport.status || 'SECURE_PROTECTED'}</span>
                         </div>
                         <CheckCircle2 size={24} className="text-cyber-cyan" />
                       </div>
@@ -866,22 +866,22 @@ export default function DeepSeekDevStudio({
                           <span className="text-[10px] text-gray-green font-bold block">{isAr ? 'محرك التدقيق' : 'Auditor Engine'}</span>
                           <span className="text-xs font-mono font-bold text-cyber-cyan">DeepSeek CyberGuard</span>
                         </div>
-                        <Cpu size={24} className="text-purple-400" />
+                        <Cpu size={24} className="text-[var(--app-violet)]" />
                       </div>
                     </div>
 
                     {/* Checks list */}
                     {auditReport.checks && (
                       <div className="space-y-2">
-                        <span className="text-[11px] font-black text-slate-200 block">{isAr ? 'مجالات التدقيق الأمني المفحوصة:' : 'Audited Security Vectors:'}</span>
+                        <span className="text-[11px] font-black text-[var(--app-ink)] block">{isAr ? 'مجالات التدقيق الأمني المفحوصة:' : 'Audited Security Vectors:'}</span>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                           {auditReport.checks.map((c: any, i: number) => (
                             <div key={i} className="p-3 bg-obsidian rounded-xl border border-midnight-teal flex items-start gap-2.5">
                               <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${c.status === 'PASS' ? 'bg-emerald-400' : 'bg-amber-400'}`} />
                               <div className="space-y-0.5">
                                 <div className="flex items-center justify-between gap-2">
-                                  <span className="text-xs font-bold text-slate-100">{c.domain}</span>
-                                  <span className={`text-[9px] font-black px-1.5 py-0.5 rounded ${c.status === 'PASS' ? 'bg-emerald-950 text-emerald-400' : 'bg-amber-950 text-amber-300'}`}>
+                                  <span className="text-xs font-bold text-[var(--app-ink)]">{c.domain}</span>
+                                  <span className={`text-[9px] font-black px-1.5 py-0.5 rounded ${c.status === 'PASS' ? 'bg-[var(--app-good-soft)] text-[var(--app-good)]' : 'bg-[var(--app-amber-soft)] text-[var(--app-amber)]'}`}>
                                     {c.status}
                                   </span>
                                 </div>
@@ -896,8 +896,8 @@ export default function DeepSeekDevStudio({
                     {/* Recommendations */}
                     {auditReport.recommendations && (
                       <div className="p-3.5 bg-obsidian/70 rounded-2xl border border-midnight-teal space-y-1.5">
-                        <span className="text-[11px] font-bold text-amber-300 block">{isAr ? 'توصيات تعزيز الأمان من DeepSeek:' : 'DeepSeek Recommendations:'}</span>
-                        <ul className="space-y-1 text-xs text-slate-300 list-disc list-inside">
+                        <span className="text-[11px] font-bold text-[var(--app-amber)] block">{isAr ? 'توصيات تعزيز الأمان من DeepSeek:' : 'DeepSeek Recommendations:'}</span>
+                        <ul className="space-y-1 text-xs text-[var(--app-ink)] list-disc list-inside">
                           {auditReport.recommendations.map((rec: string, i: number) => (
                             <li key={i}>{rec}</li>
                           ))}
@@ -913,11 +913,11 @@ export default function DeepSeekDevStudio({
                 <div className="flex items-center justify-between border-b border-midnight-teal pb-3">
                   <div className="flex items-center gap-2">
                     <Sliders className="text-cyber-cyan" size={18} />
-                    <h4 className="text-sm font-black text-slate-100">
+                    <h4 className="text-sm font-black text-[var(--app-ink)]">
                       {isAr ? 'إعدادات درع الحماية الفوري (DeepSeek Active Guard)' : 'DeepSeek Active Guard Controls'}
                     </h4>
                   </div>
-                  <span className="text-[10px] text-emerald-400 font-bold bg-emerald-950/60 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] text-[var(--app-good)] font-bold bg-[var(--app-good-soft)] border border-emerald-500/20 px-2 py-0.5 rounded-full">
                     {isAr ? 'مُفعّل سحابياً' : 'Active in Cloud'}
                   </span>
                 </div>
@@ -926,7 +926,7 @@ export default function DeepSeekDevStudio({
                   {/* Anti-Scraping Toggle */}
                   <div className="p-3.5 bg-obsidian rounded-xl border border-midnight-teal flex items-center justify-between gap-3">
                     <div>
-                      <span className="text-xs font-bold text-slate-200 block">
+                      <span className="text-xs font-bold text-[var(--app-ink)] block">
                         {isAr ? 'درع مكافحة الزحف وسحب البيانات (Anti-Scraping Shield)' : 'Anti-Scraping & Data Harvesting Shield'}
                       </span>
                       <span className="text-[10px] text-gray-green">
@@ -945,7 +945,7 @@ export default function DeepSeekDevStudio({
                   {/* Prompt Injection & AI Guard */}
                   <div className="p-3.5 bg-obsidian rounded-xl border border-midnight-teal flex items-center justify-between gap-3">
                     <div>
-                      <span className="text-xs font-bold text-slate-200 block">
+                      <span className="text-xs font-bold text-[var(--app-ink)] block">
                         {isAr ? 'جدار حماية DeepSeek ضد حقن الأوامر (Prompt Injection Filter)' : 'AI Prompt Injection & Abuse Filter'}
                       </span>
                       <span className="text-[10px] text-gray-green">
@@ -964,7 +964,7 @@ export default function DeepSeekDevStudio({
                   {/* Bot Protection */}
                   <div className="p-3.5 bg-obsidian rounded-xl border border-midnight-teal flex items-center justify-between gap-3">
                     <div>
-                      <span className="text-xs font-bold text-slate-200 block">
+                      <span className="text-xs font-bold text-[var(--app-ink)] block">
                         {isAr ? 'كشف وحظر الروبوتات الوهمية (Bot Protection)' : 'Suspicious Traffic & Bot Mitigation'}
                       </span>
                       <span className="text-[10px] text-gray-green">
@@ -983,7 +983,7 @@ export default function DeepSeekDevStudio({
                   {/* Rate Limiting */}
                   <div className="p-3.5 bg-obsidian rounded-xl border border-midnight-teal flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div>
-                      <span className="text-xs font-bold text-slate-200 block">
+                      <span className="text-xs font-bold text-[var(--app-ink)] block">
                         {isAr ? 'الحد الأقصى للاستعلامات بالدقيقة (Rate Limiting)' : 'Requests Rate Limit (req/min)'}
                       </span>
                       <span className="text-[10px] text-gray-green">
@@ -996,7 +996,7 @@ export default function DeepSeekDevStudio({
                           key={rate}
                           type="button"
                           onClick={() => setShieldSettings(s => ({ ...s, rateLimitPerMinute: rate }))}
-                          className={`px-2.5 py-1 text-xs rounded-lg font-mono font-bold border transition-all cursor-pointer ${shieldSettings.rateLimitPerMinute === rate ? 'bg-cyber-cyan text-obsidian font-black border-cyber-cyan' : 'bg-slate-teal border-midnight-teal text-gray-green'}`}
+                          className={`px-2.5 py-1 text-xs rounded-lg font-mono font-bold border transition-all cursor-pointer ${shieldSettings.rateLimitPerMinute === rate ? 'bg-cyber-cyan text-[var(--app-on-accent)] font-black border-cyber-cyan' : 'bg-slate-teal border-midnight-teal text-gray-green'}`}
                         >
                           {rate}
                         </button>
@@ -1009,7 +1009,7 @@ export default function DeepSeekDevStudio({
                     type="button"
                     onClick={handleSaveShieldSettings}
                     disabled={isSavingShield}
-                    className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-obsidian font-black text-xs rounded-xl flex items-center justify-center gap-2 hover:brightness-110 transition-all disabled:opacity-50 cursor-pointer shadow-md"
+                    className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-[var(--app-on-accent)] font-black text-xs rounded-xl flex items-center justify-center gap-2 hover:brightness-110 transition-all disabled:opacity-50 cursor-pointer shadow-md"
                   >
                     {isSavingShield ? (
                       <div className="w-4 h-4 border-2 border-obsidian/30 border-t-obsidian rounded-full animate-spin" />
@@ -1034,12 +1034,12 @@ export default function DeepSeekDevStudio({
             >
               <div className="flex items-center justify-between border-b border-midnight-teal pb-3">
                 <div className="flex items-center gap-2">
-                  <Terminal className="text-purple-400" size={18} />
-                  <h4 className="text-sm font-black text-slate-100">
+                  <Terminal className="text-[var(--app-violet)]" size={18} />
+                  <h4 className="text-sm font-black text-[var(--app-ink)]">
                     {isAr ? 'وحدة الاستشارة والتطوير البرمجي المباشر مع DeepSeek' : 'DeepSeek In-App Dev Console'}
                   </h4>
                 </div>
-                <span className="text-[10px] text-purple-300 font-mono font-bold">
+                <span className="text-[10px] text-[var(--app-violet)] font-mono font-bold">
                   v3.7 / deepseek-chat
                 </span>
               </div>
@@ -1057,14 +1057,14 @@ export default function DeepSeekDevStudio({
                       <span>{msg.time}</span>
                     </div>
                     <div
-                      className={`p-3.5 rounded-2xl text-xs max-w-[85%] leading-relaxed whitespace-pre-line ${msg.role === 'user' ? 'bg-cyber-cyan/15 text-slate-100 border border-cyber-cyan/30 rounded-br-sm' : 'bg-slate-teal text-slate-200 border border-midnight-teal rounded-bl-sm font-sans'}`}
+                      className={`p-3.5 rounded-2xl text-xs max-w-[85%] leading-relaxed whitespace-pre-line ${msg.role === 'user' ? 'bg-cyber-cyan/15 text-[var(--app-ink)] border border-cyber-cyan/30 rounded-br-sm' : 'bg-slate-teal text-[var(--app-ink)] border border-midnight-teal rounded-bl-sm font-sans'}`}
                     >
                       {msg.text}
                     </div>
                   </div>
                 ))}
                 {isDevThinking && (
-                  <div className="flex items-center gap-2 text-xs text-purple-300 p-2">
+                  <div className="flex items-center gap-2 text-xs text-[var(--app-violet)] p-2">
                     <div className="w-3 h-3 border border-purple-400 border-t-transparent rounded-full animate-spin" />
                     <span>{isAr ? 'يقوم DeepSeek بصياغة خطة التطوير والحل البرمجي...' : 'DeepSeek is formulating engineering guidance...'}</span>
                   </div>
@@ -1084,7 +1084,7 @@ export default function DeepSeekDevStudio({
                     key={i}
                     type="button"
                     onClick={() => handleSendDevPrompt(promptText)}
-                    className="text-[9px] bg-obsidian hover:bg-slate-teal border border-midnight-teal text-slate-300 px-2 py-1 rounded-lg transition-colors cursor-pointer"
+                    className="text-[9px] bg-obsidian hover:bg-slate-teal border border-midnight-teal text-[var(--app-ink)] px-2 py-1 rounded-lg transition-colors cursor-pointer"
                   >
                     {promptText}
                   </button>
@@ -1099,7 +1099,7 @@ export default function DeepSeekDevStudio({
                   onChange={(e) => setDevPrompt(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') handleSendDevPrompt(); }}
                   placeholder={isAr ? "اكتب سؤالك أو طلبك لتطوير التطبيق وقاعدة البيانات..." : "Ask DeepSeek how to expand the database, optimize code, or tighten defenses..."}
-                  className="flex-1 p-3 bg-obsidian border border-midnight-teal rounded-xl text-xs font-bold text-white outline-none focus:ring-1 focus:ring-purple-400 placeholder-gray-green"
+                  className="flex-1 p-3 bg-obsidian border border-midnight-teal rounded-xl text-xs font-bold text-[var(--app-ink)] outline-none focus:ring-1 focus:ring-purple-400 placeholder-gray-green"
                 />
                 <button
                   type="button"

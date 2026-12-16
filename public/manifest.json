@@ -4,8 +4,8 @@
   "description": "أكبر دليل وتجمع تفاعلي لفنيي صيانة الهواتف الذكية. تصفح ومطابقة قطع الغيار البديلة لجميع أنواع الهواتف.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#021419",
-  "theme_color": "#021419",
+  "background_color": "#F4F8F7",
+  "theme_color": "#F4F8F7",
   "orientation": "any",
   "icons": [
     {
@@ -33,7 +33,11 @@
       "purpose": "maskable"
     }
   ],
-  "categories": ["utilities", "productivity", "business"],
+  "categories": [
+    "utilities",
+    "productivity",
+    "business"
+  ],
   "dir": "rtl",
   "lang": "ar"
 }

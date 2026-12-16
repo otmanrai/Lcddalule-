@@ -365,6 +365,10 @@ function AppContent() {
       setCurrentScreen('AI_ASSISTANT');
       return;
     }
+    if (screenParam === 'settings' || pathname === '/settings') {
+      setCurrentScreen('SETTINGS');
+      return;
+    }
     if (screenParam === 'brands' || pathname === '/brands') {
       setCurrentScreen('BRAND_SELECT');
       return;
@@ -436,6 +440,13 @@ function AppContent() {
   };
 
   const [currentScreen, setCurrentScreen] = useState<Screen>('HOME');
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      return localStorage.getItem('app_theme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
   const [selectedCategory, setSelectedCategory] = useState<Category>('LCD');
   const [selectedBrand, setSelectedBrand] = useState<Brand | null>(null);
   const [selectedModel, setSelectedModel] = useState<PhoneModel | null>(null);
@@ -470,6 +481,37 @@ function AppContent() {
     }
     return [];
   });
+
+  // Keep the theme in sync when it is changed from Settings or another tab.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const syncTheme = () => {
+      try {
+        setTheme(localStorage.getItem('app_theme') === 'dark' ? 'dark' : 'light');
+      } catch {
+        setTheme('light');
+      }
+    };
+    window.addEventListener('lcd-theme-change', syncTheme);
+    window.addEventListener('storage', syncTheme);
+    return () => {
+      window.removeEventListener('lcd-theme-change', syncTheme);
+      window.removeEventListener('storage', syncTheme);
+    };
+  }, []);
+
+  // Optical Calm theme controller: Porcelain light is the default, Obsidian
+  // dark is available from Settings, and Results always keeps its dark focus treatment.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const dark = currentScreen === 'RESULTS' || theme === 'dark';
+    const bg = dark ? '#051114' : '#F4F8F7';
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.content = bg;
+    document.documentElement.style.backgroundColor = bg;
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    document.body.style.backgroundColor = bg;
+  }, [currentScreen, theme]);
 
   // Dynamically update document title and canonical tag in client DOM for Search Engine Crawlers
   useEffect(() => {
@@ -997,25 +1039,21 @@ function AppContent() {
   }
 
   const isHome = currentScreen === 'HOME';
+  const isResults = currentScreen === 'RESULTS';
+  const darkTheme = isResults || theme === 'dark';
+  const isSelectionFlow = currentScreen === 'BRAND_SELECT' || currentScreen === 'MODEL_SELECT';
+  const showBottomNav = !isResults && !isSelectionFlow;
 
   return (
     <div 
       dir={language === 'ar' ? 'rtl' : 'ltr'}
-      data-theme={isHome ? 'light' : 'dark'}
-      style={isHome ? { background: 'var(--app-home-bg)' } : undefined}
-      className={`flex flex-col h-[100dvh] bg-obsidian font-sans overflow-hidden max-w-[450px] mx-auto relative border-x border-midnight-teal ${isHome ? 'text-[var(--app-ink)] shadow-[0_20px_60px_rgba(12,43,49,0.12)]' : 'text-slate-100 shadow-[0_0_65px_rgba(0,210,210,0.15)]'} ${language === 'ar' ? 'text-right' : 'text-left'}`}
+      data-theme={darkTheme ? 'dark' : 'light'}
+      style={isResults ? undefined : { background: 'var(--app-home-bg)' }}
+      className={`flex flex-col h-[100dvh] bg-obsidian font-sans overflow-hidden max-w-[450px] mx-auto relative border-x border-midnight-teal ${darkTheme ? 'text-slate-100 shadow-[0_0_65px_rgba(0,210,210,0.15)]' : 'text-[var(--app-ink)] shadow-[0_20px_60px_rgba(12,43,49,0.12)]'} ${language === 'ar' ? 'text-right' : 'text-left'}`}
     >
-      {/* Ad Banner for non-subscribers (Home has its own compact PRO chip) */}
-      {!isHome && currentScreen !== 'RESULTS' && !isSubscribedComputed && (
-        <div className="bg-slate-teal px-4 py-2 flex items-center justify-between text-[10px] font-bold text-cyber-cyan border-b border-midnight-teal relative z-50 font-sans">
-          <div className="flex items-center gap-2">
-            <AlertTriangle size={14} className="text-cyber-cyan" />
-            <span>{t.proTip}</span>
-          </div>
-          <button onClick={() => navigateTo('SETTINGS')} className="underline hover:text-white transition-colors">{language === 'ar' ? 'ترقية' : 'UPGRADE'}</button>
-        </div>
-      )}
-      {!isHome && (
+      {/* The old full-width PRO strip was replaced by the compact PRO chip on
+          Home and the upgrade section in Settings, as part of the new design. */}
+      {isResults && (
         <div className="absolute top-0 left-0 w-full h-[155px] bg-gradient-to-b from-slate-teal to-obsidian border-b border-midnight-teal/65 rounded-b-[40px] z-0 overflow-hidden shadow-lg shadow-cyber-cyan/5 flex flex-col items-center justify-center px-8">
           <div className="absolute top-[-10%] right-[-10%] w-64 h-64 bg-white/5 rounded-full blur-3xl wave"></div>
           <div className="absolute bottom-[-20%] left-[-10%] w-48 h-48 bg-black/5 rounded-full blur-2xl"></div>
@@ -1025,14 +1063,14 @@ function AppContent() {
       {/* Main Content Area */}
       <main className={`flex-1 z-10 relative custom-scrollbar ${
         currentScreen === 'AI_ASSISTANT'
-          ? 'overflow-hidden flex flex-col h-full min-h-0 pt-4 px-6 pb-[var(--spacing-nav-offset)]'
-          : currentScreen === 'BRAND_SELECT'
+          ? 'overflow-hidden flex flex-col h-full min-h-0 pt-[max(1rem,env(safe-area-inset-top,0px))] px-6 pb-[var(--spacing-nav-offset)]'
+          : currentScreen === 'BRAND_SELECT' || currentScreen === 'MODEL_SELECT'
           ? 'overflow-y-auto pt-0 px-0'
           : currentScreen === 'HOME'
           ? 'overflow-y-auto pt-0 px-0 pb-[var(--spacing-nav-offset)]'
           : currentScreen === 'RESULTS'
           ? 'overflow-y-auto px-[18px] pt-0 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]'
-          : 'overflow-y-auto px-6 pt-4 pb-[var(--spacing-nav-offset)]'
+          : 'overflow-y-auto px-6 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[var(--spacing-nav-offset)]'
       }`}>
         <AnimatePresence mode="wait">
           <Suspense fallback={<ScreenFallback />}>
@@ -1316,8 +1354,8 @@ function AppContent() {
         )}
       </main>
 
-      {/* Floating glass navigation (Results uses its own action dock) */}
-      {currentScreen !== 'RESULTS' && (
+      {/* Floating glass navigation (deep selection/result screens use their own back trail) */}
+      {showBottomNav && (
         <BottomNav
           currentScreen={currentScreen}
           isSubscribed={isSubscribedComputed}
@@ -1415,7 +1453,7 @@ function AppContent() {
               <div className="w-12 h-12 bg-cyber-cyan/10 border border-cyber-cyan/30 text-cyber-cyan rounded-full flex items-center justify-center mx-auto mb-2 relative">
                 <Download size={22} className="animate-pulse" />
               </div>
-              <h3 className="text-base font-black text-white">نزّل دليل الشاشات والمطابقات</h3>
+              <h3 className="text-base font-black text-[var(--app-ink)]">نزّل دليل الشاشات والمطابقات</h3>
               <p className="text-[10px] font-bold text-gray-green">خطوات تثبيت أيقونة التطبيق على شاشة هاتفك المحمول</p>
             </div>
 
@@ -1427,10 +1465,10 @@ function AppContent() {
                   <span className="w-5 h-5 rounded-full bg-cyber-cyan/15 text-cyber-cyan flex items-center justify-center text-[10px] font-sans font-bold">1</span>
                   <span>هواتف آيفون (iPhone - Safari):</span>
                 </div>
-                <p className="text-[11px] leading-relaxed text-slate-200 font-semibold pr-1">
+                <p className="text-[11px] leading-relaxed text-[var(--app-ink-2)] font-semibold pr-1">
                   1. اضغط على زر <strong className="text-cyber-cyan text-[10px] border border-cyber-cyan/30 px-1 py-0.5 rounded bg-cyber-cyan/10 font-bold">مشاركة (Share)</strong> في شريط سفلي متصفح Safari.<br/>
                   2. مرر للأسفل واختر <strong className="text-cyber-cyan text-[10px] border border-cyber-cyan/30 px-1 py-0.5 rounded bg-cyber-cyan/10 font-bold">إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.<br/>
-                  3. اضغط على <strong className="text-[#00D2D2] text-[10px] border border-cyber-cyan/30 px-1 py-0.5 rounded bg-cyber-cyan/10 font-bold">إضافة (Add)</strong> في الزاوية العلوية.
+                  3. اضغط على <strong className="text-[var(--app-accent)] text-[10px] border border-cyber-cyan/30 px-1 py-0.5 rounded bg-cyber-cyan/10 font-bold">إضافة (Add)</strong> في الزاوية العلوية.
                 </p>
               </div>
 
@@ -1440,7 +1478,7 @@ function AppContent() {
                   <span className="w-5 h-5 rounded-full bg-cyber-cyan/15 text-cyber-cyan flex items-center justify-center text-[10px] font-sans font-bold">2</span>
                   <span>هواتف أندرويد (Android - Chrome):</span>
                 </div>
-                <p className="text-[11px] leading-relaxed text-slate-200 font-semibold pr-1">
+                <p className="text-[11px] leading-relaxed text-[var(--app-ink-2)] font-semibold pr-1">
                   1. اضغط على <strong className="text-cyber-cyan text-[10px] border border-cyber-cyan/30 px-1 py-0.5 rounded bg-cyber-cyan/10 font-bold">النقاط الثلاثة</strong> أعلى الزاوية في متصفح Chrome.<br/>
                   2. اختر خيار <strong className="text-cyber-cyan text-[10px] border border-cyber-cyan/30 px-1 py-0.5 rounded bg-cyber-cyan/10 font-bold">التثبيت / إضافة للشاشة الرئيسية (Install App / Add)</strong>.<br/>
                   3. أكد التثبيت لتظهر الأيقونة فوراً على سطح هاتفك.

@@ -1,11 +1,36 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeft, Search, ChevronDown, Smartphone, X } from 'lucide-react';
+import { ArrowLeft, Search, ChevronDown, Smartphone, X, Cpu, ShieldAlert, Battery, CheckCircle2 } from 'lucide-react';
 import { SafeBrandLogo } from './BrandLogos';
-import { categoryConfigs, type Category } from '../lib/constants';
 import { translations } from '../lib/translations';
 import { brands, getCategoryCode } from '../data';
 import type { Brand, PhoneModel } from '../data';
+
+function categoryTitle(category: string, isAr: boolean): string {
+  if (isAr) {
+    if (category === 'LCD') return 'تطابق الشاشات';
+    if (category === 'IC') return 'تطابق الشرائح';
+    if (category === 'SCREEN_PROTECTOR') return 'تطابق الحماية';
+    return 'تطابق البطاريات';
+  }
+  if (category === 'LCD') return 'Screen matching';
+  if (category === 'IC') return 'IC matching';
+  if (category === 'SCREEN_PROTECTOR') return 'Glass matching';
+  return 'Battery matching';
+}
+
+function categoryDescription(category: string, isAr: boolean): string {
+  if (isAr) {
+    if (category === 'LCD') return 'شاشات الـ LCD';
+    if (category === 'IC') return 'قطع الـ IC وأي سيهات الباور';
+    if (category === 'SCREEN_PROTECTOR') return 'واقيات شاشة وعناوين زجاجية';
+    return 'البطاريات البديلة القابلة للاستبدال';
+  }
+  if (category === 'LCD') return 'LCD screens';
+  if (category === 'IC') return 'IC power chips';
+  if (category === 'SCREEN_PROTECTOR') return 'glass screen covers';
+  return 'interchangeable batteries';
+}
 
 export function CompatibilityFlowScreen({ 
   category, 
@@ -20,7 +45,6 @@ export function CompatibilityFlowScreen({
 }: any) {
   const language = localStorage.getItem('app_language') === 'en' ? 'en' : 'ar';
   const t = translations[language];
-  const config = categoryConfigs[category as Category] || categoryConfigs.LCD;
   const isAr = language === 'ar';
 
   const [directQuery, setDirectQuery] = useState('');
@@ -37,194 +61,200 @@ export function CompatibilityFlowScreen({
       }).slice(0, 8)
     : [];
 
-  const currentCategoryDesc = () => {
-    switch(category) {
-      case 'LCD': return language === 'ar' ? 'شاشات الـ LCD' : 'LCD screens';
-      case 'IC': return language === 'ar' ? 'قطع الـ IC وأي سيهات الباور' : 'IC power chips';
-      case 'SCREEN_PROTECTOR': return language === 'ar' ? 'واقيات شاشة وعناوين زجاجية' : 'glass screen covers';
-      case 'BATTERY': return language === 'ar' ? 'البطاريات البديلة القابلة للاستبدال' : 'interchangeable batteries';
-      default: return language === 'ar' ? 'الأجزاء المتطابقة' : 'hardware parts';
-    }
-  };
+  const CategoryIcon = category === 'IC' ? Cpu : category === 'SCREEN_PROTECTOR' ? ShieldAlert : category === 'BATTERY' ? Battery : Smartphone;
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      className="space-y-4 font-sans"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }}
+      className="pb-2 font-sans"
     >
-      <div className="flex items-center gap-4 text-white">
-        <button onClick={onBack} className="p-2 hover:bg-slate-teal/60 rounded-full transition-colors border border-midnight-teal shrink-0 cursor-pointer">
-          <ArrowLeft size={20} className="rtl:rotate-180" />
+      {/* Header */}
+      <header className="flex items-center justify-between gap-3 pb-1">
+        <button
+          type="button"
+          aria-label={isAr ? 'رجوع' : 'Back'}
+          onClick={onBack}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] border border-[var(--app-hairline)] bg-[var(--app-surface)] text-[var(--app-ink)] shadow-[var(--app-card-shadow)] transition active:scale-95"
+        >
+          <ArrowLeft size={20} className={isAr ? 'rotate-180' : ''} aria-hidden="true" />
         </button>
-        <div className="flex-1 text-center pr-8 pl-8">
-          <h2 className="text-lg font-bold text-cyber-cyan">{language === 'ar' ? (category === 'LCD' ? t.lcdTitle : category === 'IC' ? t.icTitle : category === 'SCREEN_PROTECTOR' ? t.spTitle : t.batteryTitle) : config.title}</h2>
-          <p className="text-[10px] text-gray-green">{language === 'ar' ? (category === 'LCD' ? t.lcdDesc : category === 'IC' ? t.icDesc : category === 'SCREEN_PROTECTOR' ? t.spDesc : t.batteryDesc) : config.subtitle}</p>
-        </div>
-      </div>
-
-      <div className="bg-slate-teal rounded-2xl p-6 shadow-[0_8px_32px_rgba(0,0,0,0.25)] space-y-5 mt-4 border border-midnight-teal">
-        <div className="text-center space-y-1">
-          <h3 className="text-lg font-bold text-slate-100">{t.selectModelTitle}</h3>
-          <p className="text-xs text-gray-green font-medium">
-            {language === 'ar' ? `البحث والمطابقة لـ ${currentCategoryDesc()}` : `Find matching ${currentCategoryDesc()}`}
+        <div className="min-w-0 flex-1 text-center">
+          <h1 className="truncate text-[18px] font-extrabold tracking-tight text-[var(--app-ink)]">{categoryTitle(category, isAr)}</h1>
+          <p className="mt-0.5 truncate text-[9.5px] font-semibold text-[var(--app-muted)]">
+            {isAr ? `البحث والمطابقة لـ ${categoryDescription(category, isAr)}` : `Find matching ${categoryDescription(category, isAr)}`}
           </p>
         </div>
+        <div
+          aria-hidden="true"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] border border-[var(--app-hairline)] bg-[var(--app-violet-soft)] text-[var(--app-violet)]"
+        >
+          <CategoryIcon size={18} />
+        </div>
+      </header>
 
-        {/* Quick Direct Model Search Box */}
-        <div className="bg-obsidian/70 p-3.5 rounded-2xl border border-midnight-teal space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black text-cyber-cyan uppercase tracking-wider flex items-center gap-1">
-              <Search size={12} />
-              {isAr ? 'بحث سريع عن الموديل مباشرة (بدون اختيار الشركة)' : 'Quick direct model search (any brand)'}
-            </span>
+      {/* Quick direct model search */}
+      <section className="mt-4 rounded-[24px] border border-[var(--app-hairline)] bg-[var(--app-surface)] p-4 shadow-[var(--app-card-shadow)]">
+        <div className="flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-[10px] bg-[var(--app-mint-soft)] text-[var(--app-accent)]">
+            <Search size={14} aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-[11px] font-extrabold text-[var(--app-ink)]">
+              {isAr ? 'بحث سريع عن الموديل' : 'Quick model search'}
+            </h2>
+            <p className="text-[8.5px] font-semibold text-[var(--app-muted)]">
+              {isAr ? 'بدون الحاجة لاختيار الماركة أولاً' : 'No need to pick the brand first'}
+            </p>
           </div>
-          <div className="relative">
-            <input 
-              type="search"
-              inputMode="search"
-              aria-label={isAr ? 'بحث سريع عن الموديل' : 'Quick model search'}
-              placeholder={isAr ? 'اكتب اسم الموديل (مثال: A12, Note 10, Redmi, Y20)...' : 'Type model name (e.g. A12, Note 10, Redmi)...'}
-              value={directQuery}
-              onChange={(e) => setDirectQuery(e.target.value)}
-              className={`w-full bg-slate-teal/80 border border-midnight-teal rounded-xl py-3 min-h-[48px] ${isAr ? 'pr-10 pl-12 text-right' : 'pl-10 pr-12 text-left'} text-slate-100 placeholder-gray-green text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-cyber-cyan/60 focus:border-cyber-cyan/60`}
-            />
-            <Search size={16} aria-hidden="true" className={`absolute ${isAr ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-green pointer-events-none`} />
-            {directQuery && (
-              <button 
-                type="button"
-                aria-label={isAr ? 'مسح البحث' : 'Clear search'}
-                onClick={() => setDirectQuery('')}
-                className={`absolute ${isAr ? 'left-1.5' : 'right-1.5'} top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-gray-400 hover:text-white rounded-full hover:bg-white/5 cursor-pointer active:scale-95 transition-all`}
-              >
-                <X size={15} aria-hidden="true" />
-              </button>
-            )}
-          </div>
+        </div>
 
-          {/* Direct Matching Results Dropdown */}
-          {matchingDirectModels.length > 0 && (
-            <div className="mt-2 divide-y divide-midnight-teal/40 bg-obsidian rounded-xl border border-midnight-teal/80 max-h-48 overflow-y-auto custom-scrollbar">
-              {matchingDirectModels.map((m: PhoneModel) => {
-                const mBrand = brands.find((b: Brand) => b.id === m.brandId);
-                const partCode = getCategoryCode(m, category);
-                return (
-                  <button
-                    key={m.id}
-                    onClick={() => {
-                      if (onSelectModelDirect && mBrand) {
-                        onSelectModelDirect(m, mBrand);
-                      } else {
-                        onSelectBrand && onSelectBrand();
-                      }
-                    }}
-                    className="w-full p-2.5 hover:bg-slate-teal flex items-center justify-between text-right rtl:text-right ltr:text-left transition-colors cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <SafeBrandLogo brand={mBrand} className="w-5 h-5 rounded object-contain shrink-0" textClassName="text-[8px] font-black" />
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-xs font-bold text-slate-100 group-hover:text-cyber-cyan truncate">
-                          {m.modelName}
-                        </span>
-                        <span className="text-[9px] text-gray-green font-mono">
-                          {mBrand?.name}
-                        </span>
-                      </div>
-                    </div>
-                    {partCode && (
-                      <span className="font-mono text-[9.5px] bg-cyber-cyan/15 border border-cyber-cyan/25 text-cyber-cyan px-2 py-0.5 rounded-lg shrink-0">
-                        {partCode}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+        <div className="relative mt-3">
+          <Search
+            size={16}
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-[var(--app-muted)] ${isAr ? 'right-3.5' : 'left-3.5'}`}
+          />
+          <input
+            type="search"
+            inputMode="search"
+            aria-label={isAr ? 'بحث سريع عن الموديل' : 'Quick model search'}
+            placeholder={isAr ? 'اكتب اسم الموديل (مثال: A12, Redmi)...' : 'Type a model name (e.g. A12, Redmi)...'}
+            value={directQuery}
+            onChange={(e) => setDirectQuery(e.target.value)}
+            className={`h-[48px] w-full rounded-[16px] border border-[var(--app-hairline)] bg-[var(--app-surface-2)] text-[12px] font-semibold text-[var(--app-ink)] outline-none transition placeholder:text-[var(--app-muted)] focus:border-[var(--app-accent)] focus:ring-2 focus:ring-[var(--app-accent)]/20 ${isAr ? 'pr-10 pl-11 text-right' : 'pl-10 pr-11 text-left'}`}
+          />
+          {directQuery && (
+            <button
+              type="button"
+              aria-label={isAr ? 'مسح البحث' : 'Clear search'}
+              onClick={() => setDirectQuery('')}
+              className={`absolute top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-[var(--app-muted)] transition hover:text-[var(--app-ink)] active:scale-95 ${isAr ? 'left-1' : 'right-1'}`}
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
           )}
         </div>
 
-        <div className="relative flex py-1 items-center">
-          <div className="flex-grow border-t border-midnight-teal/50"></div>
-          <span className="flex-shrink mx-3 text-[10px] text-gray-green font-bold uppercase tracking-wider">
-            {isAr ? 'أو اختر عبر القائمة التقليدية' : 'Or choose via classic selectors'}
-          </span>
-          <div className="flex-grow border-t border-midnight-teal/50"></div>
+        {matchingDirectModels.length > 0 && (
+          <div className="mt-2.5 overflow-hidden rounded-[16px] border border-[var(--app-hairline)] bg-[var(--app-surface-2)]">
+            {matchingDirectModels.map((m: PhoneModel) => {
+              const mBrand = brands.find((b: Brand) => b.id === m.brandId);
+              const partCode = getCategoryCode(m, category);
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    if (onSelectModelDirect && mBrand) {
+                      onSelectModelDirect(m, mBrand);
+                    } else if (onSelectBrand) {
+                      onSelectBrand();
+                    }
+                  }}
+                  className="flex w-full items-center gap-2.5 border-b border-[var(--app-hairline)] px-3 py-2.5 text-start transition last:border-b-0 hover:bg-[var(--app-surface)]"
+                >
+                  <SafeBrandLogo brand={mBrand} className="h-8 w-8 shrink-0 rounded-[10px]" textClassName="text-[8px] font-black" />
+                  <div className="min-w-0 flex-1">
+                    <span className="block text-[8px] font-extrabold uppercase tracking-wider text-[var(--app-muted)]">{mBrand?.name}</span>
+                    <span className="mt-0.5 block truncate text-[11px] font-extrabold text-[var(--app-ink)]">{m.modelName}</span>
+                  </div>
+                  {partCode && (
+                    <span
+                      className="max-w-[84px] shrink-0 truncate rounded-[7px] border border-[var(--app-chip-border)] bg-[var(--app-chip-bg)] px-1.5 py-0.5 font-mono text-[7.5px] font-semibold text-[var(--app-accent)]"
+                      style={{ direction: 'ltr' }}
+                    >
+                      {partCode}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Divider */}
+      <div className="my-4 flex items-center gap-3 px-1">
+        <span className="h-px flex-1 bg-[var(--app-hairline)]" />
+        <span className="text-[9px] font-bold text-[var(--app-muted)]">{isAr ? 'أو اختر يدوياً' : 'Or choose manually'}</span>
+        <span className="h-px flex-1 bg-[var(--app-hairline)]" />
+      </div>
+
+      {/* Manual selectors */}
+      <section className="rounded-[24px] border border-[var(--app-hairline)] bg-[var(--app-surface)] p-4 shadow-[var(--app-card-shadow)]">
+        <div className="space-y-1">
+          <span className="text-[9px] font-extrabold uppercase tracking-wider text-[var(--app-muted)]">{t.brandRef}</span>
+          <button
+            type="button"
+            onClick={onSelectBrand}
+            className="flex w-full items-center justify-between gap-3 rounded-[18px] border border-[var(--app-hairline)] bg-[var(--app-surface-2)] p-3.5 text-start transition hover:border-[var(--app-accent)] active:scale-[.99]"
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <SafeBrandLogo brand={brand} className="h-9 w-9 shrink-0 rounded-[12px]" textClassName="text-[10px] font-black" />
+              <span className={`truncate text-[12.5px] ${brand ? 'font-extrabold text-[var(--app-ink)]' : 'font-semibold italic text-[var(--app-muted)]'}`}>
+                {brand?.name || t.selectBrandPlaceholder}
+              </span>
+            </span>
+            <ChevronDown size={17} className="shrink-0 text-[var(--app-muted)]" aria-hidden="true" />
+          </button>
         </div>
 
-        <div className="space-y-3">
-          <div className="space-y-1 rtl:text-right ltr:text-left">
-            <span className="text-xs font-bold text-gray-green">{t.brandRef}</span>
-            <button 
-              onClick={onSelectBrand}
-              className="w-full flex items-center justify-between p-3.5 bg-obsidian border border-midnight-teal rounded-xl hover:bg-midnight-teal/40 transition-colors group cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <SafeBrandLogo brand={brand} className="w-5 h-5 rounded-md object-contain shrink-0" textClassName="text-[8px] font-black text-cyber-cyan" />
-                <span className={brand ? 'font-bold text-slate-100' : 'text-gray-green italic text-sm'}>
-                  {brand?.name || t.selectBrandPlaceholder}
-                </span>
-              </div>
-              <ChevronDown size={18} className="text-gray-green group-hover:text-cyber-cyan transition-colors shrink-0" />
-            </button>
-          </div>
-
-          <div className="space-y-1 rtl:text-right ltr:text-left">
-            <span className="text-xs font-bold text-gray-green">{t.modelRef}</span>
-            <button 
-              onClick={brand ? onSelectModel : undefined}
-              className={`w-full flex items-center justify-between p-3.5 bg-obsidian border border-midnight-teal rounded-xl hover:bg-midnight-teal/40 transition-colors group cursor-pointer ${!brand ? 'opacity-40 pointer-events-none' : ''}`}
-            >
-              <div className="flex items-center gap-3">
-                <Smartphone className="w-5 h-5 text-cyber-cyan" />
-                <span className={model ? 'font-bold text-slate-100' : 'text-gray-green italic text-sm'}>
-                  {model?.modelName || t.selectModelPlaceholder}
-                </span>
-              </div>
-              <ChevronDown size={18} className="text-gray-green group-hover:text-cyber-cyan transition-colors shrink-0" />
-            </button>
-          </div>
+        <div className="mt-3.5 space-y-1">
+          <span className="text-[9px] font-extrabold uppercase tracking-wider text-[var(--app-muted)]">{t.modelRef}</span>
+          <button
+            type="button"
+            onClick={brand ? onSelectModel : undefined}
+            disabled={!brand}
+            className={`flex w-full items-center justify-between gap-3 rounded-[18px] border border-[var(--app-hairline)] bg-[var(--app-surface-2)] p-3.5 text-start transition ${brand ? 'hover:border-[var(--app-accent)] active:scale-[.99]' : 'cursor-not-allowed opacity-50'}`}
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-[var(--app-hairline)] bg-[var(--app-surface)] text-[var(--app-accent)]">
+                <Smartphone size={17} aria-hidden="true" />
+              </span>
+              <span className={`truncate text-[12.5px] ${model ? 'font-extrabold text-[var(--app-ink)]' : 'font-semibold italic text-[var(--app-muted)]'}`}>
+                {model?.modelName || t.selectModelPlaceholder}
+              </span>
+            </span>
+            <ChevronDown size={17} className="shrink-0 text-[var(--app-muted)]" aria-hidden="true" />
+          </button>
         </div>
 
         {model && (
           <motion.button
-            initial={{ y: 10, opacity: 0 }}
+            initial={{ y: 8, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
+            type="button"
             onClick={onShowResults}
-            className="w-full py-4 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian font-black rounded-xl shadow-lg active:scale-95 hover:brightness-110 transition-all text-sm tracking-wide uppercase cursor-pointer"
+            className="mt-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-[18px] text-[12px] font-extrabold text-[var(--app-on-accent)] shadow-[0_14px_28px_rgba(11,124,123,.24)] transition active:scale-[.98]"
+            style={{ background: 'linear-gradient(140deg,var(--app-accent),var(--app-accent-2))' }}
           >
+            <CheckCircle2 size={17} aria-hidden="true" />
             {t.executeCompatibilityCheck}
           </motion.button>
         )}
-      </div>
+      </section>
 
-      <div className="flex flex-col items-center justify-center p-6 text-center text-gray-green space-y-3">
-        {!model ? (
-          <>
-            <div className="w-14 h-14 bg-slate-teal rounded-full shadow-md border border-midnight-teal flex items-center justify-center">
-              <Smartphone size={24} className="text-cyber-cyan" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="text-sm font-bold text-slate-200">{language === 'ar' ? 'حدد تفاصيل الهاتف' : 'Select a phone model'}</h4>
-              <p className="text-xs text-gray-green leading-relaxed max-w-[250px] mx-auto text-center font-medium">
-                {language === 'ar' 
-                  ? `اختر الماركة أو ابحث بكتابة 3 أحرف من الموديل مباشرة لعرض القطع والأجزاء البديلة المتطابقة بالكامل.`
-                  : `Choose brand or type 3 characters of any model to see compatible hardware components instantly.`}
-              </p>
-            </div>
-          </>
-        ) : (
-          <div className="flex items-center gap-3 bg-cyber-cyan/10 border border-cyber-cyan/20 p-4 rounded-xl shadow-sm">
-            <div className="w-8 h-8 bg-cyber-cyan text-obsidian rounded-lg flex items-center justify-center shrink-0">
-              <Search size={18} />
-            </div>
-            <div className="rtl:text-right ltr:text-left">
-              <h4 className="text-xs font-bold text-cyber-cyan uppercase font-sans">{t.analysisReady}</h4>
-              <p className="text-[10px] text-slate-200 mt-0.5">{t.analysisReadyDesc} {model.modelName}</p>
-            </div>
+      {/* Helper */}
+      {!model && (
+        <div className="mt-4 flex items-start gap-3 rounded-[20px] border border-[var(--app-hairline)] bg-[var(--app-mint-soft)] p-3.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-[var(--app-surface)] text-[var(--app-accent)] shadow-sm">
+            <Smartphone size={17} aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-[10.5px] font-extrabold text-[var(--app-ink)]">
+              {isAr ? 'حدد تفاصيل الهاتف' : 'Select a phone model'}
+            </h3>
+            <p className="mt-1 text-[9px] font-semibold leading-relaxed text-[var(--app-muted)]">
+              {isAr
+                ? 'اكتب حرفين من اسم الموديل للبحث السريع، أو اختر الماركة ثم الموديل لعرض القطع البديلة المتطابقة.'
+                : 'Type two characters for a quick model search, or choose your brand and model to see matching parts.'}
+            </p>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </motion.div>
   );
 }

@@ -16,7 +16,30 @@ import { SettingsToggle, SettingsItem } from './SettingsControls';
 const DeepSeekDevStudio = lazy(() => import('./DeepSeekDevStudio'));
 
 export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNavigate, isAdmin, allPhoneModels, brands, googleAds, onSaveGoogleAds, appBranding, onSaveAppBranding, isPremium, onSubscribe, onInstallApp }: any) {
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem('app_theme') === 'dark';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const syncTheme = () => {
+      try {
+        setIsDarkMode(localStorage.getItem('app_theme') === 'dark');
+      } catch {
+        setIsDarkMode(false);
+      }
+    };
+    window.addEventListener('lcd-theme-change', syncTheme);
+    window.addEventListener('storage', syncTheme);
+    return () => {
+      window.removeEventListener('lcd-theme-change', syncTheme);
+      window.removeEventListener('storage', syncTheme);
+    };
+  }, []);
   const [notifications, setNotifications] = useState(true);
   const [offlineMode, setOfflineMode] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
@@ -153,8 +176,8 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
       exit={{ opacity: 0, scale: 0.95 }}
       className="space-y-6 pb-40 text-right font-sans"
     >
-      <div className="flex items-center gap-4 text-white">
-        <button onClick={onBack} className="p-2 hover:bg-slate-teal/60 rounded-full transition-colors border border-midnight-teal shrink-0 cursor-pointer">
+      <div className="flex items-center gap-4 text-[var(--app-ink)]">
+        <button type="button" aria-label={language === 'ar' ? 'رجوع' : 'Back'} onClick={onBack} className="p-2 hover:bg-slate-teal/60 rounded-full transition-colors border border-midnight-teal shrink-0 cursor-pointer">
           <ArrowLeft size={24} className={language === 'ar' ? 'rotate-180' : ''} />
         </button>
         <div className="flex-1">
@@ -172,7 +195,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                   localStorage.setItem('guest_mode', 'false');
                   window.location.reload();
                 }} 
-                className="text-[10px] font-bold text-emerald-300 uppercase bg-emerald-950/40 border border-emerald-500/20 px-3 py-1 rounded-full flex items-center gap-1 cursor-pointer"
+                className="text-[10px] font-bold text-[var(--app-good)] uppercase bg-[var(--app-good-soft)] border border-emerald-500/20 px-3 py-1 rounded-full flex items-center gap-1 cursor-pointer"
               >
                 <LogIn size={12} />
                 {t.loginNow}
@@ -183,7 +206,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                   logout();
                   localStorage.setItem('guest_mode', 'false');
                 }} 
-                className="text-[10px] font-bold text-rose-300 uppercase bg-rose-950/40 border border-rose-500/20 px-3 py-1 rounded-full flex items-center gap-1 cursor-pointer"
+                className="text-[10px] font-bold text-[var(--app-danger)] uppercase bg-[var(--app-danger-soft)] border border-rose-500/20 px-3 py-1 rounded-full flex items-center gap-1 cursor-pointer"
               >
                 <LogOut size={12} />
                 {t.logout}
@@ -192,7 +215,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
             <h3 className="text-[10px] font-bold text-cyber-cyan uppercase tracking-widest text-right">{t.profile}</h3>
           </div>
           <div className="bg-slate-teal rounded-[25px] p-5 border border-midnight-teal flex items-center gap-4 shadow-md">
-            <div className="w-14 h-14 bg-obsidian rounded-full flex items-center justify-center text-white shadow-lg overflow-hidden border-2 border-midnight-teal">
+            <div className="w-14 h-14 bg-obsidian rounded-full flex items-center justify-center text-[var(--app-ink)] shadow-lg overflow-hidden border-2 border-midnight-teal">
               {profile?.photoURL ? (
                 <img src={profile.photoURL} className="w-full h-full object-cover" alt={profile.displayName || ''} loading="lazy" />
               ) : (
@@ -200,10 +223,10 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
               )}
             </div>
             <div className="flex-1 text-right">
-              <h4 className="font-bold text-slate-100">{profile?.displayName || t.guestBadge}</h4>
+              <h4 className="font-bold text-[var(--app-ink)]">{profile?.displayName || t.guestBadge}</h4>
               <p className="text-xs text-gray-green">{profile?.email || (language === 'ar' ? 'تصفح كزائر (محدود بـ 5 عمليات بحث)' : 'Browsing as Guest (Limit 5 searches)')}</p>
               {isPremium && (
-                <div className="mt-1 bg-emerald-950/50 border border-emerald-500/25 text-emerald-300 text-[9px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 leading-none shadow-none">
+                <div className="mt-1 bg-[var(--app-good-soft)] border border-emerald-500/25 text-[var(--app-good)] text-[9px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 leading-none shadow-none">
                   <Sparkles size={10} />
                   PREMIUM PRO
                 </div>
@@ -232,13 +255,13 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
             <div className="bg-slate-teal rounded-[25px] p-6 border border-midnight-teal shadow-[0_4px_20px_rgba(0,0,0,0.15)] space-y-4 text-right" dir="rtl">
               <div className="flex items-center justify-start gap-2 border-b border-midnight-teal pb-3">
                 <Shield className="text-rose-450" size={18} />
-                <span className="font-black text-slate-200 text-sm">إدارة إعلانات جوجل المروّجة</span>
+                <span className="font-black text-[var(--app-ink)] text-sm">إدارة إعلانات جوجل المروّجة</span>
               </div>
               
               <div className="space-y-4">
                 {/* Is Enabled */}
                 <div className="flex justify-between items-center p-3 bg-obsidian rounded-xl border border-midnight-teal">
-                  <label className="text-xs font-bold text-slate-200">تفعيل ظهور الإعلان للأعضاء والزوار</label>
+                  <label className="text-xs font-bold text-[var(--app-ink)]">تفعيل ظهور الإعلان للأعضاء والزوار</label>
                   <button 
                     onClick={() => {
                       const updated = { ...localAdSettings, isEnabled: !localAdSettings.isEnabled };
@@ -258,7 +281,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                   <input
                     type="text"
                     dir="rtl"
-                    className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 text-xs font-bold text-slate-100 placeholder-gray-green text-right"
+                    className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 text-xs font-bold text-[var(--app-ink)] placeholder-gray-green text-right"
                     placeholder="مثال: إعلان ممول من جوجل"
                     value={localAdSettings.adTitle || ''}
                     onChange={(e) => setLocalAdSettings({ ...localAdSettings, adTitle: e.target.value })}
@@ -272,28 +295,28 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                     <button
                       type="button"
                       onClick={() => setLocalAdSettings({ ...localAdSettings, adFormat: 'text' })}
-                      className={`p-2 rounded-xl text-[10px] font-extrabold border transition-all cursor-pointer ${localAdSettings.adFormat === 'text' ? 'bg-cyber-cyan/15 border-cyber-cyan text-cyber-cyan font-black' : 'bg-obsidian border-midnight-teal text-gray-green hover:text-slate-200 hover:border-cyber-cyan/35'}`}
+                      className={`p-2 rounded-xl text-[10px] font-extrabold border transition-all cursor-pointer ${localAdSettings.adFormat === 'text' ? 'bg-cyber-cyan/15 border-cyber-cyan text-cyber-cyan font-black' : 'bg-obsidian border-midnight-teal text-gray-green hover:text-[var(--app-ink)] hover:border-cyber-cyan/35'}`}
                     >
                       نص ورابط
                     </button>
                     <button
                       type="button"
                       onClick={() => setLocalAdSettings({ ...localAdSettings, adFormat: 'image' })}
-                      className={`p-2 rounded-xl text-[10px] font-extrabold border transition-all cursor-pointer ${localAdSettings.adFormat === 'image' ? 'bg-cyber-cyan/15 border-cyber-cyan text-cyber-cyan font-black' : 'bg-obsidian border-midnight-teal text-gray-green hover:text-slate-200 hover:border-cyber-cyan/35'}`}
+                      className={`p-2 rounded-xl text-[10px] font-extrabold border transition-all cursor-pointer ${localAdSettings.adFormat === 'image' ? 'bg-cyber-cyan/15 border-cyber-cyan text-cyber-cyan font-black' : 'bg-obsidian border-midnight-teal text-gray-green hover:text-[var(--app-ink)] hover:border-cyber-cyan/35'}`}
                     >
                       بانر (صورة)
                     </button>
                     <button
                       type="button"
                       onClick={() => setLocalAdSettings({ ...localAdSettings, adFormat: 'html' })}
-                      className={`p-2 rounded-xl text-[10px] font-extrabold border transition-all cursor-pointer ${localAdSettings.adFormat === 'html' ? 'bg-cyber-cyan/15 border-cyber-cyan text-cyber-cyan font-black' : 'bg-obsidian border-midnight-teal text-gray-green hover:text-slate-200 hover:border-cyber-cyan/35'}`}
+                      className={`p-2 rounded-xl text-[10px] font-extrabold border transition-all cursor-pointer ${localAdSettings.adFormat === 'html' ? 'bg-cyber-cyan/15 border-cyber-cyan text-cyber-cyan font-black' : 'bg-obsidian border-midnight-teal text-gray-green hover:text-[var(--app-ink)] hover:border-cyber-cyan/35'}`}
                     >
                       كود HTML مخصص
                     </button>
                     <button
                       type="button"
                       onClick={() => setLocalAdSettings({ ...localAdSettings, adFormat: 'adsense' })}
-                      className={`p-2 rounded-xl text-[10px] font-extrabold border transition-all cursor-pointer ${localAdSettings.adFormat === 'adsense' ? 'bg-cyber-cyan/15 border-cyber-cyan text-cyber-cyan font-black animate-pulse' : 'bg-obsidian border-midnight-teal text-gray-green hover:text-slate-200 hover:border-cyber-cyan/35'}`}
+                      className={`p-2 rounded-xl text-[10px] font-extrabold border transition-all cursor-pointer ${localAdSettings.adFormat === 'adsense' ? 'bg-cyber-cyan/15 border-cyber-cyan text-cyber-cyan font-black animate-pulse' : 'bg-obsidian border-midnight-teal text-gray-green hover:text-[var(--app-ink)] hover:border-cyber-cyan/35'}`}
                     >
                       ربط كود AdSense 🔑
                     </button>
@@ -302,10 +325,10 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
 
                 {/* AdSense inputs */}
                 {localAdSettings.adFormat === 'adsense' && (
-                  <div className="space-y-4 p-4 bg-emerald-950/20 rounded-2xl border border-emerald-500/25 flex flex-col gap-3">
+                  <div className="space-y-4 p-4 bg-[var(--app-good-soft)] rounded-2xl border border-emerald-500/25 flex flex-col gap-3">
                     <div className="flex items-center gap-1.5 border-b border-emerald-500/10 pb-2">
-                      <Sparkles size={14} className="text-emerald-400 animate-pulse" />
-                      <span className="text-xs font-black text-emerald-300">إعدادات حساب Google AdSense</span>
+                      <Sparkles size={14} className="text-[var(--app-good)] animate-pulse" />
+                      <span className="text-xs font-black text-[var(--app-good)]">إعدادات حساب Google AdSense</span>
                     </div>
 
                     <div className="space-y-1">
@@ -313,7 +336,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                       <input
                         type="text"
                         dir="ltr"
-                        className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl outline-none focus:ring-1 focus:ring-emerald-500/30 text-xs font-mono text-emerald-300 text-left font-bold"
+                        className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl outline-none focus:ring-1 focus:ring-emerald-500/30 text-xs font-mono text-[var(--app-good)] text-left font-bold"
                         placeholder="مثال: ca-pub-1234567890123456"
                         value={localAdSettings.adSenseClient || ''}
                         onChange={(e) => setLocalAdSettings({ ...localAdSettings, adSenseClient: e.target.value })}
@@ -324,13 +347,13 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                       <input
                         type="text"
                         dir="ltr"
-                        className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl outline-none focus:ring-1 focus:ring-emerald-500/30 text-xs font-mono text-emerald-300 text-left font-bold"
+                        className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl outline-none focus:ring-1 focus:ring-emerald-500/30 text-xs font-mono text-[var(--app-good)] text-left font-bold"
                         placeholder="مثال: 9876543210"
                         value={localAdSettings.adSenseSlot || ''}
                         onChange={(e) => setLocalAdSettings({ ...localAdSettings, adSenseSlot: e.target.value })}
                       />
                     </div>
-                    <p className="text-[9px] text-emerald-400 font-bold leading-normal text-right">
+                    <p className="text-[9px] text-[var(--app-good)] font-bold leading-normal text-right">
                       * عند الحفظ والتفعيل، سيتم تحميل وعرض إعلانات Google AdSense الرسمية بشكل متجاوب تلقائياً في الشاشات الرئيسية وشاشات النتائج لكل الزوار غير المشتركين في باقة PRO.
                     </p>
                   </div>
@@ -345,7 +368,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                     <textarea
                       rows={3}
                       dir={localAdSettings.adFormat === 'html' ? 'ltr' : 'rtl'}
-                      className={`w-full p-3 bg-obsidian border border-midnight-teal rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 text-xs font-semibold text-slate-100 placeholder-gray-green leading-relaxed ${localAdSettings.adFormat === 'html' ? 'text-left font-mono' : 'text-right font-sans'}`}
+                      className={`w-full p-3 bg-obsidian border border-midnight-teal rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 text-xs font-semibold text-[var(--app-ink)] placeholder-gray-green leading-relaxed ${localAdSettings.adFormat === 'html' ? 'text-left font-mono' : 'text-right font-sans'}`}
                       placeholder={localAdSettings.adFormat === 'html' ? '<div>... AdSense Script ...</div>' : 'اكتب نص الإعلان الذي سيظهر للمستخدمين والزوار'}
                       value={localAdSettings.bannerUrlOrHtml || ''}
                       onChange={(e) => setLocalAdSettings({ ...localAdSettings, bannerUrlOrHtml: e.target.value })}
@@ -360,7 +383,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                     <input
                       type="text"
                       dir="ltr"
-                      className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 text-xs font-mono text-slate-100 text-left placeholder-gray-green"
+                      className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 text-xs font-mono text-[var(--app-ink)] text-left placeholder-gray-green"
                       placeholder="https://wa.me/... or https://..."
                       value={localAdSettings.linkUrl || ''}
                       onChange={(e) => setLocalAdSettings({ ...localAdSettings, linkUrl: e.target.value })}
@@ -375,7 +398,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                     <input
                       type="text"
                       dir="ltr"
-                      className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 text-xs font-mono text-slate-100 text-left placeholder-gray-green"
+                      className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 text-xs font-mono text-[var(--app-ink)] text-left placeholder-gray-green"
                       placeholder="https://example.com/ad-banner.jpg"
                       value={localAdSettings.bannerImageUrl || ''}
                       onChange={(e) => setLocalAdSettings({ ...localAdSettings, bannerImageUrl: e.target.value })}
@@ -387,7 +410,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                   type="button"
                   onClick={handleSaveAds}
                   disabled={isSavingAds}
-                  className="w-full py-4 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian font-extrabold text-xs rounded-2xl flex items-center justify-center gap-2 hover:brightness-110 transition-all disabled:opacity-50 cursor-pointer"
+                  className="w-full py-4 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-[var(--app-on-accent)] font-extrabold text-xs rounded-2xl flex items-center justify-center gap-2 hover:brightness-110 transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {isSavingAds ? (
                     <div className="w-4 h-4 border-2 border-obsidian/20 border-t-obsidian rounded-full animate-spin" />
@@ -405,7 +428,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
             <div className="bg-slate-teal rounded-[25px] p-6 border border-midnight-teal shadow-[0_4px_20px_rgba(0,0,0,0.15)] space-y-4 text-right mt-4" dir="rtl">
               <div className="flex items-center justify-start gap-2 border-b border-midnight-teal pb-3">
                 <ImageIcon className="text-cyber-cyan" size={18} />
-                <span className="font-black text-slate-200 text-sm">تخصيص أيقونات التطبيق (Branding)</span>
+                <span className="font-black text-[var(--app-ink)] text-sm">تخصيص أيقونات التطبيق (Branding)</span>
               </div>
               
               <div className="space-y-4">
@@ -415,7 +438,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                   <input
                     type="text"
                     dir="ltr"
-                    className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 text-xs font-mono text-slate-100 placeholder-gray-green text-left"
+                    className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 text-xs font-mono text-[var(--app-ink)] placeholder-gray-green text-left"
                     placeholder="https://example.com/logo.png"
                     value={localBrandingSettings.appIconUrl || ''}
                     onChange={(e) => setLocalBrandingSettings({ ...localBrandingSettings, appIconUrl: e.target.value })}
@@ -431,7 +454,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                   <input
                     type="text"
                     dir="ltr"
-                    className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 text-xs font-mono text-slate-100 placeholder-gray-green text-left"
+                    className="w-full p-3 bg-obsidian border border-midnight-teal rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 text-xs font-mono text-[var(--app-ink)] placeholder-gray-green text-left"
                     placeholder="https://example.com/favicon.ico"
                     value={localBrandingSettings.faviconUrl || ''}
                     onChange={(e) => setLocalBrandingSettings({ ...localBrandingSettings, faviconUrl: e.target.value })}
@@ -467,7 +490,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                   type="button"
                   onClick={handleSaveBranding}
                   disabled={isSavingBranding}
-                  className="w-full py-4 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian font-extrabold text-xs rounded-2xl flex items-center justify-center gap-2 hover:brightness-110 transition-all disabled:opacity-50 cursor-pointer"
+                  className="w-full py-4 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-[var(--app-on-accent)] font-extrabold text-xs rounded-2xl flex items-center justify-center gap-2 hover:brightness-110 transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {isSavingBranding ? (
                     <div className="w-4 h-4 border-2 border-obsidian/20 border-t-obsidian rounded-full animate-spin" />
@@ -486,14 +509,14 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
               <div className="flex items-center justify-between border-b border-midnight-teal pb-3">
                 <div className="flex items-center gap-2">
                   <Activity className="text-cyber-cyan animate-pulse" size={18} />
-                  <span className="font-black text-slate-200 text-sm">إحصائيات المنصة ومصادر الزيارة 📈</span>
+                  <span className="font-black text-[var(--app-ink)] text-sm">إحصائيات المنصة ومصادر الزيارة 📈</span>
                 </div>
                 {(() => {
                   const FIVE_MIN = 5 * 60 * 1000;
                   const activeNow = visitsData.filter(v => (v.lastActive || v.timestamp || 0) > (Date.now() - FIVE_MIN)).length;
                   if (activeNow > 0) {
                     return (
-                      <span className="px-3 py-1 text-[9px] font-bold bg-emerald-950/65 text-emerald-400 border border-emerald-500/25 rounded-full flex items-center gap-1.5 shrink-0">
+                      <span className="px-3 py-1 text-[9px] font-bold bg-[var(--app-good-soft)] text-[var(--app-good)] border border-emerald-500/25 rounded-full flex items-center gap-1.5 shrink-0">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                         {activeNow} {language === 'ar' ? 'فنيي صيانة نشطين الآن' : 'Active techs now'}
                       </span>
@@ -586,11 +609,11 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                         <div className="text-[9px] font-bold text-gray-green uppercase mt-1 leading-none">إجمالي زيارات الأعضاء</div>
                       </div>
                       <div className="bg-obsidian border border-midnight-teal/60 rounded-2xl p-4 text-center">
-                        <div className="text-2xl font-black text-emerald-400">{activeNow}</div>
+                        <div className="text-2xl font-black text-[var(--app-good)]">{activeNow}</div>
                         <div className="text-[9px] font-bold text-gray-green uppercase mt-1 leading-none">فنيين يطابقون الآن</div>
                       </div>
                       <div className="bg-obsidian border border-midnight-teal/60 rounded-2xl p-4 text-center col-span-2 lg:col-span-1">
-                        <div className="text-xl font-black text-amber-400">
+                        <div className="text-xl font-black text-[var(--app-amber)]">
                           {Math.round(((Object.values(devices).reduce((sum, current) => sum + current, 0) || 1) / (totalVisits || 1)) * 100)}%
                         </div>
                         <div className="text-[9px] font-bold text-gray-green uppercase mt-1 leading-none">جلسات تتبع نشطة دقيقة</div>
@@ -601,7 +624,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                     <div className="space-y-3">
                       <div className="flex items-center gap-1.5 justify-start">
                         <Compass size={14} className="text-cyber-cyan" />
-                        <h4 className="text-[11px] font-bold text-slate-200 uppercase tracking-wide">مصادر حركة المرور والزيارات (من أين تأتي الزيارات لتطبيق؟)</h4>
+                        <h4 className="text-[11px] font-bold text-[var(--app-ink)] uppercase tracking-wide">مصادر حركة المرور والزيارات (من أين تأتي الزيارات لتطبيق؟)</h4>
                       </div>
                       <div className="bg-obsidian rounded-2xl border border-midnight-teal/50 p-4 space-y-3.5">
                         {Object.keys(referrals).length === 0 ? (
@@ -615,7 +638,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                               return (
                                 <div key={ref} className="space-y-1.5">
                                   <div className="flex justify-between items-center text-[10px] font-bold leading-none">
-                                    <span className="text-slate-300 flex items-center gap-1 text-right">
+                                    <span className="text-[var(--app-ink)] flex items-center gap-1 text-right">
                                       <Globe size={11} className="text-cyber-cyan shrink-0" />
                                       {ref}
                                     </span>
@@ -647,7 +670,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                             const pct = Math.round((count / (totalVisits || 1)) * 100);
                             return (
                               <div key={item} className="space-y-1">
-                                <div className="flex justify-between items-center text-[9px] font-bold text-slate-300">
+                                <div className="flex justify-between items-center text-[9px] font-bold text-[var(--app-ink)]">
                                   <span>{item === 'Mobile' ? '📱 الهواتف (Mobile)' : item === 'Desktop' ? '💻 الحواسيب (Desktop)' : '📟 الأجهزة المحمولة الأخرى'}</span>
                                   <span className="font-mono text-cyber-cyan">{count} ({pct}%)</span>
                                 </div>
@@ -676,13 +699,13 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                           {Object.entries(osBreakdown).sort((a,b) => b[1] - a[1]).slice(0, 3).map(([os, count]) => (
                             <div key={os} className="flex justify-between items-center py-0.5">
                               <span>⚙️ {os}</span>
-                              <span className="font-mono text-slate-400 font-bold">{count}</span>
+                              <span className="font-mono text-[var(--app-muted)] font-bold">{count}</span>
                             </div>
                           ))}
                           {Object.entries(browsers).sort((a,b) => b[1] - a[1]).slice(0, 3).map(([br, count]) => (
                             <div key={br} className="flex justify-between items-center py-0.5 border-t border-midnight-teal/15 pt-1">
                               <span>🌐 {br}</span>
-                              <span className="font-mono text-slate-400 font-bold">{count}</span>
+                              <span className="font-mono text-[var(--app-muted)] font-bold">{count}</span>
                             </div>
                           ))}
                         </div>
@@ -702,7 +725,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                           </div>
                           <div className="space-y-2 max-h-[150px] overflow-y-auto">
                             {Object.entries(campaigns).map(([camp, count]) => (
-                              <div key={camp} className="flex justify-between items-center text-slate-300">
+                              <div key={camp} className="flex justify-between items-center text-[var(--app-ink)]">
                                 <div>📢 {camp}</div>
                                 <div className="text-cyber-cyan font-mono">{count}</div>
                               </div>
@@ -792,7 +815,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
 
                                   <div className="flex-1 space-y-1 overflow-hidden">
                                     <div className="flex flex-wrap justify-between items-center gap-1 items-baseline">
-                                      <span className="font-extrabold text-slate-200 text-[11px] truncate" title={visit.userName}>
+                                      <span className="font-extrabold text-[var(--app-ink)] text-[11px] truncate" title={visit.userName}>
                                         {visit.userName || 'فني دليل دالول'}
                                       </span>
                                       <span className="text-[9px] font-mono text-gray-green select-all truncate">
@@ -800,19 +823,19 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                                       </span>
                                     </div>
 
-                                    <div className="text-[10px] text-slate-300">
+                                    <div className="text-[10px] text-[var(--app-ink)]">
                                       📍 يتصفح: <span className="text-cyber-cyan font-bold">{visit.lastScreen || 'الصفحة الرئيسية'}</span>
                                     </div>
 
                                     <div className="flex flex-wrap gap-1 pt-1 justify-start">
-                                      <span className="text-[8px] font-semibold px-1.5 py-0.5 rounded bg-slate-teal/60 text-slate-300 border border-midnight-teal/30">
+                                      <span className="text-[8px] font-semibold px-1.5 py-0.5 rounded bg-slate-teal/60 text-[var(--app-ink)] border border-midnight-teal/30">
                                         ⚙️ {visit.os || 'OS'} - {visit.browser || 'Browser'}
                                       </span>
-                                      <span className="text-[8px] font-semibold px-1.5 py-0.5 rounded bg-slate-teal/60 text-slate-300 border border-midnight-teal/30">
+                                      <span className="text-[8px] font-semibold px-1.5 py-0.5 rounded bg-slate-teal/60 text-[var(--app-ink)] border border-midnight-teal/30">
                                         📱 {visit.device === 'Mobile' ? 'موبايل' : visit.device === 'Tablet' ? 'تابلت' : 'مكتبي ورئيسي'}
                                       </span>
                                       {visit.referrer && (
-                                        <span className="text-[8px] font-semibold px-1.5 py-0.5 rounded bg-emerald-950/40 text-emerald-300 border border-emerald-500/10 truncate max-w-[150px]" title={visit.referrer}>
+                                        <span className="text-[8px] font-semibold px-1.5 py-0.5 rounded bg-[var(--app-good-soft)] text-[var(--app-good)] border border-emerald-500/10 truncate max-w-[150px]" title={visit.referrer}>
                                           🔗 مصدر: {visit.referrer}
                                         </span>
                                       )}
@@ -822,7 +845,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                                   {/* Active / Idle Timing */}
                                   <div className="flex flex-col items-end justify-between shrink-0 pl-1 text-[9px] font-bold min-w-[70px]">
                                     {isNowActive ? (
-                                      <span className="text-[8px] bg-emerald-950/60 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded uppercase font-black">نشط الآن</span>
+                                      <span className="text-[8px] bg-[var(--app-good-soft)] text-[var(--app-good)] border border-emerald-500/20 px-1.5 py-0.5 rounded uppercase font-black">نشط الآن</span>
                                     ) : (
                                       <span className="text-[8px] text-gray-green font-medium">خامل</span>
                                     )}
@@ -847,29 +870,29 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
         {/* Subscription Section */}
         {!isPremium && (
           <section className="space-y-3">
-            <h3 className="text-[10px] font-bold text-amber-300 uppercase tracking-widest px-2 text-right">{t.upgrade}</h3>
-            <div className="bg-gradient-to-br from-slate-teal to-obsidian rounded-[25px] p-6 text-slate-100 border border-midnight-teal relative overflow-hidden shadow-xl">
+            <h3 className="text-[10px] font-bold text-[var(--app-amber)] uppercase tracking-widest px-2 text-right">{t.upgrade}</h3>
+            <div className="bg-gradient-to-br from-slate-teal to-obsidian rounded-[25px] p-6 text-[var(--app-ink)] border border-midnight-teal relative overflow-hidden shadow-xl">
               <div className="absolute top-[-10%] right-[-10%] w-32 h-32 bg-cyber-cyan/5 rounded-full blur-2xl"></div>
               <div className="relative z-10 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="bg-cyber-cyan/10 p-2.5 rounded-xl border border-cyber-cyan/20">
-                    <Sparkles size={24} className="text-amber-300" />
+                    <Sparkles size={24} className="text-[var(--app-amber)]" />
                   </div>
                   <div className="text-right">
-                    <div className="text-xl font-black text-slate-100">{t.proPlan}</div>
+                    <div className="text-xl font-black text-[var(--app-ink)]">{t.proPlan}</div>
                     <div className="text-[10px] text-gray-green font-mono font-bold leading-none pt-1">{t.monthlyPrice}</div>
                   </div>
                 </div>
                 <ul className="space-y-2 text-[10px] font-medium text-gray-green text-right">
                   {t.proFeatures.map((feat: string, i: number) => (
-                    <li key={i} className="flex items-center justify-end gap-2 text-slate-200">{feat} <CheckCircle2 size={12} className="text-cyber-cyan" /></li>
+                    <li key={i} className="flex items-center justify-end gap-2 text-[var(--app-ink)]">{feat} <CheckCircle2 size={12} className="text-cyber-cyan" /></li>
                   ))}
                 </ul>
                 <button 
                   onClick={handleSubscribe}
-                  className="w-full bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian py-3.5 rounded-xl font-black flex items-center justify-center gap-2 hover:brightness-110 transition-all text-xs shadow-md cursor-pointer"
+                  className="w-full bg-gradient-to-r from-cyber-cyan to-cyan-500 text-[var(--app-on-accent)] py-3.5 rounded-xl font-black flex items-center justify-center gap-2 hover:brightness-110 transition-all text-xs shadow-md cursor-pointer"
                 >
-                  <CreditCard size={15} className="text-obsidian" />
+                  <CreditCard size={15} className="text-[var(--app-on-accent)]" />
                   {language === 'ar' ? 'شراء الاشتراك بـ Google Pay 💳' : 'Buy Subscription via Google Pay 💳'}
                 </button>
               </div>
@@ -887,7 +910,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
             </div>
             <div className="w-[1px] h-10 bg-midnight-teal" />
             <div className="text-center">
-              <div className="text-2xl font-black text-emerald-400 glow-emerald-sm">{stats.approved}</div>
+              <div className="text-2xl font-black text-[var(--app-good)] glow-emerald-sm">{stats.approved}</div>
               <div className="text-[10px] font-bold text-gray-green uppercase">{t.approvedScreens}</div>
             </div>
           </div>
@@ -903,7 +926,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                 <Globe size={20} className="text-cyber-cyan" />
               </div>
               <div className="flex-1 text-right px-3">
-                <h4 className="text-sm font-bold text-slate-100">{t.languageSetting}</h4>
+                <h4 className="text-sm font-bold text-[var(--app-ink)]">{t.languageSetting}</h4>
                 <p className="text-[10px] text-gray-green">
                   {language === 'ar' ? 'العربية أو الانجليزية' : 'Arabic or English'}
                 </p>
@@ -911,13 +934,13 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
               <div className="flex gap-1 bg-obsidian rounded-xl p-1 border border-midnight-teal">
                 <button 
                   onClick={() => onChangeLanguage('en')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${language === 'en' ? 'bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/20 font-extrabold' : 'text-gray-green hover:text-slate-200 border border-transparent'}`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${language === 'en' ? 'bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/20 font-extrabold' : 'text-gray-green hover:text-[var(--app-ink)] border border-transparent'}`}
                 >
                   English
                 </button>
                 <button 
                   onClick={() => onChangeLanguage('ar')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${language === 'ar' ? 'bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/20 font-extrabold' : 'text-gray-green hover:text-slate-200 border border-transparent'}`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${language === 'ar' ? 'bg-cyber-cyan/15 text-cyber-cyan border border-cyber-cyan/20 font-extrabold' : 'text-gray-green hover:text-[var(--app-ink)] border border-transparent'}`}
                 >
                   العربية
                 </button>
@@ -927,8 +950,17 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
             <SettingsToggle 
               icon={<Moon size={20} className="text-cyber-cyan" />}
               title={t.darkMode}
+              desc={language === 'ar' ? 'تبديل بين الثيم الفاتح والداكن' : 'Switch between light and dark theme'}
               value={isDarkMode}
-              onChange={setIsDarkMode}
+              onChange={(value: boolean) => {
+                setIsDarkMode(value);
+                try {
+                  localStorage.setItem('app_theme', value ? 'dark' : 'light');
+                } catch {
+                  // Storage may be unavailable in private contexts.
+                }
+                window.dispatchEvent(new Event('lcd-theme-change'));
+              }}
             />
             <SettingsToggle 
               icon={<Bell size={20} className="text-cyber-cyan" />}
@@ -963,7 +995,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
           <h3 className="text-[10px] font-bold text-gray-green uppercase tracking-widest px-2 text-right">الدعم والمجتمع</h3>
           <div className="bg-slate-teal rounded-[25px] overflow-hidden border border-midnight-teal shadow-md">
             <SettingsItem 
-              icon={<HelpCircle size={20} className="text-amber-400" />}
+              icon={<HelpCircle size={20} className="text-[var(--app-amber)]" />}
               title="مركز المساعدة وقواعد الاستخدام"
               desc="كيفية التصويت واحتساب التوافق التلقائي (قاعدة الـ 50 إعجاب)"
               onClick={() => setShowHelp(true)}
@@ -976,29 +1008,29 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
           <h3 className="text-[10px] font-bold text-gray-green uppercase tracking-widest px-2 text-right">حول تطبيق LCD DALULE</h3>
           <div className="bg-obsidian/80 rounded-[25px] overflow-hidden border border-midnight-teal divide-y divide-midnight-teal/50">
             <div className="p-4 flex justify-between items-center">
-              <span className="text-xs font-bold text-slate-100">LCD DALULE v{APP_VERSION}</span>
+              <span className="text-xs font-bold text-[var(--app-ink)]">LCD DALULE v{APP_VERSION}</span>
               <span className="text-[10px] font-bold text-gray-green">اسم التطبيق</span>
             </div>
             <div className="p-4 flex justify-between items-center">
-              <span className="text-xs font-bold text-slate-100 font-sans">عثمان الرايس</span>
+              <span className="text-xs font-bold text-[var(--app-ink)] font-sans">عثمان الرايس</span>
               <span className="text-[10px] font-bold text-gray-green">المطور</span>
             </div>
             <button 
               onClick={openWhatsApp}
-              className="w-full p-4 flex justify-between items-center hover:bg-emerald-950/15 transition-colors cursor-pointer"
+              className="w-full p-4 flex justify-between items-center hover:bg-[var(--app-good-soft)] transition-colors cursor-pointer"
             >
-              <div className="flex items-center gap-2 text-emerald-400">
+              <div className="flex items-center gap-2 text-[var(--app-good)]">
                 <PlusCircle size={14} />
                 <span className="text-xs font-bold font-sans">+212 682-862591</span>
               </div>
-              <span className="text-[10px] font-bold text-emerald-400">تواصل عبر الواتساب</span>
+              <span className="text-[10px] font-bold text-[var(--app-good)]">تواصل عبر الواتساب</span>
             </button>
           </div>
         </section>
 
         {/* Legal Policies Section */}
         <section className="space-y-3">
-          <h3 className="text-[10px] font-bold text-[#00D2D2] uppercase tracking-widest px-2 text-right">
+          <h3 className="text-[10px] font-bold text-[var(--app-accent)] uppercase tracking-widest px-2 text-right">
             {language === 'ar' ? 'السياسات والخصوصية المعتمدة لـ Google AdSense' : 'AdSense Required Policies & Legal Info'}
           </h3>
           <div className="bg-slate-teal rounded-[25px] overflow-hidden border border-midnight-teal divide-y divide-midnight-teal/40 shadow-md">
@@ -1015,13 +1047,13 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
               onClick={() => onNavigate('TERMS_OF_SERVICE')}
             />
             <SettingsItem 
-              icon={<Info size={20} className="text-[#00D2D2]" />}
+              icon={<Info size={20} className="text-[var(--app-accent)]" />}
               title={language === 'ar' ? 'من نحن ورسالة التطبيق الفنية' : 'About Us'}
               desc={language === 'ar' ? 'دليل الشاشات والمطابقات وأهدافه لدعم مهندسي صيانة الموبايل' : 'Learn about our interactive directory aims and builders'}
               onClick={() => onNavigate('ABOUT_US')}
             />
             <SettingsItem 
-              icon={<Mail size={20} className="text-[#00D2D2]" />}
+              icon={<Mail size={20} className="text-[var(--app-accent)]" />}
               title={language === 'ar' ? 'اتصل بنا والدعم الإداري والتقني' : 'Contact Us'}
               desc={language === 'ar' ? 'أرسل لنا رسالة فورية أو استفسار تجاري أو فكرة توافق جديدة' : 'Send an interactive message or suggest compatible spare parts'}
               onClick={() => onNavigate('CONTACT_US')}
@@ -1044,17 +1076,17 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
             className="bg-slate-teal border border-midnight-teal w-full max-w-md rounded-[35px] p-8 relative z-[101] shadow-2xl space-y-4"
           >
             <div className="text-right space-y-4">
-              <h3 className="text-xl font-bold text-slate-100 flex items-center justify-end gap-2">
+              <h3 className="text-xl font-bold text-[var(--app-ink)] flex items-center justify-end gap-2">
                 شروط احتساب التوافق التلقائي 🛠️
               </h3>
-              <div className="space-y-3 text-xs text-slate-300 leading-relaxed font-semibold">
+              <div className="space-y-3 text-xs text-[var(--app-ink)] leading-relaxed font-semibold">
                 <p>1. ميزة التوافق معتمدة كلياً على تصويت مجتمع الفنيين المحترفين داخل التطبيق.</p>
                 <p>2. عندما يقوم أي عضو باقتراح بديل شاشة لموديل معين، يتاح الاقتراح فوراً للتصويت العلني.</p>
                 <p>3. يُدرج الموديل تلقائياً في قائمة الهواتف والمطابقات الرسمية بمجرد حصوله على أكثر من 50 إعجاباً (👍)، شريطة أن تكون الأصوات المتوافقة أكبر من الأصوات غير المتطابقة (👎).</p>
               </div>
               <button 
                 onClick={() => setShowHelp(false)}
-                className="w-full py-4 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian rounded-2xl font-black mt-4 cursor-pointer"
+                className="w-full py-4 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-[var(--app-on-accent)] rounded-2xl font-black mt-4 cursor-pointer"
               >
                 فهمت ذلك
               </button>
@@ -1079,14 +1111,14 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
           <motion.div 
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
-            className="bg-slate-teal w-full max-w-md rounded-t-[28px] p-6 relative z-[121] shadow-2xl text-slate-100 font-sans border-t border-midnight-teal pb-10"
+            className="bg-slate-teal w-full max-w-md rounded-t-[28px] p-6 relative z-[121] shadow-2xl text-[var(--app-ink)] font-sans border-t border-midnight-teal pb-10"
             style={{ direction: language === 'ar' ? 'rtl' : 'ltr' }}
           >
             {/* Header / Brand */}
             <div className="flex items-center justify-between border-b border-midnight-teal/40 pb-4 mb-4">
               <div className="flex items-center gap-1.5">
                 <div className="bg-white text-black font-extrabold px-2.5 py-1.5 rounded-[6px] text-xs flex items-center justify-center tracking-tight h-[28px] select-none font-sans">
-                  <span className="text-blue-500 font-black mr-0.5 font-sans">G</span>
+                  <span className="text-[var(--app-blue)] font-black mr-0.5 font-sans">G</span>
                   <span className="font-sans text-slate-900">Pay</span>
                 </div>
                 <div className="text-[10px] bg-obsidian text-cyber-cyan font-bold px-2 py-0.5 rounded border border-midnight-teal">
@@ -1096,7 +1128,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
               <button 
                 onClick={() => setShowGPayModal(false)}
                 disabled={gpayStatus === 'processing'}
-                className="p-1 hover:bg-slate-teal/40 border border-transparent hover:border-midnight-teal transition-all rounded-full text-slate-300 disabled:opacity-30 cursor-pointer"
+                className="p-1 hover:bg-slate-teal/40 border border-transparent hover:border-midnight-teal transition-all rounded-full text-[var(--app-ink)] disabled:opacity-30 cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -1108,7 +1140,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                 <div className="bg-obsidian rounded-2xl p-4 border border-midnight-teal space-y-3">
                   <div className="flex justify-between items-start">
                     <div className="text-right">
-                      <h4 className="font-bold text-sm text-white">LCD DALULE PRO</h4>
+                      <h4 className="font-bold text-sm text-[var(--app-ink)]">LCD DALULE PRO</h4>
                       <p className="text-[10px] text-gray-green mt-0.5 font-medium">
                         {language === 'ar' ? 'اشتراك النسخة الاحترافية الكامل لفك جميع الحدود' : 'Full access premium pro subscription'}
                       </p>
@@ -1122,7 +1154,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                   {/* Account email representation */}
                   <div className="pt-2.5 border-t border-midnight-teal/30 flex justify-between items-center text-[10px] font-bold text-gray-green">
                     <span>{language === 'ar' ? 'الحساب المستفيد:' : 'Beneficiary Account:'}</span>
-                    <span className="text-slate-200 font-mono">{profile?.email || 'guest@dalule.com'}</span>
+                    <span className="text-[var(--app-ink)] font-mono">{profile?.email || 'guest@dalule.com'}</span>
                   </div>
                 </div>
 
@@ -1138,8 +1170,8 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                       onClick={() => setSelectedCard('visa')}
                       className={`w-full p-4 rounded-xl flex items-center justify-between border transition-all text-right cursor-pointer ${
                         selectedCard === 'visa' 
-                          ? 'border-cyber-cyan bg-cyber-cyan/15 text-white' 
-                          : 'border-midnight-teal bg-obsidian text-slate-300'
+                          ? 'border-cyber-cyan bg-cyber-cyan/15 text-[var(--app-ink)]' 
+                          : 'border-midnight-teal bg-obsidian text-[var(--app-ink)]'
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -1158,12 +1190,12 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                       onClick={() => setSelectedCard('mastercard')}
                       className={`w-full p-4 rounded-xl flex items-center justify-between border transition-all text-right cursor-pointer ${
                         selectedCard === 'mastercard' 
-                          ? 'border-cyber-cyan bg-cyber-cyan/15 text-white' 
-                          : 'border-midnight-teal bg-obsidian text-slate-300'
+                          ? 'border-cyber-cyan bg-cyber-cyan/15 text-[var(--app-ink)]' 
+                          : 'border-midnight-teal bg-obsidian text-[var(--app-ink)]'
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="bg-obsidian border border-midnight-teal rounded-md px-2 py-1 flex items-center justify-center font-extrabold font-mono text-[10px] leading-none text-amber-400">
+                        <div className="bg-obsidian border border-midnight-teal rounded-md px-2 py-1 flex items-center justify-center font-extrabold font-mono text-[10px] leading-none text-[var(--app-amber)]">
                           MC
                         </div>
                         <span className="text-xs font-bold font-mono">•••• •••• •••• 4242</span>
@@ -1185,7 +1217,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                 {/* Pay Action Button */}
                 <button 
                   onClick={handleExecutePayment}
-                  className="w-full py-4 bg-gradient-to-r from-cyber-cyan to-cyan-500 hover:brightness-110 active:scale-[0.99] text-obsidian font-black text-xs rounded-2xl flex items-center justify-center gap-2 transition-all shadow-xl shadow-cyan-500/10 mt-2 font-sans cursor-pointer"
+                  className="w-full py-4 bg-gradient-to-r from-cyber-cyan to-cyan-500 hover:brightness-110 active:scale-[0.99] text-[var(--app-on-accent)] font-black text-xs rounded-2xl flex items-center justify-center gap-2 transition-all shadow-xl shadow-cyan-500/10 mt-2 font-sans cursor-pointer"
                 >
                   <CreditCard size={14} />
                   {language === 'ar' 
@@ -1202,7 +1234,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                   <div className="absolute font-sans font-black text-[10px] text-cyber-cyan">G Pay</div>
                 </div>
                 <div className="text-center space-y-1 font-sans">
-                  <h4 className="font-bold text-sm text-white">
+                  <h4 className="font-bold text-sm text-[var(--app-ink)]">
                     {language === 'ar' ? 'جاري معالجة المعاملة بأمان...' : 'Processing secure payment...'}
                   </h4>
                   <p className="text-[10px] text-gray-green mt-0.5 font-bold font-sans">
@@ -1217,15 +1249,15 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                 <motion.div 
                   initial={{ scale: 0.5, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  className="w-16 h-16 bg-emerald-950/40 border-2 border-emerald-500 rounded-full flex items-center justify-center text-emerald-400 font-sans"
+                  className="w-16 h-16 bg-[var(--app-good-soft)] border-2 border-emerald-500 rounded-full flex items-center justify-center text-[var(--app-good)] font-sans"
                 >
                   <CheckCircle2 size={36} />
                 </motion.div>
                 <div className="text-center space-y-1 font-sans">
-                  <h4 className="font-bold text-sm text-emerald-400">
+                  <h4 className="font-bold text-sm text-[var(--app-good)]">
                     {language === 'ar' ? 'تمت عملية الدفع بنجاح! 🎉' : 'Payment Approved! 🎉'}
                   </h4>
-                  <p className="text-[10px] text-emerald-300 font-bold font-mono text-center">
+                  <p className="text-[10px] text-[var(--app-good)] font-bold font-mono text-center">
                     {language === 'ar' ? 'رقم المعاملة : TXN-GPAY-98442' : 'Receipt ID: TXN-GPAY-98442'}
                   </p>
                   <p className="text-[10px] text-gray-green mt-1 font-sans">

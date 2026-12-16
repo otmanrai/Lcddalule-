@@ -103,7 +103,7 @@ export function AddSuggestionModal({ onClose, onAdd }: any) {
         className="bg-slate-teal border border-midnight-teal max-w-lg w-full rounded-[35px] p-8 relative z-[61] shadow-2xl space-y-5 font-sans"
       >
         <div className="text-center space-y-1">
-          <h3 className="text-xl font-bold font-display text-slate-100">إضافة اقتراح توافق</h3>
+          <h3 className="text-xl font-bold font-display text-[var(--app-ink)]">إضافة اقتراح توافق</h3>
           <p className="text-xs text-gray-green uppercase tracking-widest font-black leading-none pt-1">ساهم مع مجتمع فنيين الصيانة</p>
         </div>
 
@@ -113,7 +113,7 @@ export function AddSuggestionModal({ onClose, onAdd }: any) {
             <input 
               required
               dir="rtl"
-              className="w-full p-3.5 bg-obsidian border border-midnight-teal text-slate-100 placeholder-gray-green rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 focus:border-cyber-cyan/40 text-sm font-bold transition-all font-sans"
+              className="w-full p-3.5 bg-obsidian border border-midnight-teal text-[var(--app-ink)] placeholder-gray-green rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 focus:border-cyber-cyan/40 text-sm font-bold transition-all font-sans"
               placeholder="مثال: Infinix"
               value={brand}
               onChange={(e) => setBrand(e.target.value)}
@@ -125,7 +125,7 @@ export function AddSuggestionModal({ onClose, onAdd }: any) {
             <input 
               required
               dir="rtl"
-              className="w-full p-3.5 bg-obsidian border border-midnight-teal text-slate-100 placeholder-gray-green rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 focus:border-cyber-cyan/40 text-sm font-bold transition-all font-sans"
+              className="w-full p-3.5 bg-obsidian border border-midnight-teal text-[var(--app-ink)] placeholder-gray-green rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 focus:border-cyber-cyan/40 text-sm font-bold transition-all font-sans"
               placeholder="مثال: Hot 40 Pro"
               value={model}
               onChange={(e) => setModel(e.target.value)}
@@ -137,7 +137,7 @@ export function AddSuggestionModal({ onClose, onAdd }: any) {
             <input 
               required
               dir="rtl"
-              className="w-full p-3.5 bg-obsidian border border-midnight-teal text-slate-100 placeholder-gray-green rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 focus:border-cyber-cyan/40 text-sm font-bold transition-all font-sans"
+              className="w-full p-3.5 bg-obsidian border border-midnight-teal text-[var(--app-ink)] placeholder-gray-green rounded-xl outline-none focus:ring-1 focus:ring-cyber-cyan/30 focus:border-cyber-cyan/40 text-sm font-bold transition-all font-sans"
               placeholder="مثال: Hot 40 Pro أو C55"
               value={code}
               onChange={(e) => setCode(e.target.value)}
@@ -154,7 +154,7 @@ export function AddSuggestionModal({ onClose, onAdd }: any) {
                 isDragging 
                   ? 'border-cyber-cyan bg-cyber-cyan/10' 
                   : imageUrl 
-                    ? 'border-emerald-500/50 bg-emerald-950/10' 
+                    ? 'border-emerald-500/50 bg-[var(--app-good-soft)]' 
                     : 'border-midnight-teal hover:border-cyber-cyan/40 hover:bg-slate-teal/30'
               }`}
             >
@@ -169,7 +169,7 @@ export function AddSuggestionModal({ onClose, onAdd }: any) {
                   <button 
                     type="button"
                     onClick={() => setImageUrl('')}
-                    className="text-[10px] font-bold text-rose-400 bg-rose-950/30 border border-rose-500/30 px-3 py-1 rounded-full hover:bg-rose-950/60 transition-colors"
+                    className="text-[10px] font-bold text-[var(--app-danger)] bg-[var(--app-danger-soft)] border border-rose-500/30 px-3 py-1 rounded-full hover:bg-[var(--app-danger-soft)] transition-colors"
                   >
                     حذف الصورة
                   </button>
@@ -186,7 +186,7 @@ export function AddSuggestionModal({ onClose, onAdd }: any) {
                   <div className="flex justify-center">
                     <Upload size={18} className="text-cyber-cyan/80 animate-pulse" />
                   </div>
-                  <div className="text-xs font-bold text-slate-200">اسحب وأسقط صورة الشاشة هنا، أو اضغط للتصفح</div>
+                  <div className="text-xs font-bold text-[var(--app-ink)]">اسحب وأسقط صورة الشاشة هنا، أو اضغط للتصفح</div>
                   <div className="text-[9px] text-gray-green">تدعم صور الكابلات، الفلكسات، شريحة الأي سي، أو الموديلات المطابقة</div>
                 </label>
               )}
@@ -197,13 +197,13 @@ export function AddSuggestionModal({ onClose, onAdd }: any) {
             <button 
               type="button"
               onClick={onClose}
-              className="flex-1 py-3 text-gray-green hover:text-white font-bold text-sm transition-colors cursor-pointer"
+              className="flex-1 py-3 text-gray-green hover:text-[var(--app-ink)] font-bold text-sm transition-colors cursor-pointer"
             >
               إلغاء
             </button>
             <button 
               type="submit"
-              className="flex-[2] py-3 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-obsidian rounded-2xl font-black shadow-lg hover:brightness-110 transition-all text-sm cursor-pointer"
+              className="flex-[2] py-3 bg-gradient-to-r from-cyber-cyan to-cyan-500 text-[var(--app-on-accent)] rounded-2xl font-black shadow-lg hover:brightness-110 transition-all text-sm cursor-pointer"
             >
               نشر للمجتمع
             </button>

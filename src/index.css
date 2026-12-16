@@ -23,6 +23,16 @@
    Dark ("Obsidian") is the default; Home uses data-theme="light" ("Porcelain").
    --------------------------------------------------------------------------- */
 :root {
+  color-scheme: dark;
+  /* Legacy palette utilities resolve through these aliases. Re-declaring them
+     on the theme root is necessary because custom properties are computed at
+     the element where they are declared; otherwise descendants of a light
+     theme root would inherit the already-resolved dark values from :root. */
+  --color-obsidian: var(--app-bg);
+  --color-slate-teal: var(--app-surface);
+  --color-midnight-teal: var(--app-border);
+  --color-cyber-cyan: var(--app-accent);
+  --color-gray-green: var(--app-muted);
   --app-bg: #051114;
   --app-bg-soft: #07171A;
   --app-surface: #0A2228;
@@ -46,6 +56,9 @@
   --app-blue: #58A6FF;
   --app-blue-soft: rgba(88,166,255,.12);
   --app-good: #73EBA9;
+  --app-good-soft: rgba(115,235,169,.12);
+  --app-danger: #FF8A80;
+  --app-danger-soft: rgba(255,138,128,.12);
   --app-card-grad: linear-gradient(145deg, rgba(255,255,255,.065), rgba(255,255,255,.025));
   --app-card-shadow: 0 12px 34px rgba(0,0,0,.35);
   --app-nav-bg: rgba(10,34,40,.86);
@@ -58,7 +71,21 @@
   --app-home-bg: radial-gradient(300px 220px at 105% -5%, rgba(45,226,196,.14), transparent 70%), radial-gradient(320px 260px at -15% 108%, rgba(47,145,255,.12), transparent 72%), linear-gradient(180deg,#07171A 0%,#051114 100%);
 }
 
+[data-theme="dark"] {
+  --color-obsidian: var(--app-bg);
+  --color-slate-teal: var(--app-surface);
+  --color-midnight-teal: var(--app-border);
+  --color-cyber-cyan: var(--app-accent);
+  --color-gray-green: var(--app-muted);
+}
+
 [data-theme="light"] {
+  color-scheme: light;
+  --color-obsidian: var(--app-bg);
+  --color-slate-teal: var(--app-surface);
+  --color-midnight-teal: var(--app-border);
+  --color-cyber-cyan: var(--app-accent);
+  --color-gray-green: var(--app-muted);
   --app-bg: #F4F8F7;
   --app-bg-soft: #F7FBFA;
   --app-surface: #FFFFFF;
@@ -67,21 +94,24 @@
   --app-hairline: rgba(12,43,49,.075);
   --app-ink: #0C2B31;
   --app-ink-2: #36575C;
-  --app-muted: #66848A;
-  --app-accent: #0B7C7B;
+  --app-muted: #4F6B71;
+  --app-accent: #096A69;
   --app-accent-2: #0EA5A4;
   --app-on-accent: #FFFFFF;
-  --app-nav-label-active: #0B7C7B;
+  --app-nav-label-active: #096A69;
   --app-nav-pill-bg: linear-gradient(145deg,#0F8E8D,#12ADA9);
   --app-nav-pill-ink: #FFFFFF;
   --app-mint-soft: #E7F8F5;
-  --app-amber: #B87A1E;
+  --app-amber: #8C5A12;
   --app-amber-soft: #FFF5E5;
-  --app-violet: #7A68F0;
+  --app-violet: #6552D8;
   --app-violet-soft: #F0EDFF;
-  --app-blue: #2C7FC7;
+  --app-blue: #2470B0;
   --app-blue-soft: #EAF4FF;
-  --app-good: #1E9C74;
+  --app-good: #127456;
+  --app-good-soft: #E7F7EF;
+  --app-danger: #C0392B;
+  --app-danger-soft: #FDECEA;
   --app-card-grad: linear-gradient(145deg,#FFFFFF,#FBFDFD);
   --app-card-shadow: 0 10px 26px rgba(12,43,49,.06);
   --app-nav-bg: rgba(255,255,255,.9);

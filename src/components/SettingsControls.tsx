@@ -9,7 +9,7 @@ export function SettingsToggle({ icon, title, desc, value, onChange }: any) {
         {icon}
       </div>
       <div className="flex-1 rtl:text-right ltr:text-left min-w-0">
-        <h4 className="text-sm font-bold text-slate-100 truncate">{title}</h4>
+        <h4 className="text-sm font-bold text-[var(--app-ink)] truncate">{title}</h4>
         {desc && <p className="text-[10px] text-gray-green leading-tight block truncate">{desc}</p>}
       </div>
       <button 
@@ -36,7 +36,7 @@ export function SettingsItem({ icon, title, desc, onClick }: any) {
         {icon}
       </div>
       <div className="flex-1 text-right min-w-0">
-        <h4 className="text-sm font-bold text-slate-100 truncate">{title}</h4>
+        <h4 className="text-sm font-bold text-[var(--app-ink)] truncate">{title}</h4>
         <p className="text-[10px] text-gray-green tracking-tight truncate">{desc}</p>
       </div>
       <ChevronRight size={16} className="text-gray-green shrink-0" />

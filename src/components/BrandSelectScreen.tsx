@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { motion } from 'motion/react';
-import { Search, Smartphone, ChevronRight, X } from 'lucide-react';
-import { BrandLogo, SafeBrandLogo } from './BrandLogos';
-import { translations } from '../lib/translations';
+import { ArrowLeft, Search, Smartphone, X, ChevronLeft } from 'lucide-react';
+import { SafeBrandLogo } from './BrandLogos';
 import { brands, getCategoryCode } from '../data';
 import type { Brand, PhoneModel } from '../data';
 import type { Category } from '../lib/constants';
+import { getBrandTheme } from '../lib/brandTheme';
 
 export function BrandSelectScreen({ 
   searchQuery, 
@@ -25,222 +25,204 @@ export function BrandSelectScreen({
   onBack: () => void; 
 }) {
   const language = localStorage.getItem('app_language') === 'en' ? 'en' : 'ar';
-  const t = translations[language];
   const isAr = language === 'ar';
 
   const cleanQuery = searchQuery.trim().toLowerCase();
 
-  const filteredBrands = brands.filter(b => 
-    b.name.toLowerCase().includes(cleanQuery)
-  );
+  const flowTitle = isAr
+    ? (category === 'LCD' ? 'تطابق الشاشات' : category === 'IC' ? 'تطابق الشرائح' : category === 'SCREEN_PROTECTOR' ? 'تطابق الحماية' : 'تطابق البطاريات')
+    : (category === 'LCD' ? 'Screen matching' : category === 'IC' ? 'IC matching' : category === 'SCREEN_PROTECTOR' ? 'Glass matching' : 'Battery matching');
+
+  const filteredBrands = brands.filter((b) => b.name.toLowerCase().includes(cleanQuery));
 
   // Search models across ALL brands (e.g. typing 3 letters like A12, Redmi, Note, Pro, etc.)
-  const matchingModels = cleanQuery.length >= 1
-    ? allPhoneModels.filter((m: PhoneModel) => {
-        const modelName = (m.modelName || '').toLowerCase();
-        const altNames = (m.alternativeNames || '').toLowerCase();
-        const brandObj = brands.find((b: Brand) => b.id === m.brandId);
-        const brandName = brandObj ? brandObj.name.toLowerCase() : '';
-        const code = getCategoryCode(m, category).toLowerCase();
+  const matchingModels = useMemo(() => {
+    if (cleanQuery.length < 2) return [];
+    return allPhoneModels.filter((m: PhoneModel) => {
+      const modelName = (m.modelName || '').toLowerCase();
+      const altNames = (m.alternativeNames || '').toLowerCase();
+      const brandObj = brands.find((b: Brand) => b.id === m.brandId);
+      const brandName = brandObj ? brandObj.name.toLowerCase() : '';
+      const code = getCategoryCode(m, category).toLowerCase();
+      return modelName.includes(cleanQuery) ||
+        altNames.includes(cleanQuery) ||
+        (brandName + ' ' + modelName).includes(cleanQuery) ||
+        code.includes(cleanQuery);
+    });
+  }, [cleanQuery, allPhoneModels, category]);
 
-        return modelName.includes(cleanQuery) || 
-               altNames.includes(cleanQuery) || 
-               (brandName + ' ' + modelName).includes(cleanQuery) ||
-               code.includes(cleanQuery);
-      })
-    : [];
+  const brandCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    allPhoneModels.forEach((m) => {
+      map.set(m.brandId, (map.get(m.brandId) || 0) + 1);
+    });
+    return map;
+  }, [allPhoneModels]);
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 100 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 100 }}
-      className="bg-slate-teal border border-midnight-teal border-b-none rounded-t-[40px] shadow-2xl h-[85dvh] flex flex-col overflow-hidden pb-10 font-sans"
+      exit={{ opacity: 0, y: 8 }}
+      transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }}
+      className="min-h-full px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(0.85rem,env(safe-area-inset-top))] font-sans"
     >
-      {/* Drag handle */}
-      <div className="flex justify-center py-4 shrink-0">
-        <div className="w-10 h-1.5 bg-midnight-teal/60 rounded-full" />
+      {/* Header */}
+      <header className="flex items-center justify-between gap-3">
+        <button
+          type="button"
+          aria-label={isAr ? 'رجوع' : 'Back'}
+          onClick={onBack}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] border border-[var(--app-hairline)] bg-[var(--app-surface)] text-[var(--app-ink)] shadow-[var(--app-card-shadow)] transition active:scale-95"
+        >
+          <ArrowLeft size={20} className={isAr ? 'rotate-180' : ''} aria-hidden="true" />
+        </button>
+        <div className="min-w-0 flex-1 text-center">
+          <h1 className="truncate text-[19px] font-extrabold tracking-tight text-[var(--app-ink)]">{flowTitle}</h1>
+          <p className="mt-0.5 truncate text-[9.5px] font-semibold text-[var(--app-muted)]">
+            {isAr ? 'اختر الماركة ثم الموديل' : 'Choose a brand, then a model'}
+          </p>
+        </div>
+        <div
+          aria-hidden="true"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] border border-[var(--app-hairline)] bg-[var(--app-mint-soft)] text-[var(--app-accent)]"
+        >
+          <Smartphone size={18} />
+        </div>
+      </header>
+
+      {/* Search */}
+      <div className="relative mt-4">
+        <Search
+          size={18}
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-[var(--app-accent)] ${isAr ? 'right-4' : 'left-4'}`}
+        />
+        <input
+          type="search"
+          inputMode="search"
+          aria-label={isAr ? 'ابحث عن الماركة أو الموديل' : 'Search brand or model'}
+          placeholder={isAr ? 'ابحث عن ماركة أو موديل...' : 'Search brand or model...'}
+          className={`h-[54px] w-full rounded-[20px] border border-[var(--app-hairline)] bg-[var(--app-surface)] text-[13px] font-semibold text-[var(--app-ink)] shadow-[var(--app-card-shadow)] outline-none transition placeholder:text-[var(--app-muted)] focus:border-[var(--app-accent)] focus:ring-2 focus:ring-[var(--app-accent)]/20 ${isAr ? 'pr-12 pl-12 text-right' : 'pl-12 pr-12 text-left'}`}
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            aria-label={isAr ? 'مسح البحث' : 'Clear search'}
+            onClick={() => setSearchQuery('')}
+            className={`absolute top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-[var(--app-muted)] transition hover:text-[var(--app-ink)] active:scale-95 ${isAr ? 'left-1.5' : 'right-1.5'}`}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
-      <div className="px-6 flex flex-col space-y-4 flex-1 overflow-hidden">
-        {/* Title Aligned */}
-        <div className="flex justify-between items-center shrink-0">
-          <button type="button" aria-label={isAr ? 'إغلاق' : 'Close'} onClick={onBack} className="-ms-2 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-gray-green hover:text-white hover:bg-white/5 shrink-0 cursor-pointer active:scale-95 transition-all">
-            <X size={24} aria-hidden="true" />
-          </button>
-          <div className="text-center flex-1">
-            <h2 className="text-xl font-extrabold text-slate-100 font-display">{t.selectBrandTitle}</h2>
-            <p className="text-[10.5px] text-cyber-cyan font-bold">
-              {isAr ? 'أو اكتب 3 أحرف من الموديل للبحث المباشر بدون اختيار الشركة' : 'Or type 3 letters to search model directly across all brands'}
-            </p>
+      {/* Direct model results */}
+      {matchingModels.length > 0 && (
+        <section className="mt-5">
+          <div className="mb-2 flex items-center justify-between px-0.5">
+            <h2 className="flex items-center gap-1.5 text-[11px] font-extrabold text-[var(--app-ink)]">
+              <Smartphone size={13} className="text-[var(--app-accent)]" aria-hidden="true" />
+              {isAr ? 'موديلات مطابقة' : 'Matching models'}
+            </h2>
+            <span className="rounded-[8px] bg-[var(--app-mint-soft)] px-2 py-0.5 text-[9px] font-extrabold text-[var(--app-accent)]">
+              {matchingModels.length}
+            </span>
           </div>
-          <div className="w-8 shrink-0" />
-        </div>
-
-        {/* Search Bar */}
-        <div className="relative shrink-0">
-          <input 
-            type="search"
-            inputMode="search"
-            aria-label={isAr ? 'ابحث عن الماركة أو الموديل' : 'Search brand or model'}
-            placeholder={isAr ? 'ابحث عن الماركة أو موديل الهاتف مباشرة (مثال: A12, Note, Redmi)...' : 'Search brand or phone model directly (e.g. A12, Note, Redmi)...'}
-            className={`w-full bg-obsidian border border-midnight-teal text-slate-100 placeholder-gray-green rounded-full py-4 min-h-[52px] ${isAr ? 'pr-12 pl-12' : 'pl-12 pr-12'} outline-none focus:ring-2 focus:ring-cyber-cyan/60 focus:border-cyber-cyan/65 text-sm font-semibold transition-all font-sans`}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            autoFocus
-          />
-          <div className={`absolute ${isAr ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-cyber-cyan pointer-events-none`} aria-hidden="true">
-            <Search size={19} />
-          </div>
-          {searchQuery && (
-            <button 
-              type="button"
-              aria-label={isAr ? 'مسح البحث' : 'Clear search'}
-              onClick={() => setSearchQuery('')}
-              className={`absolute ${isAr ? 'left-2' : 'right-2'} top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-teal rounded-full text-gray-300 hover:text-white cursor-pointer active:scale-95 transition-all`}
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
-        {/* Informational helper banner when query is empty */}
-        {!cleanQuery && (
-          <div className="bg-obsidian/60 border border-midnight-teal/80 rounded-2xl p-3 flex items-center gap-3 shrink-0 text-right rtl:text-right ltr:text-left">
-            <div className="w-8 h-8 rounded-xl bg-cyber-cyan/15 text-cyber-cyan flex items-center justify-center shrink-0">
-              <Smartphone size={16} />
-            </div>
-            <p className="text-[11px] text-gray-300 leading-snug">
-              {isAr 
-                ? '💡 ميزة البحث المباشر: يمكنك كتابة أي 3 أحرف من موديل هاتفك في خانة البحث أعلاه لعرض الموديلات فوراً بدون اختيار الشركة المصنعة.' 
-                : '💡 Direct Search: Type 3 letters of your phone model above to view matching models instantly without selecting brand first.'}
-            </p>
-          </div>
-        )}
-
-        {/* Content List: Direct Models & Brands */}
-        <div className="flex-1 overflow-y-auto custom-scrollbar -mx-2 px-2 pb-10 space-y-5">
-          
-          {/* Section 1: DIRECT MATCHING MODELS (Shown when user types query) */}
-          {matchingModels.length > 0 && (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between px-2">
-                <span className="text-xs font-black text-cyber-cyan flex items-center gap-1.5">
-                  <Smartphone size={14} />
-                  {isAr ? 'موديلات الهواتف المتطابقة (اختيار مباشر)' : 'Matching Phone Models (Direct Selection)'}
-                </span>
-                <span className="text-[10px] font-mono font-bold bg-cyber-cyan/20 text-cyber-cyan px-2 py-0.5 rounded-full border border-cyber-cyan/30">
-                  {matchingModels.length} {isAr ? 'موديل' : 'models'}
-                </span>
-              </div>
-
-              <div className="divide-y divide-midnight-teal/40 bg-obsidian/80 rounded-2xl border border-midnight-teal overflow-hidden" dir={isAr ? 'rtl' : 'ltr'}>
-                {matchingModels.map((model) => {
-                  const brandObj = brands.find((b: Brand) => b.id === model.brandId);
-                  const partCode = getCategoryCode(model, category);
-                  return (
-                    <button
-                      key={model.id}
-                      onClick={() => {
-                        if (onSelectModelDirect && brandObj) {
-                          onSelectModelDirect(model, brandObj);
-                        } else if (brandObj) {
-                          onSelect(brandObj);
-                        }
-                      }}
-                      className="w-full flex items-center justify-between p-3.5 hover:bg-slate-teal/80 transition-colors text-right rtl:text-right ltr:text-left cursor-pointer group"
+          <div className="overflow-hidden rounded-[22px] border border-[var(--app-hairline)] bg-[var(--app-surface)] shadow-[var(--app-card-shadow)]">
+            {matchingModels.map((model) => {
+              const brandObj = brands.find((b: Brand) => b.id === model.brandId);
+              const partCode = getCategoryCode(model, category);
+              return (
+                <button
+                  key={model.id}
+                  type="button"
+                  onClick={() => {
+                    if (onSelectModelDirect && brandObj) {
+                      onSelectModelDirect(model, brandObj);
+                    } else if (brandObj) {
+                      onSelect(brandObj);
+                    }
+                  }}
+                  className="flex w-full items-center gap-3 border-b border-[var(--app-hairline)] px-3.5 py-3 text-start transition last:border-b-0 hover:bg-[var(--app-surface-2)] active:bg-[var(--app-surface-2)]"
+                >
+                  <SafeBrandLogo brand={brandObj} className="h-10 w-10 shrink-0 rounded-[13px]" textClassName="text-[10px] font-black" />
+                  <div className="min-w-0 flex-1">
+                    <span className="block text-[8.5px] font-extrabold uppercase tracking-wider text-[var(--app-muted)]">{brandObj?.name}</span>
+                    <span className="mt-0.5 block truncate text-[12.5px] font-extrabold text-[var(--app-ink)]">{model.modelName}</span>
+                  </div>
+                  {partCode && (
+                    <span
+                      className="max-w-[92px] shrink-0 truncate rounded-[8px] border border-[var(--app-chip-border)] bg-[var(--app-chip-bg)] px-2 py-1 font-mono text-[8px] font-semibold text-[var(--app-accent)]"
+                      style={{ direction: 'ltr' }}
                     >
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        {/* Brand Badge */}
-                        <div className="shrink-0 flex items-center justify-center">
-                          <SafeBrandLogo brand={brandObj} className="w-8 h-8 rounded-xl object-contain shrink-0 border border-midnight-teal" textClassName="text-[9px] font-black" />
-                        </div>
-                        
-                        <div className="flex flex-col min-w-0 text-right rtl:text-right ltr:text-left">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] font-black text-gray-400 uppercase tracking-tight">
-                              {brandObj?.name}
-                            </span>
-                          </div>
-                          <span className="font-extrabold text-slate-100 group-hover:text-cyber-cyan text-sm tracking-tight truncate">
-                            {model.modelName}
-                          </span>
-                        </div>
-                      </div>
+                      {partCode}
+                    </span>
+                  )}
+                  <ChevronLeft size={15} className="shrink-0 text-[var(--app-muted)]" aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        {partCode && (
-                          <span className="font-mono text-[10px] bg-cyber-cyan/15 border border-cyber-cyan/25 text-cyber-cyan px-2.5 py-1 rounded-lg font-black">
-                            {partCode}
-                          </span>
-                        )}
-                        <div className="w-7 h-7 rounded-full bg-slate-teal border border-midnight-teal flex items-center justify-center text-gray-green group-hover:bg-cyber-cyan group-hover:text-obsidian transition-all">
-                          <ChevronRight size={14} className={isAr ? 'rotate-180' : ''} />
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+      {/* Brand tiles */}
+      {filteredBrands.length > 0 && (
+        <section className="mt-5">
+          {(cleanQuery || matchingModels.length > 0) && (
+            <div className="mb-2 flex items-center justify-between px-0.5">
+              <h2 className="text-[11px] font-extrabold text-[var(--app-ink)]">
+                {isAr ? 'الماركات' : 'Brands'}
+              </h2>
+              <span className="text-[9px] font-semibold text-[var(--app-muted)]">
+                {filteredBrands.length} {isAr ? 'ماركة' : 'brands'}
+              </span>
             </div>
           )}
-
-          {/* Section 2: BRANDS LIST */}
-          <div className="space-y-2">
-            {matchingModels.length > 0 && (
-              <div className="px-2 pt-2">
-                <span className="text-xs font-black text-gray-300">
-                  {isAr ? 'الشركات المصنعة (الماركات)' : 'Phone Brands'}
-                </span>
-              </div>
-            )}
-
-            <div className="divide-y divide-midnight-teal/30" dir={isAr ? 'rtl' : 'ltr'}>
-              {filteredBrands.map((brand) => (
+          <div className="grid grid-cols-2 gap-2.5">
+            {filteredBrands.map((brand) => {
+              const theme = getBrandTheme(brand.id);
+              return (
                 <button
                   key={brand.id}
+                  type="button"
                   onClick={() => onSelect(brand)}
-                  className="w-full flex items-center justify-between py-3.5 group hover:bg-midnight-teal/35 rounded-2xl px-3 transition-colors text-right ltr:text-left cursor-pointer"
+                  className="relative flex h-[102px] flex-col items-center justify-center overflow-hidden rounded-[24px] px-3 text-center shadow-[0_10px_24px_rgba(12,43,49,.12)] transition duration-200 active:scale-[.98]"
+                  style={{ backgroundColor: theme.color, color: theme.ink }}
                 >
-                  <div className="flex items-center gap-4">
-                    {/* Beautiful Brand Logo Badge */}
-                    <BrandLogo brand={brand} />
-                    
-                    {/* Brand name */}
-                    <div className="flex flex-col text-right ltr:text-left">
-                      <span className="font-extrabold text-slate-100 tracking-wider uppercase text-sm group-hover:text-cyber-cyan transition-colors">
-                        {brand.name}
-                      </span>
-                      <span className="text-[10px] text-gray-green font-semibold uppercase tracking-tight">
-                        {isAr ? 'استعراض كل موديلات هذه الماركة' : 'Explore all models from this brand'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Arrow indicator */}
-                  <div className="w-8 h-8 rounded-full bg-obsidian border border-midnight-teal flex items-center justify-center text-gray-green group-hover:bg-cyber-cyan/10 group-hover:text-cyber-cyan transition-all">
-                    <ChevronRight size={16} className={isAr ? 'rotate-180' : ''} />
-                  </div>
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundImage: theme.gradient }} />
+                  <span aria-hidden="true" className="pointer-events-none absolute -bottom-8 -left-8 h-28 w-28 rounded-full bg-white/10 blur-2xl" />
+                  <span className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center overflow-hidden rounded-[11px] bg-white/90 p-1 shadow-sm">
+                    <img src={brand.logoUrl} alt="" className="h-full w-full object-contain" loading="lazy" />
+                  </span>
+                  <span className="relative mt-4 block max-w-full truncate text-[15.5px] font-extrabold leading-tight tracking-wide">{brand.name}</span>
+                  <span className="relative mt-1 block text-[8.5px] font-bold opacity-80">
+                    {brandCounts.get(brand.id) || 0} {isAr ? 'موديل' : 'models'}
+                  </span>
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
+        </section>
+      )}
 
-          {filteredBrands.length === 0 && matchingModels.length === 0 && (
-            <div className="py-16 text-center text-gray-green text-sm font-sans space-y-2">
-              <div className="w-12 h-12 rounded-full bg-obsidian border border-midnight-teal mx-auto flex items-center justify-center text-gray-green">
-                <Search size={22} />
-              </div>
-              <p className="font-bold text-slate-200">
-                {isAr ? `لم نجد ماركة أو موديلاً مطابقاً لـ "${cleanQuery}"` : `No matching brand or model found for "${cleanQuery}"`}
-              </p>
-              <p className="text-xs text-gray-400">
-                {isAr ? 'تأكد من كتابة اسم الموديل أو جرب البحث الشامل' : 'Check spelling or try using global search'}
-              </p>
-            </div>
-          )}
+      {/* Empty state */}
+      {filteredBrands.length === 0 && matchingModels.length === 0 && (
+        <div className="mt-10 rounded-[24px] border border-dashed border-[var(--app-hairline)] bg-[var(--app-surface)] p-8 text-center shadow-[var(--app-card-shadow)]">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-[16px] bg-[var(--app-mint-soft)] text-[var(--app-accent)]">
+            <Search size={21} aria-hidden="true" />
+          </div>
+          <p className="text-[12px] font-extrabold text-[var(--app-ink)]">
+            {isAr ? `لم نجد ماركة أو موديلاً مطابقاً لـ "${cleanQuery}"` : `No matching brand or model found for "${cleanQuery}"`}
+          </p>
+          <p className="mt-1.5 text-[10px] font-semibold leading-relaxed text-[var(--app-muted)]">
+            {isAr ? 'تأكد من كتابة اسم الموديل أو جرّب البحث الشامل' : 'Check spelling or try the global search'}
+          </p>
         </div>
-      </div>
+      )}
     </motion.div>
   );
 }
