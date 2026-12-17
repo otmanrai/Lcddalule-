@@ -2,34 +2,36 @@
   "name": "دليل الشاشات والمطابقات - LCD DALULE",
   "short_name": "LCD DALULE",
   "description": "أكبر دليل وتجمع تفاعلي لفنيي صيانة الهواتف الذكية. تصفح ومطابقة قطع الغيار البديلة لجميع أنواع الهواتف.",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#F4F8F7",
   "theme_color": "#F4F8F7",
   "orientation": "any",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "/icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon.svg",
+      "src": "/icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon.svg",
+      "src": "/icons/icon-maskable-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/icon.svg",
+      "src": "/icons/icon-maskable-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "maskable"
     }
   ],

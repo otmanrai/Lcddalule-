@@ -1,11 +1,15 @@
 // Version-driven cache: bumping APP_VERSION invalidates old caches automatically.
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.11.0';
 const CACHE_NAME = 'lcd-dalule-android-' + APP_VERSION;
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/icon.svg'
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/icon-maskable-192.png',
+  '/icons/icon-maskable-512.png',
+  '/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {

@@ -8,3 +8,9 @@ coverage/
 .env*
 !.env.example
 .lh-*.json
+.tools/
+.signing/
+*.keystore
+*.jks
+local.properties
+
