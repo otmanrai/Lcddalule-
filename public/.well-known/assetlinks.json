@@ -1,0 +1,10 @@
+﻿[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.dalule.lcd",
+      "sha256_cert_fingerprints": ["DB:73:55:43:A0:58:EF:CA:B5:7D:DB:D0:3A:EF:C8:E8:E0:70:5E:14:44:F7:82:C0:37:C6:FD:C8:8C:BE:08:27"]
+    }
+  }
+]
