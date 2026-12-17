@@ -1,20 +1,11 @@
-// Google Ads / AdSense banner block (hidden for premium users).
+// Google Ads / AdSense banner block. The app has no paid plans; ads remain
+// available to everyone unless the site admin disables them in Settings.
 import React, { useEffect } from 'react';
 import { translations } from '../lib/translations';
 
-export function GoogleAdBanner({ googleAds, isPremium, language, isAdminView = false }: any) {
-  if (!googleAds || !googleAds.isEnabled) return null;
-  if (isPremium && !isAdminView) return null;
-
-  const t = translations[language === 'ar' ? 'ar' : 'en'] || translations['ar'];
-  const isHtml = googleAds.bannerUrlOrHtml && (
-    googleAds.bannerUrlOrHtml.includes('<script') || 
-    googleAds.bannerUrlOrHtml.includes('<iframe') || 
-    googleAds.bannerUrlOrHtml.includes('</div>') ||
-    googleAds.bannerUrlOrHtml.includes('</a>')
-  );
-
+export function GoogleAdBanner({ googleAds, language, isAdminView = false }: any) {
   useEffect(() => {
+    if (!googleAds || !googleAds.isEnabled) return;
     if (googleAds.adFormat === 'adsense' && googleAds.adSenseClient) {
       try {
         let script = document.querySelector('script[src*="pagead2.googlesyndication.com"]') as HTMLScriptElement | null;
@@ -37,7 +28,17 @@ export function GoogleAdBanner({ googleAds, isPremium, language, isAdminView = f
         console.error("AdSense integration error:", err);
       }
     }
-  }, [googleAds.adSenseClient, googleAds.adSenseSlot, googleAds.adFormat]);
+  }, [googleAds?.adSenseClient, googleAds?.adSenseSlot, googleAds?.adFormat, googleAds?.isEnabled]);
+
+  if (!googleAds || !googleAds.isEnabled) return null;
+
+  const t = translations[language === 'ar' ? 'ar' : 'en'] || translations['ar'];
+  const isHtml = googleAds.bannerUrlOrHtml && (
+    googleAds.bannerUrlOrHtml.includes('<script') || 
+    googleAds.bannerUrlOrHtml.includes('<iframe') || 
+    googleAds.bannerUrlOrHtml.includes('</div>') ||
+    googleAds.bannerUrlOrHtml.includes('</a>')
+  );
 
   return (
     <div className="my-4 overflow-hidden rounded-[22px] border border-[var(--app-hairline)] bg-[var(--app-card-grad)] p-3 text-right text-[var(--app-ink)] shadow-[var(--app-card-shadow)]">
@@ -87,13 +88,6 @@ export function GoogleAdBanner({ googleAds, isPremium, language, isAdminView = f
         </a>
       )}
 
-      {!isPremium && !isAdminView && (
-        <div className="mt-1.5 flex justify-end">
-          <span className="text-[8px] font-bold text-[var(--app-muted)]">
-            {language === 'ar' ? 'الترقية تمنحك تجربة خالية تماماً من الإعلانات 🚀' : 'Upgrade to remove Ads 🚀'}
-          </span>
-        </div>
-      )}
     </div>
   );
 }

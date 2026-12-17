@@ -6,14 +6,14 @@ import { Home, Search, Users, Settings, Sparkles } from 'lucide-react';
  * Colours come from the theme tokens, so it matches both "Porcelain" and "Obsidian".
  */
 export function BottomNav({
-  currentScreen, isSubscribed, t, onHome, onSearch, onCommunity, onSettings, onAi,
+  currentScreen, showAi, t, onHome, onSearch, onCommunity, onSettings, onAi,
 }: any) {
   const items = [
     { key: 'HOME', label: t.home, icon: <Home size={19} />, onClick: onHome },
     { key: 'GLOBAL_SEARCH', label: t.search, icon: <Search size={19} />, onClick: onSearch },
     { key: 'COMMUNITY', label: t.community, icon: <Users size={19} />, onClick: onCommunity },
   ];
-  if (isSubscribed) {
+  if (showAi) {
     items.push({ key: 'AI_ASSISTANT', label: t.aiAssistant, icon: <Sparkles size={19} />, onClick: onAi });
   }
   items.push({ key: 'SETTINGS', label: t.settings, icon: <Settings size={19} />, onClick: onSettings });

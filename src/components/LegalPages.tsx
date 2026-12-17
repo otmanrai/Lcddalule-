@@ -107,8 +107,8 @@ export default function LegalPage({ pageType, language, onBack }: LegalPageProps
                   </li>
                   <li>
                     {isAr 
-                      ? "نحن نوفر خيار ترقية الحساب (PRO Plan) والذي يتيح للفنيين كتم وحظر كافة الإعلانات المموزة تماماً والتمتع بواجهة سريعة."
-                      : "We also offer a premium tier (PRO Plan) which gives technicians the option to safely opt out of advertisements entirely."}
+                      ? "التطبيق مجاني بالكامل ولا توجد خطط مدفوعة. تساعد الإعلانات على دعم المشروع، ويمكن لمن يرغب في المساهمة اختياريًا التبرع عبر PayPal على البريد: so9rat.33@gmail.com"
+                      : "The app is completely free with no paid plans. Ads help support the project, and anyone who wishes to contribute can optionally donate via PayPal at so9rat.33@gmail.com."}
                   </li>
                   <li>
                     {isAr 

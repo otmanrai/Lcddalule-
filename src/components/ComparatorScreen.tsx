@@ -19,15 +19,13 @@ interface ComparatorScreenProps {
   brands: Brand[];
   language: 'ar' | 'en';
   onBack: () => void;
-  isPremium: boolean;
 }
 
 export default function ComparatorScreen({ 
   allPhoneModels, 
   brands, 
   language, 
-  onBack,
-  isPremium
+  onBack
 }: ComparatorScreenProps) {
   const isAr = language === 'ar';
 

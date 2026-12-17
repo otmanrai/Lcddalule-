@@ -3,11 +3,12 @@ import { motion } from 'motion/react';
 import {
   Smartphone, Cpu, ShieldAlert, Battery, Sparkles, Search, Download,
   ChevronLeft, ArrowLeft, Info, Mail, Shield, FileText, ExternalLink,
-  CheckCircle2, Zap,
+  CheckCircle2, Zap, Heart,
 } from 'lucide-react';
 import { GoogleAdBanner } from './GoogleAdBanner';
 import { phoneModels, brands } from '../data';
 import { modelImage } from '../lib/modelImage';
+import { PAYPAL_DONATE_URL } from '../lib/support';
 
 const POPULAR_IDS = ['sam_a50', 'ap_14', 'op2', 'inf_smart8'];
 
@@ -37,12 +38,12 @@ function compatibilityLabel(count: number, isAr: boolean): string {
 export function HomeScreen({
   onSelectCategory, onNavigateComparator, onNavigateLegal, onSearchQueryClick,
   onPrintPdfClick, onOpenModel, t, profile, user, searchUsageList = [],
-  onUpgradeClick, onLoginClick, googleAds, isPremium, appBranding, onInstallApp,
+  onLoginClick, googleAds, appBranding, onInstallApp,
 }: any) {
   const isAr = !t.appName.includes('Compatibility');
   const [query, setQuery] = useState('');
 
-  const dailyLimit = user ? 20 : 5;
+  const dailyLimit = 5;
   const remaining = Math.max(0, dailyLimit - searchUsageList.length);
 
   const popularModels = useMemo(() => {
@@ -102,8 +103,6 @@ export function HomeScreen({
     onSearchQueryClick?.(query.trim());
   };
 
-  const usageAction = user ? (isAr ? 'ترقية' : 'Upgrade') : (isAr ? 'تسجيل الدخول' : 'Sign in');
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -133,15 +132,17 @@ export function HomeScreen({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onUpgradeClick?.()}
+          <a
+            href={PAYPAL_DONATE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex h-7 items-center gap-1 rounded-full border border-[rgba(231,165,63,.32)] bg-[var(--app-amber-soft)] px-2.5 text-[9.5px] font-extrabold tracking-[.7px] text-[var(--app-amber)] transition active:scale-95"
-            aria-label={isAr ? 'الترقية إلى PRO' : 'Upgrade to PRO'}
+            aria-label={isAr ? 'دعم التطبيق عبر PayPal' : 'Support the app via PayPal'}
+            title={isAr ? 'التطبيق مجاني — يمكنك المساهمة عبر PayPal' : 'The app is free — you can support it via PayPal'}
           >
-            <Sparkles size={10} />
-            PRO
-          </button>
+            <Heart size={10} />
+            {isAr ? 'دعم' : 'Support'}
+          </a>
           <button
             type="button"
             onClick={() => onInstallApp?.()}
@@ -192,17 +193,17 @@ export function HomeScreen({
       {/* Daily usage line */}
       <div className="mt-2 flex min-h-[20px] items-center justify-between px-1 text-[10px] font-semibold text-[var(--app-muted)]">
         <span>{
-          isPremium
-            ? (isAr ? 'بحث غير محدود مع PRO' : 'Unlimited searches with PRO')
-            : (isAr ? `رصيد البحث اليوم: ${remaining}/${dailyLimit}` : `Today's searches left: ${remaining}/${dailyLimit}`)
+          user
+            ? (isAr ? 'بحث غير محدود — الحساب مجاني' : 'Unlimited searches — free account')
+            : (isAr ? `المحاولات المجانية المتبقية: ${remaining}/${dailyLimit}` : `Free attempts left: ${remaining}/${dailyLimit}`)
         }</span>
-        {!isPremium && (
+        {!user && (
           <button
             type="button"
-            onClick={() => (user ? onUpgradeClick?.() : onLoginClick?.())}
+            onClick={() => onLoginClick?.()}
             className="font-bold text-[var(--app-accent)] underline decoration-[rgba(14,165,164,.35)] underline-offset-2"
           >
-            {usageAction}
+            {isAr ? 'تسجيل الدخول' : 'Sign in'}
           </button>
         )}
       </div>
@@ -355,7 +356,7 @@ export function HomeScreen({
       </section>
 
       {/* Sponsored banner */}
-      <GoogleAdBanner googleAds={googleAds} isPremium={isPremium} language={isAr ? 'ar' : 'en'} />
+      <GoogleAdBanner googleAds={googleAds} language={isAr ? 'ar' : 'en'} />
 
       {/* Footer */}
       <footer className="mt-4 rounded-[22px] border border-[var(--app-hairline)] bg-[var(--app-card-grad)] p-4 text-center shadow-[var(--app-card-shadow)]">

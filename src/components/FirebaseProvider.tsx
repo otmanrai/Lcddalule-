@@ -5,8 +5,6 @@ interface UserProfile {
   email: string | null;
   displayName: string | null;
   photoURL: string | null;
-  isSubscribed: boolean;
-  subscriptionExpiry: number | null;
   createdAt: number;
   role?: string;
   isAdmin?: boolean;

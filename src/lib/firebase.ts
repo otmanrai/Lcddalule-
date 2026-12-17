@@ -41,8 +41,6 @@ export const signInWithGoogle = async () => {
         email: user.email,
         displayName: user.displayName,
         photoURL: user.photoURL,
-        isSubscribed: false,
-        subscriptionExpiry: null,
         createdAt: Date.now()
       });
     }
@@ -86,8 +84,6 @@ export const signUpWithEmail = async (email: string, pass: string, name: string)
       email: user.email,
       displayName: name,
       photoURL: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(name || user.uid)}`,
-      isSubscribed: false,
-      subscriptionExpiry: null,
       createdAt: Date.now()
     });
 
@@ -97,15 +93,6 @@ export const signUpWithEmail = async (email: string, pass: string, name: string)
     console.error("Error signing up with Email:", error);
     throw error;
   }
-};
-
-export const subscribeUser = async (userId: string) => {
-  const userRef = doc(db, 'users', userId);
-  const expiry = Date.now() + 30 * 24 * 60 * 60 * 1000; // 30 days
-  await setDoc(userRef, {
-    isSubscribed: true,
-    subscriptionExpiry: expiry
-  }, { merge: true });
 };
 
 export const addImageToModel = async (modelId: string, imageUrl: string) => {

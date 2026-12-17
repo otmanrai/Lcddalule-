@@ -1,21 +1,22 @@
-// Settings screen: profile, subscription, Google Ads admin, branding, accessibility switches.
+// Settings screen: profile, free account, support, Google Ads admin, branding, accessibility switches.
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowLeft, LogIn, LogOut, User, Sparkles, Shield, Save, Image as ImageIcon, Activity,
-  Compass, Globe, Smartphone, TrendingUp, Link, Clock, CheckCircle2, CreditCard, Moon,
-  Bell, CloudOff, HelpCircle, PlusCircle, FileText, Info, Mail, X
+  Compass, Globe, Smartphone, TrendingUp, Link, Clock, CheckCircle2, Moon,
+  Bell, CloudOff, HelpCircle, PlusCircle, FileText, Info, Mail, X, Heart
 } from 'lucide-react';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
-import { db, logout, subscribeUser } from '../lib/firebase';
+import { db, logout } from '../lib/firebase';
 import { translations } from '../lib/translations';
 import { APP_VERSION } from '../lib/version';
 import { OperationType, handleFirestoreError } from '../lib/firestoreError';
 import { SettingsToggle, SettingsItem } from './SettingsControls';
+import { SUPPORT_EMAIL, PAYPAL_DONATE_URL } from '../lib/support';
 
 const DeepSeekDevStudio = lazy(() => import('./DeepSeekDevStudio'));
 
-export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNavigate, isAdmin, allPhoneModels, brands, googleAds, onSaveGoogleAds, appBranding, onSaveAppBranding, isPremium, onSubscribe, onInstallApp }: any) {
+export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNavigate, isAdmin, allPhoneModels, brands, googleAds, onSaveGoogleAds, appBranding, onSaveAppBranding, onInstallApp }: any) {
   const [isDarkMode, setIsDarkMode] = useState(() => {
     try {
       return localStorage.getItem('app_theme') === 'dark';
@@ -43,12 +44,6 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
   const [notifications, setNotifications] = useState(true);
   const [offlineMode, setOfflineMode] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
-  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
-
-  // Google Pay Simulation States
-  const [showGPayModal, setShowGPayModal] = useState(false);
-  const [gpayStatus, setGpayStatus] = useState<'idle' | 'processing' | 'success'>('idle');
-  const [selectedCard, setSelectedCard] = useState('visa');
 
   const [localAdSettings, setLocalAdSettings] = useState(() => {
     return googleAds || {
@@ -136,35 +131,6 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
     return unsubscribe;
   }, [isAdmin]);
 
-  const handleSubscribe = () => {
-    // Open the official looking Google Pay checkout sheet modal
-    setShowGPayModal(true);
-    setGpayStatus('idle');
-  };
-
-  const handleExecutePayment = async () => {
-    setGpayStatus('processing');
-    setTimeout(async () => {
-      try {
-        if (profile && profile.id) {
-          await subscribeUser(profile.id);
-        }
-        localStorage.setItem('guest_is_subscribed', 'true');
-        if (onSubscribe) {
-          onSubscribe();
-        }
-        setGpayStatus('success');
-        setTimeout(() => {
-          setShowGPayModal(false);
-        }, 1500);
-      } catch (e: any) {
-        console.error("Subscription payment failed:", e);
-        alert(language === 'ar' ? "فشلت عملية الدفع وتفعيل الاشتراك: " + e.message : "Payment block failed: " + e.message);
-        setGpayStatus('idle');
-      }
-    }, 2500);
-  };
-
   const openWhatsApp = () => {
     window.open("https://wa.me/212677421903", "_blank");
   };
@@ -224,11 +190,11 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
             </div>
             <div className="flex-1 text-right">
               <h4 className="font-bold text-[var(--app-ink)]">{profile?.displayName || t.guestBadge}</h4>
-              <p className="text-xs text-gray-green">{profile?.email || (language === 'ar' ? 'تصفح كزائر (محدود بـ 5 عمليات بحث)' : 'Browsing as Guest (Limit 5 searches)')}</p>
-              {isPremium && (
+              <p className="text-xs text-gray-green">{profile?.email || (language === 'ar' ? 'تصفح كزائر (5 محاولات مجانية)' : 'Browsing as Guest (5 free attempts)')}</p>
+              {profile && (
                 <div className="mt-1 bg-[var(--app-good-soft)] border border-emerald-500/25 text-[var(--app-good)] text-[9px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 leading-none shadow-none">
                   <Sparkles size={10} />
-                  PREMIUM PRO
+                  {language === 'ar' ? 'حساب مجاني' : 'FREE ACCOUNT'}
                 </div>
               )}
             </div>
@@ -354,7 +320,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                       />
                     </div>
                     <p className="text-[9px] text-[var(--app-good)] font-bold leading-normal text-right">
-                      * عند الحفظ والتفعيل، سيتم تحميل وعرض إعلانات Google AdSense الرسمية بشكل متجاوب تلقائياً في الشاشات الرئيسية وشاشات النتائج لكل الزوار غير المشتركين في باقة PRO.
+                      * عند الحفظ والتفعيل، سيتم تحميل وعرض إعلانات Google AdSense الرسمية بشكل متجاوب تلقائياً في الشاشات الرئيسية وشاشات النتائج.
                     </p>
                   </div>
                 )}
@@ -867,38 +833,49 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
           </section>
         )}
 
-        {/* Subscription Section */}
-        {!isPremium && (
-          <section className="space-y-3">
-            <h3 className="text-[10px] font-bold text-[var(--app-amber)] uppercase tracking-widest px-2 text-right">{t.upgrade}</h3>
-            <div className="bg-gradient-to-br from-slate-teal to-obsidian rounded-[25px] p-6 text-[var(--app-ink)] border border-midnight-teal relative overflow-hidden shadow-xl">
-              <div className="absolute top-[-10%] right-[-10%] w-32 h-32 bg-cyber-cyan/5 rounded-full blur-2xl"></div>
-              <div className="relative z-10 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="bg-cyber-cyan/10 p-2.5 rounded-xl border border-cyber-cyan/20">
-                    <Sparkles size={24} className="text-[var(--app-amber)]" />
-                  </div>
-                  <div className="text-right">
-                    <div className="text-xl font-black text-[var(--app-ink)]">{t.proPlan}</div>
-                    <div className="text-[10px] text-gray-green font-mono font-bold leading-none pt-1">{t.monthlyPrice}</div>
-                  </div>
-                </div>
-                <ul className="space-y-2 text-[10px] font-medium text-gray-green text-right">
-                  {t.proFeatures.map((feat: string, i: number) => (
-                    <li key={i} className="flex items-center justify-end gap-2 text-[var(--app-ink)]">{feat} <CheckCircle2 size={12} className="text-cyber-cyan" /></li>
-                  ))}
-                </ul>
-                <button 
-                  onClick={handleSubscribe}
-                  className="w-full bg-gradient-to-r from-cyber-cyan to-cyan-500 text-[var(--app-on-accent)] py-3.5 rounded-xl font-black flex items-center justify-center gap-2 hover:brightness-110 transition-all text-xs shadow-md cursor-pointer"
-                >
-                  <CreditCard size={15} className="text-[var(--app-on-accent)]" />
-                  {language === 'ar' ? 'شراء الاشتراك بـ Google Pay 💳' : 'Buy Subscription via Google Pay 💳'}
-                </button>
+        {/* Support Section */}
+        <section className="space-y-3">
+          <h3 className="text-[10px] font-bold text-[var(--app-amber)] uppercase tracking-widest px-2 text-right">
+            {language === 'ar' ? 'دعم التطبيق' : 'Support the app'}
+          </h3>
+          <div className="rounded-[25px] border border-[var(--app-hairline)] bg-[var(--app-surface)] p-5 text-[var(--app-ink)] shadow-[var(--app-card-shadow)]">
+            <div className="flex items-start gap-3 text-right">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] bg-[var(--app-amber-soft)] text-[var(--app-amber)]">
+                <Heart size={20} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h4 className="text-sm font-extrabold text-[var(--app-ink)]">
+                  {language === 'ar' ? 'التطبيق مجاني بالكامل' : 'The app is completely free'}
+                </h4>
+                <p className="mt-1 text-[10px] font-semibold leading-relaxed text-[var(--app-muted)]">
+                  {language === 'ar'
+                    ? 'لا توجد خطط مدفوعة. إذا رغبت في المساهمة في تطوير التطبيق واستمراره، يمكنك التبرع عبر PayPal على البريد التالي:'
+                    : 'There are no paid plans. If you would like to support the app, you can donate via PayPal using the email below:'}
+                </p>
               </div>
             </div>
-          </section>
-        )}
+
+            <div className="mt-4 rounded-2xl border border-[var(--app-hairline)] bg-[var(--app-surface-2)] p-3 text-center">
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="break-all font-mono text-[11px] font-bold text-[var(--app-ink)] underline decoration-[var(--app-hairline)] underline-offset-2"
+                dir="ltr"
+              >
+                {SUPPORT_EMAIL}
+              </a>
+            </div>
+
+            <a
+              href={PAYPAL_DONATE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--app-amber)] px-4 py-3 text-xs font-extrabold text-[var(--app-on-accent)] transition active:scale-[.98]"
+            >
+              <Heart size={15} />
+              {language === 'ar' ? 'المساهمة عبر PayPal' : 'Donate via PayPal'}
+            </a>
+          </div>
+        </section>
 
         {/* Stats Section */}
         <section className="space-y-3">
@@ -1095,180 +1072,6 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
         </div>
       )}
 
-      {/* Google Pay Bottom Sheet Overlay Sim */}
-      {showGPayModal && (
-        <div className="fixed inset-0 z-[120] flex items-end justify-center">
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="absolute inset-0 bg-obsidian/85 backdrop-blur-xs animate-fade-in"
-            onClick={() => {
-              if (gpayStatus !== 'processing') {
-                setShowGPayModal(false);
-              }
-            }}
-          />
-          <motion.div 
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            className="bg-slate-teal w-full max-w-md rounded-t-[28px] p-6 relative z-[121] shadow-2xl text-[var(--app-ink)] font-sans border-t border-midnight-teal pb-10"
-            style={{ direction: language === 'ar' ? 'rtl' : 'ltr' }}
-          >
-            {/* Header / Brand */}
-            <div className="flex items-center justify-between border-b border-midnight-teal/40 pb-4 mb-4">
-              <div className="flex items-center gap-1.5">
-                <div className="bg-white text-black font-extrabold px-2.5 py-1.5 rounded-[6px] text-xs flex items-center justify-center tracking-tight h-[28px] select-none font-sans">
-                  <span className="text-[var(--app-blue)] font-black mr-0.5 font-sans">G</span>
-                  <span className="font-sans text-slate-900">Pay</span>
-                </div>
-                <div className="text-[10px] bg-obsidian text-cyber-cyan font-bold px-2 py-0.5 rounded border border-midnight-teal">
-                  {language === 'ar' ? 'بوابة دفع آمنة تشفير SSL' : 'Secure SSL Checkout'}
-                </div>
-              </div>
-              <button 
-                onClick={() => setShowGPayModal(false)}
-                disabled={gpayStatus === 'processing'}
-                className="p-1 hover:bg-slate-teal/40 border border-transparent hover:border-midnight-teal transition-all rounded-full text-[var(--app-ink)] disabled:opacity-30 cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Content states */}
-            {gpayStatus === 'idle' && (
-              <div className="space-y-4">
-                <div className="bg-obsidian rounded-2xl p-4 border border-midnight-teal space-y-3">
-                  <div className="flex justify-between items-start">
-                    <div className="text-right">
-                      <h4 className="font-bold text-sm text-[var(--app-ink)]">LCD DALULE PRO</h4>
-                      <p className="text-[10px] text-gray-green mt-0.5 font-medium">
-                        {language === 'ar' ? 'اشتراك النسخة الاحترافية الكامل لفك جميع الحدود' : 'Full access premium pro subscription'}
-                      </p>
-                    </div>
-                    <div className="text-left font-sans">
-                      <span className="text-cyber-cyan font-extrabold text-sm block">3.00 USD</span>
-                      <span className="text-[8px] text-gray-green block font-bold">{language === 'ar' ? 'عضوية شهرية' : 'Monthly Premium'}</span>
-                    </div>
-                  </div>
-
-                  {/* Account email representation */}
-                  <div className="pt-2.5 border-t border-midnight-teal/30 flex justify-between items-center text-[10px] font-bold text-gray-green">
-                    <span>{language === 'ar' ? 'الحساب المستفيد:' : 'Beneficiary Account:'}</span>
-                    <span className="text-[var(--app-ink)] font-mono">{profile?.email || 'guest@dalule.com'}</span>
-                  </div>
-                </div>
-
-                {/* Card input details mimicking authentic Google Pay selector */}
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold text-gray-green uppercase tracking-wider block">
-                    {language === 'ar' ? 'اختر بطاقة الدفع لـ Google Pay' : 'Choose GPay Payment Method'}
-                  </label>
-                  
-                  <div className="space-y-1.5">
-                    {/* Card Option 1 */}
-                    <button 
-                      onClick={() => setSelectedCard('visa')}
-                      className={`w-full p-4 rounded-xl flex items-center justify-between border transition-all text-right cursor-pointer ${
-                        selectedCard === 'visa' 
-                          ? 'border-cyber-cyan bg-cyber-cyan/15 text-[var(--app-ink)]' 
-                          : 'border-midnight-teal bg-obsidian text-[var(--app-ink)]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="bg-obsidian border border-midnight-teal rounded-md px-2 py-1 flex items-center justify-center font-extrabold font-mono text-[10px] leading-none text-cyber-cyan">
-                          VISA
-                        </div>
-                        <span className="text-xs font-bold font-mono">•••• •••• •••• 7164</span>
-                      </div>
-                      <div className="text-[10px] text-gray-green font-bold">
-                        {language === 'ar' ? 'مستحقة في 2029' : 'Expiry 2029'}
-                      </div>
-                    </button>
-
-                    {/* Card Option 2 */}
-                    <button 
-                      onClick={() => setSelectedCard('mastercard')}
-                      className={`w-full p-4 rounded-xl flex items-center justify-between border transition-all text-right cursor-pointer ${
-                        selectedCard === 'mastercard' 
-                          ? 'border-cyber-cyan bg-cyber-cyan/15 text-[var(--app-ink)]' 
-                          : 'border-midnight-teal bg-obsidian text-[var(--app-ink)]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="bg-obsidian border border-midnight-teal rounded-md px-2 py-1 flex items-center justify-center font-extrabold font-mono text-[10px] leading-none text-[var(--app-amber)]">
-                          MC
-                        </div>
-                        <span className="text-xs font-bold font-mono">•••• •••• •••• 4242</span>
-                      </div>
-                      <div className="text-[10px] text-gray-green font-bold">
-                        {language === 'ar' ? 'مستحقة في 2028' : 'Expiry 2028'}
-                      </div>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Terms disclaimer */}
-                <div className="text-[9px] text-gray-green font-semibold leading-relaxed">
-                  {language === 'ar' 
-                    ? 'بالضغط على "تأكيد والدفع"، فإنك توافق على شروط خدمة Google Pay وسياسة خصوصية LCD DALULE. سيتم خصم 3.00 دولار أمريكي مكررة شهرياً وتجدد تلقائياً ما لم يتم إلغاؤها.' 
-                    : 'By clicking "Authorize Pay", you agree to Google Pay Terms of Service and LCD DALULE privacy policy. Recurring charges of 3.00 USD apply monthly unless canceled.'}
-                </div>
-
-                {/* Pay Action Button */}
-                <button 
-                  onClick={handleExecutePayment}
-                  className="w-full py-4 bg-gradient-to-r from-cyber-cyan to-cyan-500 hover:brightness-110 active:scale-[0.99] text-[var(--app-on-accent)] font-black text-xs rounded-2xl flex items-center justify-center gap-2 transition-all shadow-xl shadow-cyan-500/10 mt-2 font-sans cursor-pointer"
-                >
-                  <CreditCard size={14} />
-                  {language === 'ar' 
-                    ? `تأكيد ودفع 3.00 USD عبر Google Pay` 
-                    : `Authorize & Pay 3.00 USD via Google Pay`}
-                </button>
-              </div>
-            )}
-
-            {gpayStatus === 'processing' && (
-              <div className="flex flex-col items-center justify-center py-10 space-y-4">
-                <div className="relative flex items-center justify-center">
-                  <div className="w-16 h-16 border-4 border-cyber-cyan/25 border-t-cyber-cyan rounded-full animate-spin"></div>
-                  <div className="absolute font-sans font-black text-[10px] text-cyber-cyan">G Pay</div>
-                </div>
-                <div className="text-center space-y-1 font-sans">
-                  <h4 className="font-bold text-sm text-[var(--app-ink)]">
-                    {language === 'ar' ? 'جاري معالجة المعاملة بأمان...' : 'Processing secure payment...'}
-                  </h4>
-                  <p className="text-[10px] text-gray-green mt-0.5 font-bold font-sans">
-                    {language === 'ar' ? 'يرجى عدم إغلاق النافذة أو الرجوع للخلف' : 'Please do not close or navigate back'}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {gpayStatus === 'success' && (
-              <div className="flex flex-col items-center justify-center py-10 space-y-4 font-sans">
-                <motion.div 
-                  initial={{ scale: 0.5, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  className="w-16 h-16 bg-[var(--app-good-soft)] border-2 border-emerald-500 rounded-full flex items-center justify-center text-[var(--app-good)] font-sans"
-                >
-                  <CheckCircle2 size={36} />
-                </motion.div>
-                <div className="text-center space-y-1 font-sans">
-                  <h4 className="font-bold text-sm text-[var(--app-good)]">
-                    {language === 'ar' ? 'تمت عملية الدفع بنجاح! 🎉' : 'Payment Approved! 🎉'}
-                  </h4>
-                  <p className="text-[10px] text-[var(--app-good)] font-bold font-mono text-center">
-                    {language === 'ar' ? 'رقم المعاملة : TXN-GPAY-98442' : 'Receipt ID: TXN-GPAY-98442'}
-                  </p>
-                  <p className="text-[10px] text-gray-green mt-1 font-sans">
-                    {language === 'ar' ? 'أنت الآن عضو محترف PRO مع كامل الميزات' : 'Your account is now activated to PREMIUM PRO'}
-                  </p>
-                </div>
-              </div>
-            )}
-          </motion.div>
-        </div>
-      )}
     </motion.div>
   );
 }

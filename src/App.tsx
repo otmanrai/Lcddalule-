@@ -134,11 +134,6 @@ const updateFaviconAndTouchIcon = (faviconUrl?: string, appIconUrl?: string) => 
 
 function AppContent() {
   const { user, profile } = useAuth();
-  const [guestIsSubscribed, setGuestIsSubscribed] = useState(() => {
-    return localStorage.getItem('guest_is_subscribed') === 'true';
-  });
-
-  const isSubscribedComputed = profile?.isSubscribed || guestIsSubscribed;
 
   const [language, setLanguage] = useState<'ar' | 'en'>(() => {
     const saved = localStorage.getItem('app_language');
@@ -464,15 +459,13 @@ function AppContent() {
     return localStorage.getItem('guest_mode') !== 'false';
   });
   const [showLimitModal, setShowLimitModal] = useState(false);
-  const [limitExceededType, setLimitExceededType] = useState<'GUEST' | 'MEMBER'>('GUEST');
 
   const [searchUsageList, setSearchUsageList] = useState<string[]>(() => {
-    const today = new Date().toISOString().split('T')[0];
     const saved = localStorage.getItem('lcd_dalule_search_tracker');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.date === today && Array.isArray(parsed.viewedModelIds)) {
+        if (parsed && Array.isArray(parsed.viewedModelIds)) {
           return parsed.viewedModelIds;
         }
       } catch (e) {
@@ -677,18 +670,17 @@ function AppContent() {
   const checkAndRecordSearch = (modelId: string): boolean => {
     if (!modelId) return true;
 
-    // If subscribed, unlimited search!
-    if (isSubscribedComputed) {
+    // Registered users get unlimited access for free.
+    if (user) {
       return true;
     }
 
-    const today = new Date().toISOString().split('T')[0];
-    // If already view/search registered today, allow instantly
+    // If already viewed, allow instantly without consuming another attempt.
     if (searchUsageList.includes(modelId)) {
       return true;
     }
 
-    const limit = user ? 20 : 5;
+    const limit = 5;
     if (searchUsageList.length >= limit) {
       return false; // Limit exceeded!
     }
@@ -697,7 +689,6 @@ function AppContent() {
     const newList = [...searchUsageList, modelId];
     setSearchUsageList(newList);
     localStorage.setItem('lcd_dalule_search_tracker', JSON.stringify({
-      date: today,
       viewedModelIds: newList
     }));
     return true;
@@ -824,20 +815,18 @@ function AppContent() {
   }, [user, suggestions.map(s => s.id).join(',')]);
 
   const isLimitExceeded = () => {
-    if (isSubscribedComputed) return false;
-    const limit = user ? 20 : 5;
-    return searchUsageList.length >= limit;
+    if (user) return false;
+    return searchUsageList.length >= 5;
   };
 
   const navigateTo = (screen: Screen) => {
-    if (screen === 'AI_ASSISTANT' && !isSubscribedComputed) {
-      // Logic handled in Nav or Modal
+    if (screen === 'AI_ASSISTANT' && !user) {
+      // The AI assistant is free for registered accounts.
       return;
     }
 
     // Completely block navigation to search & compatibility flows if limit is exceeded!
     if (['GLOBAL_SEARCH', 'BRAND_SELECT', 'MODEL_SELECT', 'RESULTS'].includes(screen) && isLimitExceeded()) {
-      setLimitExceededType(user ? 'MEMBER' : 'GUEST');
       setShowLimitModal(true);
       return;
     }
@@ -886,7 +875,6 @@ function AppContent() {
   const handleViewCompatibility = (model: PhoneModel, category: Category) => {
     const allowed = checkAndRecordSearch(model.id);
     if (!allowed) {
-      setLimitExceededType(user ? 'MEMBER' : 'GUEST');
       setShowLimitModal(true);
       return;
     }
@@ -1050,8 +1038,6 @@ function AppContent() {
       style={{ background: 'var(--app-home-bg)' }}
       className={`flex flex-col h-[100dvh] bg-obsidian font-sans overflow-hidden max-w-[450px] mx-auto relative border-x border-midnight-teal ${darkTheme ? 'text-slate-100 shadow-[0_0_65px_rgba(0,210,210,0.15)]' : 'text-[var(--app-ink)] shadow-[0_20px_60px_rgba(12,43,49,0.12)]'} ${language === 'ar' ? 'text-right' : 'text-left'}`}
     >
-      {/* The old full-width PRO strip was replaced by the compact PRO chip on
-          Home and the upgrade section in Settings, as part of the new design. */}
       {/* Main Content Area */}
       <main className={`flex-1 z-10 relative custom-scrollbar ${
         currentScreen === 'AI_ASSISTANT'
@@ -1082,13 +1068,11 @@ function AppContent() {
               profile={profile}
               user={user}
               searchUsageList={searchUsageList}
-              onUpgradeClick={() => navigateTo('SETTINGS')}
               onLoginClick={() => {
                 localStorage.setItem('guest_mode', 'false');
                 window.location.reload();
               }}
               googleAds={googleAds}
-              isPremium={isSubscribedComputed}
               appBranding={appBranding}
               onInstallApp={handleInstallApp}
             />
@@ -1106,8 +1090,7 @@ function AppContent() {
               onSelectModelDirect={(model: PhoneModel, brand: Brand) => {
                 const allowed = checkAndRecordSearch(model.id);
                 if (!allowed) {
-                  setLimitExceededType(user ? 'MEMBER' : 'GUEST');
-                  setShowLimitModal(true);
+                              setShowLimitModal(true);
                   return;
                 }
                 setSelectedBrand(brand);
@@ -1138,8 +1121,7 @@ function AppContent() {
               onSelectModelDirect={(model, brand) => {
                 const allowed = checkAndRecordSearch(model.id);
                 if (!allowed) {
-                  setLimitExceededType(user ? 'MEMBER' : 'GUEST');
-                  setShowLimitModal(true);
+                              setShowLimitModal(true);
                   return;
                 }
                 setSelectedBrand(brand);
@@ -1168,8 +1150,7 @@ function AppContent() {
               onSelect={(model) => {
                 const allowed = checkAndRecordSearch(model.id);
                 if (!allowed) {
-                  setLimitExceededType(user ? 'MEMBER' : 'GUEST');
-                  setShowLimitModal(true);
+                              setShowLimitModal(true);
                   return;
                 }
                 setSelectedModel(model);
@@ -1197,7 +1178,6 @@ function AppContent() {
               }}
               isAdmin={user?.email === 'dracola.33@gmail.com' || profile?.role === 'admin' || profile?.isAdmin || profile?.email === 'dracola.33@gmail.com'}
               googleAds={googleAds}
-              isPremium={isSubscribedComputed}
             />
           )}
 
@@ -1230,8 +1210,6 @@ function AppContent() {
               onSaveGoogleAds={handleSaveGoogleAds}
               appBranding={appBranding}
               onSaveAppBranding={handleSaveAppBranding}
-              isPremium={isSubscribedComputed}
-              onSubscribe={() => setGuestIsSubscribed(true)}
               onInstallApp={handleInstallApp}
             />
           )}
@@ -1262,8 +1240,7 @@ function AppContent() {
               onExpandModel={(modelId: string) => {
                 const allowed = checkAndRecordSearch(modelId);
                 if (!allowed) {
-                  setLimitExceededType(user ? 'MEMBER' : 'GUEST');
-                  setShowLimitModal(true);
+                              setShowLimitModal(true);
                   return false;
                 }
                 return true;
@@ -1279,7 +1256,6 @@ function AppContent() {
               brands={brands}
               language={language}
               onBack={() => navigateTo('HOME')}
-              isPremium={isSubscribedComputed}
             />
           )}
 
@@ -1350,7 +1326,7 @@ function AppContent() {
       {showBottomNav && (
         <BottomNav
           currentScreen={currentScreen}
-          isSubscribed={isSubscribedComputed}
+          showAi={Boolean(user)}
           t={t}
           onHome={() => navigateTo('HOME')}
           onSearch={() => {
@@ -1376,58 +1352,31 @@ function AppContent() {
             
             <div className="space-y-2">
               <h3 className="text-base font-extrabold text-slate-900 text-center">
-                {limitExceededType === 'GUEST' ? t.guestLimitTitle : t.memberLimitTitle}
+                {t.guestLimitTitle}
               </h3>
               <p className="text-xs text-slate-500 leading-relaxed text-center">
-                {limitExceededType === 'GUEST' ? t.guestLimitDesc : t.memberLimitDesc}
+                {t.guestLimitDesc}
               </p>
             </div>
 
             <div className="flex flex-col gap-2 pt-2">
-              {limitExceededType === 'GUEST' ? (
-                <>
-                  <button
-                    onClick={() => {
-                      setShowLimitModal(false);
-                      localStorage.setItem('guest_mode', 'false');
-                      window.location.reload();
-                    }}
-                    className="w-full py-3 bg-[#4A7BFF] hover:bg-blue-600 text-white font-black rounded-2xl text-xs tracking-wide shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <User size={14} />
-                    {t.loginNow}
-                  </button>
-                  <button
-                    onClick={() => {
-                      setShowLimitModal(false);
-                      setGuestMode(false);
-                      localStorage.setItem('guest_mode', 'false');
-                    }}
-                    className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl text-xs transition-colors cursor-pointer"
-                  >
-                    {language === 'ar' ? 'الرجوع لصفحة الدخول 🔑' : 'Back to Login 🔑'}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    onClick={() => {
-                      setShowLimitModal(false);
-                      navigateTo('SETTINGS');
-                    }}
-                    className="w-full py-3 bg-[#4A7BFF] hover:bg-blue-600 text-white font-black rounded-2xl text-xs tracking-wide shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <Sparkles size={14} className="animate-pulse" />
-                    {t.proNeeded}
-                  </button>
-                  <button
-                    onClick={() => setShowLimitModal(false)}
-                    className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl text-xs transition-colors cursor-pointer"
-                  >
-                    {t.understandClose}
-                  </button>
-                </>
-              )}
+              <button
+                onClick={() => {
+                  setShowLimitModal(false);
+                  localStorage.setItem('guest_mode', 'false');
+                  window.location.reload();
+                }}
+                className="w-full py-3 bg-[#4A7BFF] hover:bg-blue-600 text-white font-black rounded-2xl text-xs tracking-wide shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <User size={14} />
+                {language === 'ar' ? 'إنشاء حساب / تسجيل الدخول مجانًا' : 'Create account / Sign in free'}
+              </button>
+              <button
+                onClick={() => setShowLimitModal(false)}
+                className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl text-xs transition-colors cursor-pointer"
+              >
+                {t.understandClose}
+              </button>
             </div>
           </motion.div>
         </div>

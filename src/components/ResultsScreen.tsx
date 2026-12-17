@@ -23,7 +23,7 @@ function compatibleCountLabel(count: number, isAr: boolean): string {
   return count === 1 ? '1 compatible model' : `${count} compatible models`;
 }
 
-export function ResultsScreen({ selectedModel, compatibleModels, category, onBack, onChangeCategory, onOpenModel, onAddImage, isAdmin, googleAds, isPremium }: any) {
+export function ResultsScreen({ selectedModel, compatibleModels, category, onBack, onChangeCategory, onOpenModel, onAddImage, isAdmin, googleAds }: any) {
   const language = localStorage.getItem('app_language') === 'en' ? 'en' : 'ar';
   const t = translations[language];
   const isAr = language === 'ar';
@@ -458,7 +458,7 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
         </div>
       </div>
 
-      <GoogleAdBanner googleAds={googleAds} isPremium={isPremium} language={language} />
+      <GoogleAdBanner googleAds={googleAds} language={language} />
 
       {/* Technical details */}
       {(selectedModel?.displayType || selectedModel?.screenSize || selectedModel?.fpcPins || selectedModel?.touchIcModel || selectedModel?.alternativeNames || selectedModel?.repairDifficulty) && (

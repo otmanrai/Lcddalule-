@@ -33,7 +33,7 @@ function renderNav(overrides: any = {}) {
   render(
     <BottomNav
       currentScreen="HOME"
-      isSubscribed={false}
+      showAi={false}
       t={labels}
       {...handlers}
       {...overrides}
@@ -64,8 +64,8 @@ describe('BottomNav', () => {
     expect(handlers.onSettings).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the AI destination for subscribers', () => {
-    renderNav({ isSubscribed: true });
+  it('shows the AI destination for registered accounts', () => {
+    renderNav({ showAi: true });
     expect(screen.getByText('المساعد')).toBeInTheDocument();
   });
 });
