@@ -1,9 +1,9 @@
 // Global model search with compatibility lookup and AI fallback.
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeft, Search, Sparkles, Loader2, AlertTriangle, CheckCircle2, Copy, ChevronRight, Smartphone, ChevronDown, X } from 'lucide-react';
+import { ArrowLeft, Search, Sparkles, Loader2, AlertTriangle, CheckCircle2, Copy, ChevronRight, Smartphone, ChevronDown, X, Battery } from 'lucide-react';
 import Markdown from 'react-markdown';
-import { modelImage } from '../lib/modelImage';
+import { modelCategoryImage } from '../lib/modelImage';
 import { getCategoryCode, formatDisplayCode } from '../data';
 import { searchModels } from '../lib/search';
 import type { Category } from '../lib/constants';
@@ -341,6 +341,7 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
             {filteredModels.map((model: any) => {
               const brandObj = brands.find((b: any) => b.id === model.brandId);
               const isExpanded = expandedModelId === model.id;
+              const modelPhoto = modelCategoryImage(model, activeCategory === 'ALL' ? undefined : activeCategory);
 
               const renderRelatedCompatibles = (category: string, code: string) => {
                 if (!code) return null;
@@ -401,17 +402,19 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
                       {/* Interactive Image or Fallback */}
                       <div 
                         onClick={(e) => {
-                          if (modelImage(model)) {
+                          if (modelPhoto) {
                             e.stopPropagation();
-                            setLightboxImage(model.imageUrl || null);
+                            setLightboxImage(modelPhoto);
                             setLightboxTitle(model.modelName);
                           }
                         }}
-                        className={`w-12 h-12 bg-obsidian rounded-2xl flex items-center justify-center overflow-hidden border border-midnight-teal flex-shrink-0 relative transition-all ${model.imageUrl ? 'cursor-pointer hover:border-cyber-cyan/60 active:scale-95 shadow-md' : ''}`}
+                        className={`w-12 h-12 bg-obsidian rounded-2xl flex items-center justify-center overflow-hidden border border-midnight-teal flex-shrink-0 relative transition-all ${modelPhoto ? 'cursor-pointer hover:border-cyber-cyan/60 active:scale-95 shadow-md' : ''}`}
                         title={language === 'ar' ? 'عرض الصورة بالحجم الكامل' : 'View full image'}
                       >
-                        {model.imageUrl ? (
-                          <img src={modelImage(model)} alt={model.modelName} loading="lazy" className="w-full h-full object-contain p-0.5" />
+                        {modelPhoto ? (
+                          <img src={modelPhoto} alt={model.modelName} loading="lazy" className="w-full h-full object-contain p-0.5" />
+                        ) : activeCategory === 'BATTERY' ? (
+                          <Battery size={22} className="text-gray-green" />
                         ) : (
                           <Smartphone size={22} className="text-gray-green" />
                         )}

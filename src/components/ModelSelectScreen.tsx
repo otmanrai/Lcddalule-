@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeft, Search, Smartphone, X, Expand } from 'lucide-react';
+import { ArrowLeft, Search, Smartphone, X, Expand, Battery } from 'lucide-react';
 import { SafeBrandLogo } from './BrandLogos';
-import { modelImage } from '../lib/modelImage';
+import { modelCategoryImage } from '../lib/modelImage';
 import { getCategoryCode } from '../data';
 import type { Brand, PhoneModel } from '../data';
 import type { Category } from '../lib/constants';
@@ -101,7 +101,9 @@ export function ModelSelectScreen({ brand, allPhoneModels, searchQuery, setSearc
 
       {filteredModels.length > 0 ? (
         <div className="grid grid-cols-2 gap-2.5">
-          {filteredModels.map((model) => (
+          {filteredModels.map((model) => {
+            const modelPhoto = modelCategoryImage(model, category);
+            return (
             <div key={model.id} className="relative">
               <button
                 type="button"
@@ -112,12 +114,18 @@ export function ModelSelectScreen({ brand, allPhoneModels, searchQuery, setSearc
                   className="relative flex h-[100px] w-full items-center justify-center overflow-hidden rounded-[16px] border border-[var(--app-hairline)]"
                   style={{ background: 'radial-gradient(circle at 50% 35%, #FAFDFD, #E5F0EE)' }}
                 >
-                  <img
-                    src={modelImage(model)}
-                    alt={model.modelName}
-                    loading="lazy"
-                    className="h-[88px] w-[88px] object-contain transition duration-200 group-hover:scale-105"
-                  />
+                  {modelPhoto ? (
+                    <img
+                      src={modelPhoto}
+                      alt={model.modelName}
+                      loading="lazy"
+                      className="h-[88px] w-[88px] object-contain transition duration-200 group-hover:scale-105"
+                    />
+                  ) : category === 'BATTERY' ? (
+                    <Battery size={34} className="text-[var(--app-accent)]" />
+                  ) : (
+                    <Smartphone size={34} className="text-[var(--app-accent)]" />
+                  )}
                 </span>
                 <span className="mt-2.5 block min-h-[2.4em] line-clamp-2 text-center text-[11.5px] font-extrabold leading-tight text-[var(--app-ink)]">
                   {model.modelName}
@@ -129,12 +137,12 @@ export function ModelSelectScreen({ brand, allPhoneModels, searchQuery, setSearc
                   {getCategoryCode(model, category)}
                 </span>
               </button>
-              {model.imageUrl && (
+              {modelPhoto && (
                 <button
                   type="button"
                   aria-label={isAr ? 'عرض الصورة بالحجم الكامل' : 'View full image'}
                   onClick={() => {
-                    setLightboxImage(modelImage(model));
+                    setLightboxImage(modelPhoto);
                     setLightboxTitle(model.modelName);
                   }}
                   className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-[11px] border border-white/50 bg-white/75 text-[#0B7C7B] shadow-sm backdrop-blur-sm transition active:scale-95"
@@ -143,7 +151,8 @@ export function ModelSelectScreen({ brand, allPhoneModels, searchQuery, setSearc
                 </button>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className="mt-8 rounded-[24px] border border-dashed border-[var(--app-hairline)] bg-[var(--app-surface)] p-8 text-center shadow-[var(--app-card-shadow)]">

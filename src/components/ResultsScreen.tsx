@@ -1,13 +1,13 @@
 // Compatibility results screen for a selected model (photos, share, admin upload).
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowLeft, Smartphone, Camera, Image as ImageIcon, Loader2, Upload, Cpu,
-  Share2, CheckCircle2, Copy, ShieldAlert, Search, Info, X, ChevronLeft,
+  Share2, CheckCircle2, Copy, ShieldAlert, Search, Info, X, ChevronLeft, Battery,
 } from 'lucide-react';
 import { SafeBrandLogo } from './BrandLogos';
 import { GoogleAdBanner } from './GoogleAdBanner';
-import { modelImage } from '../lib/modelImage';
+import { modelCategoryImage } from '../lib/modelImage';
 import { translations } from '../lib/translations';
 import { brands, getCategoryCode, formatDisplayCode } from '../data';
 import { categoryConfigs, type Category } from '../lib/constants';
@@ -38,8 +38,16 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const [lightboxTitle, setLightboxTitle] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    setShowImageInput(false);
+    setNewImageUrl('');
+    setUploadError('');
+  }, [category]);
   const config = categoryConfigs[category as Category] || categoryConfigs.LCD;
   const brand = brands.find((b: any) => b.id === selectedModel?.brandId);
+  const selectedModelImage = selectedModel ? modelCategoryImage(selectedModel, category) : null;
+  const FallbackCategoryIcon = category === 'BATTERY' ? Battery : category === 'IC' ? Cpu : category === 'SCREEN_PROTECTOR' ? ShieldAlert : Smartphone;
+  const imageTargetField = category === 'BATTERY' ? 'batteryImageUrl' : 'imageUrl';
 
   const shareUrl = `https://dalule.app/?model=${selectedModel?.id}&category=${category}`;
 
@@ -191,15 +199,15 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
 
   const handleAddImage = () => {
     if (newImageUrl.trim()) {
-      onAddImage(selectedModel.id, newImageUrl.trim());
+      onAddImage(selectedModel.id, newImageUrl.trim(), imageTargetField);
       setShowImageInput(false);
       setNewImageUrl('');
     }
   };
 
   const openLightbox = () => {
-    if (selectedModel?.imageUrl) {
-      setLightboxImage(modelImage(selectedModel));
+    if (selectedModelImage) {
+      setLightboxImage(selectedModelImage);
       setLightboxTitle(selectedModel.modelName);
     }
   };
@@ -261,16 +269,16 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
         <div className="flex items-center gap-3">
           <div
             onClick={openLightbox}
-            className={`relative flex h-[94px] w-[94px] shrink-0 items-center justify-center overflow-hidden rounded-[20px] border border-[var(--app-hairline)] ${selectedModel?.imageUrl ? 'cursor-pointer active:scale-95' : ''}`}
+            className={`relative flex h-[94px] w-[94px] shrink-0 items-center justify-center overflow-hidden rounded-[20px] border border-[var(--app-hairline)] ${selectedModelImage ? 'cursor-pointer active:scale-95' : ''}`}
             style={{
               background: 'radial-gradient(circle at 50% 35%, var(--app-surface), var(--app-surface-2))',
               boxShadow: 'var(--app-card-shadow)',
             }}
           >
-            {selectedModel?.imageUrl ? (
-              <img src={modelImage(selectedModel)} alt={selectedModel.modelName} className="h-[82px] w-[82px] object-contain" />
+            {selectedModelImage ? (
+              <img src={selectedModelImage} alt={selectedModel.modelName} className="h-[82px] w-[82px] object-contain" />
             ) : (
-              <Smartphone size={40} className="text-[var(--app-accent)]" />
+              <FallbackCategoryIcon size={40} className="text-[var(--app-accent)]" />
             )}
             {isAdmin && (
               <button
@@ -323,7 +331,11 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
               >
                 {isCompressing ? <Loader2 size={28} className="animate-spin text-[var(--app-accent)]" /> : <Upload size={28} className="text-[var(--app-muted)]" />}
                 <p className="text-[11px] font-bold text-[var(--app-ink)]">
-                  {isCompressing ? (isAr ? 'جاري معالجة الصورة...' : 'Processing image...') : (isAr ? 'ارفع صورة للهاتف مباشرة' : 'Upload phone image')}
+                  {isCompressing
+                    ? (isAr ? 'جاري معالجة الصورة...' : 'Processing image...')
+                    : category === 'BATTERY'
+                    ? (isAr ? 'ارفع صورة البطارية مباشرة' : 'Upload battery image')
+                    : (isAr ? 'ارفع صورة للهاتف مباشرة' : 'Upload phone image')}
                 </p>
                 <p className="text-[9px] font-semibold text-[var(--app-muted)]">
                   {isAr ? 'اسحب الصورة وأفلتها هنا أو اضغط للاختيار' : 'Drag & drop or click to browse'}
@@ -363,7 +375,13 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
             className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--app-hairline)] py-2 text-[9px] font-bold text-[var(--app-accent)]"
           >
             <ImageIcon size={12} />
-            {selectedModel?.imageUrl ? (isAr ? 'تعديل صورة الهاتف' : 'Edit phone image') : (isAr ? 'إضافة صورة للهاتف' : 'Add phone image')}
+            {selectedModelImage
+              ? (category === 'BATTERY'
+                ? (isAr ? 'تعديل صورة البطارية' : 'Edit battery image')
+                : (isAr ? 'تعديل صورة الهاتف' : 'Edit phone image'))
+              : (category === 'BATTERY'
+                ? (isAr ? 'إضافة صورة للبطارية' : 'Add battery image')
+                : (isAr ? 'إضافة صورة للهاتف' : 'Add phone image'))}
           </button>
         )}
       </div>
@@ -404,6 +422,7 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
         <div className="flex flex-col gap-[9px]">
           {compatibleModels.map((model: any) => {
             const modelBrand = brands.find((b: any) => b.id === model.brandId);
+            const modelPhoto = modelCategoryImage(model, category);
             return (
               <button
                 key={model.id}
@@ -412,10 +431,10 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
                 className="flex w-full items-center gap-3 rounded-[22px] border border-[var(--app-hairline)] bg-[var(--app-surface)] p-2.5 text-right shadow-[var(--app-card-shadow)] transition active:scale-[.99]"
               >
                 <div className="flex h-[56px] w-[56px] shrink-0 items-center justify-center overflow-hidden rounded-[15px] border border-[var(--app-hairline)]" style={{ background: 'radial-gradient(circle at 50% 35%, var(--app-surface), var(--app-surface-2))' }}>
-                  {model.imageUrl ? (
-                    <img src={modelImage(model)} alt={model.modelName} loading="lazy" className="h-[50px] w-[50px] object-contain" />
+                  {modelPhoto ? (
+                    <img src={modelPhoto} alt={model.modelName} loading="lazy" className="h-[50px] w-[50px] object-contain" />
                   ) : (
-                    <Smartphone size={22} className="text-[var(--app-accent)]" />
+                    <FallbackCategoryIcon size={22} className="text-[var(--app-accent)]" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">

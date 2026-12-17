@@ -45,10 +45,13 @@ export function subscribeSuggestions(
   );
 }
 
-export async function loadModelMetadata(): Promise<Record<string, { imageUrl: string }>> {
+export async function loadModelMetadata(): Promise<Record<string, { imageUrl?: string; batteryImageUrl?: string }>> {
   const snap = await getDocs(collection(db, 'model_metadata'));
-  const data: Record<string, { imageUrl: string }> = {};
-  snap.docs.forEach((d) => { data[d.id] = { imageUrl: d.data().imageUrl }; });
+  const data: Record<string, { imageUrl?: string; batteryImageUrl?: string }> = {};
+  snap.docs.forEach((d) => {
+    const meta = d.data();
+    data[d.id] = { imageUrl: meta.imageUrl, batteryImageUrl: meta.batteryImageUrl };
+  });
   return data;
 }
 
@@ -136,10 +139,14 @@ export async function voteForSuggestion(suggestionId: string, isLike: boolean, u
   });
 }
 
-export async function uploadModelImage(modelId: string, imageUrl: string): Promise<void> {
+export async function uploadModelImage(
+  modelId: string,
+  imageUrl: string,
+  field: 'imageUrl' | 'batteryImageUrl' = 'imageUrl',
+): Promise<void> {
   await setDoc(
     doc(db, 'model_metadata', modelId),
-    { imageUrl, updatedAt: serverTimestamp() },
+    { [field]: imageUrl, updatedAt: serverTimestamp() },
     { merge: true },
   );
 }

@@ -450,7 +450,7 @@ function AppContent() {
   const [aiAssistantInitialPrompt, setAiAssistantInitialPrompt] = useState('');
   const [isPrinting, setIsPrinting] = useState(false);
   const [suggestions, setSuggestions] = useState<CommunitySuggestion[]>([]);
-  const [modelMetadata, setModelMetadata] = useState<Record<string, { imageUrl: string }>>({});
+  const [modelMetadata, setModelMetadata] = useState<Record<string, { imageUrl?: string; batteryImageUrl?: string }>>({});
   const [userVotes, setUserVotes] = useState<Record<string, boolean>>({}); // suggestionId -> isLike
   const [showAddModal, setShowAddModal] = useState(false);
   // Public browsing by default (important for SEO/AdSense reviewers and visitors).
@@ -976,7 +976,8 @@ function AppContent() {
 
   const rawPhoneModelsObj = [...phoneModels, ...approvedModelsAsPhoneModels, ...cloudAiModels].map(m => ({
     ...m,
-    imageUrl: modelMetadata[m.id]?.imageUrl || m.imageUrl
+    imageUrl: modelMetadata[m.id]?.imageUrl || m.imageUrl,
+    batteryImageUrl: modelMetadata[m.id]?.batteryImageUrl || m.batteryImageUrl
   }));
 
   const allPhoneModels = rawPhoneModelsObj.map(m => {
@@ -1171,10 +1172,10 @@ function AppContent() {
               onBack={() => navigateTo('COMPATIBILITY_FLOW')}
               onChangeCategory={(nextCategory: Category) => setSelectedCategory(nextCategory)}
               onOpenModel={(model: PhoneModel) => handleViewCompatibility(model, selectedCategory)}
-              onAddImage={async (modelId: string, imageUrl: string) => {
+              onAddImage={async (modelId: string, imageUrl: string, field: 'imageUrl' | 'batteryImageUrl' = 'imageUrl') => {
                 const cloud = await import('./lib/cloud');
-                await cloud.uploadModelImage(modelId, imageUrl);
-                setModelMetadata(prev => ({ ...prev, [modelId]: { imageUrl } }));
+                await cloud.uploadModelImage(modelId, imageUrl, field);
+                setModelMetadata(prev => ({ ...prev, [modelId]: { ...prev[modelId], [field]: imageUrl } }));
               }}
               isAdmin={user?.email === 'dracola.33@gmail.com' || profile?.role === 'admin' || profile?.isAdmin || profile?.email === 'dracola.33@gmail.com'}
               googleAds={googleAds}
