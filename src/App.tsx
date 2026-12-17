@@ -500,11 +500,11 @@ function AppContent() {
     };
   }, []);
 
-  // Optical Calm theme controller: Porcelain light is the default, Obsidian
-  // dark is available from Settings, and Results always keeps its dark focus treatment.
+  // Optical Calm theme controller: Porcelain light is the default and Obsidian
+  // dark is available from Settings for every screen.
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    const dark = currentScreen === 'RESULTS' || theme === 'dark';
+    const dark = theme === 'dark';
     const bg = dark ? '#051114' : '#F4F8F7';
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (meta) meta.content = bg;
@@ -1039,27 +1039,19 @@ function AppContent() {
   }
 
   const isHome = currentScreen === 'HOME';
-  const isResults = currentScreen === 'RESULTS';
-  const darkTheme = isResults || theme === 'dark';
+  const darkTheme = theme === 'dark';
   const isSelectionFlow = currentScreen === 'BRAND_SELECT' || currentScreen === 'MODEL_SELECT';
-  const showBottomNav = !isResults && !isSelectionFlow;
+  const showBottomNav = !isSelectionFlow;
 
   return (
     <div 
       dir={language === 'ar' ? 'rtl' : 'ltr'}
       data-theme={darkTheme ? 'dark' : 'light'}
-      style={isResults ? undefined : { background: 'var(--app-home-bg)' }}
+      style={{ background: 'var(--app-home-bg)' }}
       className={`flex flex-col h-[100dvh] bg-obsidian font-sans overflow-hidden max-w-[450px] mx-auto relative border-x border-midnight-teal ${darkTheme ? 'text-slate-100 shadow-[0_0_65px_rgba(0,210,210,0.15)]' : 'text-[var(--app-ink)] shadow-[0_20px_60px_rgba(12,43,49,0.12)]'} ${language === 'ar' ? 'text-right' : 'text-left'}`}
     >
       {/* The old full-width PRO strip was replaced by the compact PRO chip on
           Home and the upgrade section in Settings, as part of the new design. */}
-      {isResults && (
-        <div className="absolute top-0 left-0 w-full h-[155px] bg-gradient-to-b from-slate-teal to-obsidian border-b border-midnight-teal/65 rounded-b-[40px] z-0 overflow-hidden shadow-lg shadow-cyber-cyan/5 flex flex-col items-center justify-center px-8">
-          <div className="absolute top-[-10%] right-[-10%] w-64 h-64 bg-white/5 rounded-full blur-3xl wave"></div>
-          <div className="absolute bottom-[-20%] left-[-10%] w-48 h-48 bg-black/5 rounded-full blur-2xl"></div>
-        </div>
-      )}
-
       {/* Main Content Area */}
       <main className={`flex-1 z-10 relative custom-scrollbar ${
         currentScreen === 'AI_ASSISTANT'
@@ -1069,7 +1061,7 @@ function AppContent() {
           : currentScreen === 'HOME'
           ? 'overflow-y-auto pt-0 px-0 pb-[var(--spacing-nav-offset)]'
           : currentScreen === 'RESULTS'
-          ? 'overflow-y-auto px-[18px] pt-0 pb-[calc(6.5rem+env(safe-area-inset-bottom,0px))]'
+          ? 'overflow-y-auto px-[18px] pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[var(--spacing-nav-offset)]'
           : 'overflow-y-auto px-6 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[var(--spacing-nav-offset)]'
       }`}>
         <AnimatePresence mode="wait">

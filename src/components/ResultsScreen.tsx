@@ -219,31 +219,31 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }}
-      className="pb-28 font-sans"
+      className="pb-2 font-sans"
     >
       {/* Header */}
-      <header className="flex items-center justify-between pb-1 pt-[max(0.85rem,env(safe-area-inset-top))]">
+      <header className="flex items-center justify-between gap-3 pb-1">
         <button
           type="button"
           onClick={onBack}
           aria-label={isAr ? 'رجوع' : 'Back'}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] border border-[var(--app-hairline)] bg-white/5 text-[var(--app-ink)] transition active:scale-95"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] border border-[var(--app-hairline)] bg-[var(--app-surface)] text-[var(--app-ink)] shadow-[var(--app-card-shadow)] transition active:scale-95"
         >
           <ArrowLeft size={20} className={isAr ? 'rotate-180' : ''} />
         </button>
-        <div className="min-w-0 flex-1 px-2 text-center">
-          <h1 className="truncate text-[14px] font-extrabold text-[var(--app-ink)]">
+        <div className="min-w-0 flex-1 text-center">
+          <h1 className="truncate text-[19px] font-extrabold tracking-tight text-[var(--app-ink)]">
             {isAr ? 'نتائج التوافق' : 'Compatibility results'}
           </h1>
-          <p className="mt-0.5 truncate text-[9px] font-semibold text-[var(--app-muted)]">
-            {isAr ? 'شاشة مطابقة وموديلات بديلة' : 'Matched part & alternative models'}
+          <p className="mt-0.5 truncate text-[9.5px] font-semibold text-[var(--app-muted)]">
+            {isAr ? 'القطعة المطابقة والموديلات البديلة' : 'Matched part & alternative models'}
           </p>
         </div>
         <button
           type="button"
           onClick={handleTopShare}
           aria-label={isAr ? 'مشاركة التقرير' : 'Share report'}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] border border-[var(--app-hairline)] bg-white/5 text-[var(--app-ink)] transition active:scale-95"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] border border-[var(--app-hairline)] bg-[var(--app-surface)] text-[var(--app-ink)] shadow-[var(--app-card-shadow)] transition active:scale-95"
         >
           <Share2 size={17} />
         </button>
@@ -251,25 +251,26 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
 
       {/* Hero model card */}
       <div
-        className="relative mt-2 overflow-hidden rounded-[26px] border p-3.5 shadow-[0_18px_44px_rgba(0,0,0,.35)]"
+        className="relative mt-3 overflow-hidden rounded-[26px] border p-3.5"
         style={{
-          background: 'linear-gradient(155deg, rgba(45,226,196,.13), rgba(255,255,255,.035) 55%, rgba(87,230,255,.06))',
-          borderColor: 'rgba(45,226,196,.2)',
+          background: 'linear-gradient(150deg, var(--app-mint-soft), var(--app-surface) 55%, var(--app-blue-soft))',
+          borderColor: 'var(--app-hairline)',
+          boxShadow: 'var(--app-card-shadow)',
         }}
       >
         <div className="flex items-center gap-3">
           <div
             onClick={openLightbox}
-            className={`relative flex h-[94px] w-[94px] shrink-0 items-center justify-center overflow-hidden rounded-[20px] border border-white/10 ${selectedModel?.imageUrl ? 'cursor-pointer active:scale-95' : ''}`}
+            className={`relative flex h-[94px] w-[94px] shrink-0 items-center justify-center overflow-hidden rounded-[20px] border border-[var(--app-hairline)] ${selectedModel?.imageUrl ? 'cursor-pointer active:scale-95' : ''}`}
             style={{
-              background: 'radial-gradient(circle at 50% 35%, #FAFDFC, #D9E8E5)',
-              boxShadow: '0 10px 22px rgba(0,0,0,.25)',
+              background: 'radial-gradient(circle at 50% 35%, var(--app-surface), var(--app-surface-2))',
+              boxShadow: 'var(--app-card-shadow)',
             }}
           >
             {selectedModel?.imageUrl ? (
               <img src={modelImage(selectedModel)} alt={selectedModel.modelName} className="h-[82px] w-[82px] object-contain" />
             ) : (
-              <Smartphone size={40} className="text-[#0B7C7B]" />
+              <Smartphone size={40} className="text-[var(--app-accent)]" />
             )}
             {isAdmin && (
               <button
@@ -291,7 +292,7 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
             <h2 className="mt-0.5 truncate text-[15.5px] font-extrabold leading-tight text-[var(--app-ink)]" style={{ direction: 'ltr', textAlign: 'right' }}>
               {selectedModel?.modelName}
             </h2>
-            <div className="mt-1.5 inline-flex max-w-full items-center truncate rounded-[8px] border border-[rgba(45,226,196,.22)] bg-[rgba(45,226,196,.09)] px-1.5 py-1 font-mono text-[8.5px] font-semibold text-[var(--app-accent)]" style={{ direction: 'ltr' }}>
+            <div className="mt-1.5 inline-flex max-w-full items-center truncate rounded-[8px] border border-[var(--app-chip-border)] bg-[var(--app-chip-bg)] px-1.5 py-1 font-mono text-[8.5px] font-semibold text-[var(--app-accent)]" style={{ direction: 'ltr' }}>
               {getCategoryCode(selectedModel, category)}
             </div>
             {(selectedModel?.screenSize || selectedModel?.displayType) && (
@@ -299,7 +300,7 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
                 {[selectedModel?.displayType, selectedModel?.screenSize].filter(Boolean).join(' · ')}
               </div>
             )}
-            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full px-2 py-1 text-[9px] font-extrabold text-[var(--app-on-accent)]" style={{ background: 'linear-gradient(135deg,var(--app-accent),var(--app-accent-2))' }}>
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-[var(--app-chip-border)] bg-[var(--app-mint-soft)] px-2 py-1 text-[9px] font-extrabold text-[var(--app-accent)]">
               <CheckCircle2 size={10} />
               {compatibleCountLabel(compatCount, isAr)}
             </span>
@@ -317,7 +318,7 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
                 className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-5 text-center transition-all ${
-                  isDragging ? 'border-[var(--app-accent)] bg-[rgba(45,226,196,.08)]' : 'border-[var(--app-hairline)] hover:border-[var(--app-accent)]'
+                  isDragging ? 'border-[var(--app-accent)] bg-[var(--app-mint-soft)]' : 'border-[var(--app-hairline)] hover:border-[var(--app-accent)]'
                 }`}
               >
                 {isCompressing ? <Loader2 size={28} className="animate-spin text-[var(--app-accent)]" /> : <Upload size={28} className="text-[var(--app-muted)]" />}
@@ -329,7 +330,7 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
                 </p>
               </div>
             ) : (
-              <div className="flex flex-col items-center gap-2.5 rounded-xl border border-[var(--app-hairline)] bg-[rgba(0,0,0,.2)] p-3">
+              <div className="flex flex-col items-center gap-2.5 rounded-xl border border-[var(--app-hairline)] bg-[var(--app-surface-2)] p-3">
                 <div className="relative h-24 w-24 overflow-hidden rounded-xl border border-[var(--app-hairline)] bg-white">
                   <img src={newImageUrl} className="h-full w-full object-contain p-1" alt="Preview" />
                   <button
@@ -351,7 +352,7 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
                 </div>
               </div>
             )}
-            {uploadError && <p className="mt-1 text-center text-[9px] font-semibold text-rose-400">{uploadError}</p>}
+            {uploadError && <p className="mt-1 text-center text-[9px] font-semibold text-[var(--app-danger)]">{uploadError}</p>}
           </div>
         )}
 
@@ -368,7 +369,7 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
       </div>
 
       {/* Category tabs */}
-      <div className="mt-3.5 grid grid-cols-4 gap-1 rounded-[16px] border border-[var(--app-hairline)] bg-[rgba(255,255,255,.045)] p-1">
+      <div className="mt-3.5 grid grid-cols-4 gap-1 rounded-[16px] border border-[var(--app-hairline)] bg-[var(--app-surface)] p-1 shadow-[var(--app-card-shadow)]">
         {tabs.map((tab) => {
           const active = category === tab.id;
           return (
@@ -391,7 +392,7 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
       <div className="mb-2 mt-4 flex items-center justify-between px-0.5">
         <h3 className="flex items-center gap-1.5 text-[12px] font-extrabold text-[var(--app-ink)]">
           {isAr ? 'موديلات متوافقة' : 'Compatible models'}
-          <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-[7px] bg-[rgba(45,226,196,.12)] px-1.5 text-[9px] font-extrabold text-[var(--app-accent)]">{compatCount}</span>
+          <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-[7px] bg-[var(--app-mint-soft)] px-1.5 text-[9px] font-extrabold text-[var(--app-accent)]">{compatCount}</span>
         </h3>
         <span className="flex items-center gap-1 text-[9px] font-semibold text-[var(--app-muted)]">
           <ShieldAlert size={12} />
@@ -408,14 +409,13 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
                 key={model.id}
                 type="button"
                 onClick={() => onOpenModel?.(model)}
-                className="flex w-full items-center gap-2.5 rounded-[19px] border border-[var(--app-hairline)] p-2.5 text-right transition active:scale-[.99]"
-                style={{ background: 'linear-gradient(145deg, rgba(255,255,255,.065), rgba(255,255,255,.025))' }}
+                className="flex w-full items-center gap-3 rounded-[22px] border border-[var(--app-hairline)] bg-[var(--app-surface)] p-2.5 text-right shadow-[var(--app-card-shadow)] transition active:scale-[.99]"
               >
-                <div className="flex h-[56px] w-[56px] shrink-0 items-center justify-center overflow-hidden rounded-[15px] border border-white/10" style={{ background: 'radial-gradient(circle at 50% 35%, #FAFDFC, #DCE9E7)' }}>
+                <div className="flex h-[56px] w-[56px] shrink-0 items-center justify-center overflow-hidden rounded-[15px] border border-[var(--app-hairline)]" style={{ background: 'radial-gradient(circle at 50% 35%, var(--app-surface), var(--app-surface-2))' }}>
                   {model.imageUrl ? (
                     <img src={modelImage(model)} alt={model.modelName} loading="lazy" className="h-[50px] w-[50px] object-contain" />
                   ) : (
-                    <Smartphone size={22} className="text-[#0B7C7B]" />
+                    <Smartphone size={22} className="text-[var(--app-accent)]" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -423,7 +423,7 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
                     {modelBrand && <SafeBrandLogo brand={modelBrand} className="h-3.5 w-3.5 object-contain rounded" textClassName="text-[6px] font-black" />}
                     <span className="truncate text-[11.5px] font-extrabold text-[var(--app-ink)]" style={{ direction: 'ltr' }}>{model.modelName}</span>
                   </div>
-                  <div className="mt-1 inline-flex max-w-full items-center truncate rounded-[7px] border border-[rgba(45,226,196,.22)] bg-[rgba(45,226,196,.09)] px-1.5 py-0.5 font-mono text-[7.5px] font-semibold text-[var(--app-accent)]" style={{ direction: 'ltr' }}>
+                  <div className="mt-1 inline-flex max-w-full items-center truncate rounded-[7px] border border-[var(--app-chip-border)] bg-[var(--app-chip-bg)] px-1.5 py-0.5 font-mono text-[7.5px] font-semibold text-[var(--app-accent)]" style={{ direction: 'ltr' }}>
                     {getCategoryCode(model, category)}
                   </div>
                   <div className="mt-1 flex items-center gap-1 text-[8px] font-extrabold text-[var(--app-good)]">
@@ -446,13 +446,13 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
       )}
 
       {/* Advisory */}
-      <div className="mt-3.5 flex gap-2.5 rounded-[17px] border border-amber-500/20 bg-[rgba(242,192,98,.06)] p-3">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px] bg-[rgba(242,192,98,.12)] text-[var(--app-amber)]">
+      <div className="mt-3.5 flex gap-2.5 rounded-[20px] border border-[var(--app-hairline)] bg-[var(--app-amber-soft)] p-3">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[11px] border border-[var(--app-hairline)] bg-[var(--app-surface)] text-[var(--app-amber)] shadow-sm">
           <Info size={15} />
         </span>
         <div className="min-w-0">
-          <h4 className="text-[9.5px] font-extrabold text-[#F6D79B]">{isAr ? 'قبل الطلب' : 'Before ordering'}</h4>
-          <p className="mt-0.5 text-[8.5px] font-semibold leading-relaxed text-[#B9A57D]">
+          <h4 className="text-[10px] font-extrabold text-[var(--app-amber)]">{isAr ? 'قبل الطلب' : 'Before ordering'}</h4>
+          <p className="mt-0.5 text-[8.5px] font-semibold leading-relaxed text-[var(--app-ink-2)]">
             {t.technicianAdvisory}
           </p>
         </div>
@@ -498,7 +498,7 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
             type="button"
             onClick={handleCopy}
             className={`flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[9px] font-bold transition ${
-              copied ? 'border-emerald-500/30 bg-emerald-950/20 text-emerald-300' : 'border-[var(--app-hairline)] bg-[var(--app-surface-2)] text-[var(--app-ink-2)]'
+              copied ? 'border-[var(--app-hairline)] bg-[var(--app-good-soft)] text-[var(--app-good)]' : 'border-[var(--app-hairline)] bg-[var(--app-surface-2)] text-[var(--app-ink-2)]'
             }`}
           >
             {copied ? <CheckCircle2 size={11} /> : <Copy size={11} />}
@@ -513,7 +513,7 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
             href={`https://api.whatsapp.com/send?text=${encodeURIComponent(getShareMessage())}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#25D366]/25 bg-[#25D366]/10 px-2.5 py-2 text-[10px] font-extrabold text-emerald-400 transition hover:bg-[#25D366]/25"
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#25D366]/25 bg-[#25D366]/10 px-2.5 py-2 text-[10px] font-extrabold text-[var(--app-good)] transition hover:bg-[#25D366]/25"
           >
             واتساب WhatsApp
           </a>
@@ -521,14 +521,14 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
             href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(getShareMessage().replace(shareUrl, ''))}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#0088cc]/25 bg-[#0088cc]/10 px-2.5 py-2 text-[10px] font-extrabold text-sky-400 transition hover:bg-[#0088cc]/25"
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#0088cc]/25 bg-[#0088cc]/10 px-2.5 py-2 text-[10px] font-extrabold text-[var(--app-blue)] transition hover:bg-[#0088cc]/25"
           >
             تيليجرام Telegram
           </a>
           <button
             type="button"
             onClick={handleFacebookShareClick}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#1877F2]/25 bg-[#1877F2]/10 px-2.5 py-2 text-[10px] font-extrabold text-blue-400 transition hover:bg-[#1877F2]/25"
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#1877F2]/25 bg-[#1877F2]/10 px-2.5 py-2 text-[10px] font-extrabold text-[var(--app-blue)] transition hover:bg-[#1877F2]/25"
           >
             فيسبوك Facebook
           </button>
@@ -560,29 +560,6 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
         )}
       </section>
 
-      {/* Floating action dock */}
-      <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-50 flex w-full max-w-[450px] -translate-x-1/2 items-center gap-2.5 px-4">
-        <div className="flex w-full max-w-[390px] items-center gap-2.5 rounded-[24px] border p-2 backdrop-blur-xl" style={{ background: 'var(--app-nav-bg)', borderColor: 'var(--app-nav-border)', boxShadow: 'var(--app-nav-shadow)' }}>
-          <button
-            type="button"
-            onClick={handleCopy}
-            aria-label={isAr ? 'نسخ التقرير' : 'Copy report'}
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] border border-[var(--app-hairline)] bg-[var(--app-surface)] text-[var(--app-ink)] transition active:scale-95"
-          >
-            <Copy size={18} />
-          </button>
-          <button
-            type="button"
-            onClick={handleTopShare}
-            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[16px] text-[11px] font-extrabold text-[var(--app-on-accent)] transition active:scale-[.98]"
-            style={{ background: 'linear-gradient(145deg,var(--app-accent),var(--app-accent-2))', boxShadow: '0 12px 26px rgba(45,226,196,.28)' }}
-          >
-            <Share2 size={17} />
-            {isAr ? 'مشاركة التقرير' : 'Share report'}
-          </button>
-        </div>
-      </div>
-
       {/* Lightbox */}
       {lightboxImage && (
         <motion.div
@@ -608,7 +585,7 @@ export function ResultsScreen({ selectedModel, compatibleModels, category, onBac
             <img src={lightboxImage} alt={lightboxTitle} className="max-h-[70vh] max-w-[90vw] select-none rounded-2xl object-contain" referrerPolicy="no-referrer" />
             <div className="mb-1 mt-3 px-4 text-center">
               <h3 className="text-base font-extrabold text-[var(--app-accent)]">{lightboxTitle}</h3>
-              <div className="mt-2 inline-block rounded-lg border border-[rgba(45,226,196,.25)] bg-[rgba(45,226,196,.15)] px-2.5 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[var(--app-accent)]">
+              <div className="mt-2 inline-block rounded-lg border border-[var(--app-chip-border)] bg-[var(--app-chip-bg)] px-2.5 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-[var(--app-accent)]">
                 {getCategoryCode(selectedModel, category)}
               </div>
             </div>

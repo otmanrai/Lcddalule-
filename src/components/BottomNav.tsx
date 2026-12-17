@@ -30,7 +30,9 @@ export function BottomNav({
         }}
       >
         {items.map((item) => {
-          const active = currentScreen === item.key;
+          const active = item.key === 'HOME'
+            ? ['HOME', 'COMPATIBILITY_FLOW', 'RESULTS'].includes(currentScreen)
+            : currentScreen === item.key;
           return (
             <button
               key={item.key}
