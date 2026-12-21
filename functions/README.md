@@ -36,3 +36,18 @@ normal "AI unavailable" message.
   the same endpoints.
 - `getCompatibleModels`, `searchModels` and `modelImage` helpers live in
   `src/lib/` and are shared with the frontend.
+
+## Workers deployment note (wrangler.jsonc)
+
+The live `dalule.app` deployment is a **Cloudflare Worker with static assets**
+(Workers Builds), not classic Pages. In that mode `functions/` is not picked up
+automatically, so the build compiles the Pages Functions into a Worker bundle:
+
+```bash
+npm run build        # vite build + server bundle + wrangler pages functions build --outdir=.worker-out
+npx wrangler deploy  # uses wrangler.jsonc (name: lcddalule, assets: ./dist, main: .worker-out/index.js)
+```
+
+`wrangler.jsonc` sets `run_worker_first` for `/api/*` and `/healthz`; all other
+requests are served directly from `./dist` with single-page-application fallback.
+The `ASSETS` binding is available as `env.ASSETS`.

@@ -22,3 +22,5 @@ android/*.aab
 android/*.idsig
 android/*.iml
 load-test-*.json
+.worker-out/
+.wrangler/
