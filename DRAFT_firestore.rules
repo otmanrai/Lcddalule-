@@ -83,5 +83,11 @@ service cloud.firestore {
         }
       }
     }
+
+    // Allow collection-group reads for the votes subcollection (single query
+    // for all of a user's votes instead of one getDoc per suggestion).
+    match /{path=**}/votes/{userId} {
+      allow read: if true;
+    }
   }
 }

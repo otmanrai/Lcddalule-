@@ -1,4 +1,11 @@
-import { callDeepSeek, jsonResponse, readJsonBody, type AiEnv } from '../../_lib/ai';
+import {
+  aiCacheKey,
+  callDeepSeek,
+  getOrComputeCachedReply,
+  jsonResponse,
+  readJsonBody,
+  type AiEnv,
+} from '../../_lib/ai';
 
 export const onRequestPost = async (context: { request: Request; env: AiEnv }) => {
   const { request, env } = context;
@@ -19,11 +26,19 @@ Please investigate and provide comprehensive hardware compatibility details for 
 7. Important repair tips (Flex cable revisions, frame transfer advice, disassembly warnings).
 
 Respond in clear, structured, professional ${language}. Use clean bullet points and bold headers so it's super easy for a phone repair technician to read at a glance.`;
-    const resultText = await callDeepSeek(env, [
-      { role: 'system', content: 'You are an expert smartphone repair technician assistant specialized in cross-reference hardware compatibility.' },
-      { role: 'user', content: prompt },
-    ], 0.4);
-    return jsonResponse({ result: resultText, query: body.query, provider: 'deepseek' });
+    const cacheKey = aiCacheKey('ai-search-compatibility', {
+      query: body.query,
+      language,
+      prompt,
+    });
+    const { reply, cached } = await getOrComputeCachedReply(cacheKey, async () => {
+      const resultText = await callDeepSeek(env, [
+        { role: 'system', content: 'You are an expert smartphone repair technician assistant specialized in cross-reference hardware compatibility.' },
+        { role: 'user', content: prompt },
+      ], 0.4);
+      return { text: resultText, provider: 'deepseek' };
+    });
+    return jsonResponse({ result: reply.text, query: body.query, provider: reply.provider, cached });
   } catch (error: any) {
     return jsonResponse({ error: error?.message || 'Internal Server Error' }, 500);
   }

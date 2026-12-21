@@ -126,5 +126,11 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isSignedIn() && (request.auth.token.email == 'dracola.33@gmail.com' || request.auth.uid == 'admin');
     }
+
+    // Allow collection-group reads for the votes subcollection so we can load
+    // all of a user's votes in ONE query (replaces the old N+1 getDoc loop).
+    match /{path=**}/votes/{userId} {
+      allow read: if true;
+    }
   }
 }

@@ -1,0 +1,60 @@
+name: Firestore daily backup
+
+on:
+  schedule:
+    # Every day at 02:00 UTC (03:00 in Casablanca during winter).
+    - cron: '0 2 * * *'
+  workflow_dispatch: {} # manual run from the Actions tab
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firestore-daily-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PROJECT_ID: ${{ vars.FIRESTORE_PROJECT_ID || 'gen-lang-client-0330270789' }}
+      DATABASE_ID: ${{ vars.FIRESTORE_DATABASE_ID || 'ai-studio-lcddalule-ad1150f5-bc35-4966-aae5-049c724e3347' }}
+      BACKUP_BUCKET: ${{ vars.FIRESTORE_BACKUP_BUCKET }}
+
+    steps:
+      - name: Check backup configuration
+        run: |
+          set -euo pipefail
+          if [ -z "${BACKUP_BUCKET}" ]; then
+            echo "::error::Set repository variable FIRESTORE_BACKUP_BUCKET (bucket name without gs://). See BACKUP_RESTORE.md."
+            exit 1
+          fi
+          echo "Project: ${PROJECT_ID}"
+          echo "Database: ${DATABASE_ID}"
+          echo "Bucket: ${BACKUP_BUCKET}"
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIRESTORE_BACKUP_SA_KEY }}
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Export Firestore to Cloud Storage
+        run: |
+          set -euo pipefail
+          TS="$(date -u +%Y%m%dT%H%M%SZ)"
+          PREFIX="gs://${BACKUP_BUCKET}/firestore/${TS}"
+          echo "### Firestore backup started: \`${PREFIX}\`" >> "$GITHUB_STEP_SUMMARY"
+          gcloud firestore export "${PREFIX}" \
+            --project="${PROJECT_ID}" \
+            --database="${DATABASE_ID}" \
+            --quiet
+          echo "### Firestore backup completed: \`${PREFIX}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Backup exported to ${PREFIX}"
+
+      # Retention (delete backups older than 30 days) is handled by a
+      # Cloud Storage lifecycle rule on the bucket — see BACKUP_RESTORE.md
+      # and scripts/gcs-backup-lifecycle.json.

@@ -1,14 +1,188 @@
 import express from "express";
 import path from "path";
 import fs from "fs";
+import { createHash } from "crypto";
 import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
+import * as Sentry from "@sentry/node";
 import { initializeApp } from "firebase/app";
-import { getFirestore, collection, getDocs } from "firebase/firestore";
+import { getFirestore, collection, getDocs, doc, getDoc } from "firebase/firestore";
 import { phoneModels } from "./src/data";
+import { APP_VERSION } from "./src/lib/version";
 import { GoogleGenAI } from "@google/genai";
 
 dotenv.config();
+
+// ---------------------------------------------------------------------------
+// Optional server-side error monitoring (Sentry).
+// Set SENTRY_DSN to enable. Errors are still logged to stdout when disabled.
+// ---------------------------------------------------------------------------
+const SENTRY_DSN = process.env.SENTRY_DSN || "";
+if (SENTRY_DSN) {
+  Sentry.init({
+    dsn: SENTRY_DSN,
+    environment: process.env.NODE_ENV || "production",
+    release: `lcd-dalule@${APP_VERSION}`,
+    tracesSampleRate: Number(process.env.SENTRY_TRACES_SAMPLE_RATE ?? 0.05),
+    // Do not auto-collect cookies, headers, bodies, query params, or AI
+    // prompts/responses; only error stacks and our explicit context tags.
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+      databaseQueryData: false,
+      genAI: { inputs: false, outputs: false },
+    },
+  });
+  console.log("[sentry] Server error monitoring enabled");
+}
+
+function captureServerError(error: unknown, context?: Record<string, unknown>): void {
+  if (!SENTRY_DSN) return;
+  try {
+    Sentry.captureException(error, context ? { extra: context } : undefined);
+  } catch {
+    /* monitoring must never break request handling */
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Server-side AI response cache
+// Repeated identical AI requests are answered from memory instead of paying
+// for another DeepSeek/Gemini call. Entries expire after 2 hours, the cache
+// is capped at 500 entries, and concurrent identical requests share one
+// in-flight API call (prevents a "thundering herd" on popular questions).
+// ---------------------------------------------------------------------------
+type CachedAiReply = { text: string; provider: string };
+
+const AI_REPLY_CACHE_TTL_MS = 2 * 60 * 60 * 1000;
+const AI_REPLY_CACHE_MAX_ENTRIES = 500;
+const aiReplyCache = new Map<string, { value: CachedAiReply; expiresAt: number }>();
+const aiReplyInFlight = new Map<string, Promise<CachedAiReply>>();
+
+function aiReplyCacheKey(scope: string, payload: unknown): string {
+  return createHash("sha256")
+    .update(`${scope}\n${JSON.stringify(payload)}`)
+    .digest("hex");
+}
+
+function getCachedAiReply(key: string): CachedAiReply | null {
+  const entry = aiReplyCache.get(key);
+  if (!entry) return null;
+  if (entry.expiresAt <= Date.now()) {
+    aiReplyCache.delete(key);
+    return null;
+  }
+  // Refresh recency (Map preserves insertion order).
+  aiReplyCache.delete(key);
+  aiReplyCache.set(key, entry);
+  return entry.value;
+}
+
+function setCachedAiReply(key: string, value: CachedAiReply): void {
+  if (aiReplyCache.size >= AI_REPLY_CACHE_MAX_ENTRIES) {
+    const now = Date.now();
+    for (const [k, entry] of aiReplyCache) {
+      if (entry.expiresAt <= now) aiReplyCache.delete(k);
+    }
+    while (aiReplyCache.size >= AI_REPLY_CACHE_MAX_ENTRIES) {
+      const oldest = aiReplyCache.keys().next().value;
+      if (oldest === undefined) break;
+      aiReplyCache.delete(oldest);
+    }
+  }
+  aiReplyCache.set(key, { value, expiresAt: Date.now() + AI_REPLY_CACHE_TTL_MS });
+}
+
+async function getOrComputeAiReply(
+  key: string,
+  compute: () => Promise<CachedAiReply>
+): Promise<{ reply: CachedAiReply; cached: boolean }> {
+  const cached = getCachedAiReply(key);
+  if (cached) return { reply: cached, cached: true };
+
+  const existing = aiReplyInFlight.get(key);
+  if (existing) return { reply: await existing, cached: true };
+
+  const pending = compute();
+  aiReplyInFlight.set(key, pending);
+  try {
+    const reply = await pending;
+    setCachedAiReply(key, reply);
+    return { reply, cached: false };
+  } finally {
+    aiReplyInFlight.delete(key);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Timeouts + retries for outbound AI provider calls.
+// Without a timeout a stalled DeepSeek/Gemini request can hang the HTTP
+// handler indefinitely. Retry only on transient failures (network errors,
+// timeouts, 408/425/429/5xx) — never on 4xx auth/validation errors.
+// ---------------------------------------------------------------------------
+const AI_HTTP_TIMEOUT_MS = 25_000;
+const AI_HTTP_MAX_RETRIES = 1; // total attempts = 2
+const AI_HTTP_RETRY_BASE_DELAY_MS = 600;
+
+function sleepMs(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isRetryableHttpStatus(status: number): boolean {
+  return status === 408 || status === 425 || status === 429 || status >= 500;
+}
+
+async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (error: any) {
+    if (error?.name === "AbortError") {
+      throw new Error(`External request timed out after ${timeoutMs}ms`);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchWithRetry(
+  url: string,
+  init: RequestInit,
+  options: { timeoutMs?: number; retries?: number; label?: string } = {}
+): Promise<Response> {
+  const timeoutMs = options.timeoutMs ?? AI_HTTP_TIMEOUT_MS;
+  const retries = options.retries ?? AI_HTTP_MAX_RETRIES;
+  const label = options.label ?? "external API";
+
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const response = await fetchWithTimeout(url, init, timeoutMs);
+      if (attempt < retries && isRetryableHttpStatus(response.status)) {
+        const retryAfterSeconds = Number(response.headers.get("retry-after"));
+        const delay = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+          ? Math.min(retryAfterSeconds * 1000, 5000)
+          : Math.min(AI_HTTP_RETRY_BASE_DELAY_MS * 2 ** attempt, 3000);
+        console.warn(`[ai-retry] ${label} returned HTTP ${response.status}; retrying in ${delay}ms (attempt ${attempt + 1}/${retries + 1})`);
+        await sleepMs(delay);
+        continue;
+      }
+      return response;
+    } catch (error: any) {
+      lastError = error;
+      if (attempt >= retries) break;
+      const delay = Math.min(AI_HTTP_RETRY_BASE_DELAY_MS * 2 ** attempt, 3000);
+      console.warn(`[ai-retry] ${label} failed (${error?.message || "network error"}); retrying in ${delay}ms (attempt ${attempt + 1}/${retries + 1})`);
+      await sleepMs(delay);
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(`${label} request failed`);
+}
 
 // Load Firebase Config safely from JSON file
 const firebaseConfig = JSON.parse(
@@ -36,6 +210,10 @@ function getGeminiClient() {
     geminiClientInstance = new GoogleGenAI({
       apiKey: key,
       httpOptions: {
+        // Abort a stalled Gemini request and limit the SDK to 2 attempts
+        // (attempts includes the original request; SDK default is 5).
+        timeout: AI_HTTP_TIMEOUT_MS,
+        retryOptions: { attempts: AI_HTTP_MAX_RETRIES + 1 },
         headers: {
           'User-Agent': 'aistudio-build',
         }
@@ -54,19 +232,23 @@ async function callDeepSeekChat(messages: Array<{ role: string; content: string 
     throw new Error("DEEPSEEK_API_KEY_MISSING");
   }
 
-  const response = await fetch("https://api.deepseek.com/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${apiKey}`,
+  const response = await fetchWithRetry(
+    "https://api.deepseek.com/chat/completions",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "deepseek-chat",
+        messages: messages,
+        temperature: temperature,
+        stream: false,
+      }),
     },
-    body: JSON.stringify({
-      model: "deepseek-chat",
-      messages: messages,
-      temperature: temperature,
-      stream: false,
-    }),
-  });
+    { timeoutMs: AI_HTTP_TIMEOUT_MS, retries: AI_HTTP_MAX_RETRIES, label: "DeepSeek chat" }
+  );
 
   if (!response.ok) {
     const errorText = await response.text();
@@ -119,9 +301,70 @@ async function startServer() {
 
   app.use(express.json());
 
-  app.get("/api/health", (_req, res) => {
-    res.json({ status: "ok", aiProvider: getDeepSeekApiKey() ? "deepseek" : "gemini-fallback" });
-  });
+  // Health check endpoint for uptime monitors (UptimeRobot, Better Stack, ...).
+  // Reports dependency status without exposing secrets. Returns 503 when the
+  // database is unreachable, 200 otherwise ("degraded" if no AI key is set).
+  async function withHealthTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+    });
+    try {
+      return await Promise.race([promise, timeout]);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  const handleHealthCheck = async (_req: express.Request, res: express.Response) => {
+    const startedAtMs = Date.now();
+    const deepseekKey = getDeepSeekApiKey();
+    const geminiKey = getGeminiApiKey();
+    const aiConfigured = Boolean(deepseekKey || geminiKey);
+
+    const checks: Record<string, unknown> = {
+      aiProviders: {
+        status: aiConfigured ? "ok" : "degraded",
+        configured: [deepseekKey ? "deepseek" : null, geminiKey ? "gemini" : null].filter(Boolean),
+        message: aiConfigured ? "at least one AI provider is configured" : "no AI provider key configured",
+      },
+    };
+
+    let firestoreOk = false;
+    try {
+      const dbStarted = Date.now();
+      // Read one tiny public settings document to prove connectivity.
+      await withHealthTimeout(getDoc(doc(db, "settings", "app_branding")), 3000, "Firestore health check");
+      firestoreOk = true;
+      checks.firestore = { status: "ok", latencyMs: Date.now() - dbStarted };
+    } catch {
+      checks.firestore = { status: "error", message: "Firestore health check failed or timed out" };
+    }
+
+    const memory = process.memoryUsage();
+    const heapUsedMB = Math.round(memory.heapUsed / 1024 / 1024);
+    const rssMB = Math.round(memory.rss / 1024 / 1024);
+    checks.memory = {
+      status: heapUsedMB < 1500 ? "ok" : "warn",
+      heapUsedMB,
+      rssMB,
+    };
+
+    const status = !firestoreOk ? "unhealthy" : (aiConfigured ? "ok" : "degraded");
+    res.setHeader("Cache-Control", "no-store");
+    res.status(status === "unhealthy" ? 503 : 200).json({
+      status,
+      timestamp: new Date().toISOString(),
+      uptimeSeconds: Math.floor(process.uptime()),
+      version: APP_VERSION,
+      environment: process.env.NODE_ENV || "development",
+      aiProvider: deepseekKey ? "deepseek" : (geminiKey ? "gemini-fallback" : "not-configured"),
+      checks,
+      responseTimeMs: Date.now() - startedAtMs,
+    });
+  };
+
+  app.get(["/api/health", "/healthz"], handleHealthCheck);
 
   // Universal AI Chat Route (DeepSeek primary, with backward-compatible aliases)
   const handleAiChat = async (req: express.Request, res: express.Response) => {
@@ -141,45 +384,57 @@ CRITICAL NOT CONFLICTING INSTRUCTIONS FOR EXTREMELY SIMPLE ANSWERS:
 3. When the user asks about compatibility for a specific screen or phone model, give a DIRECT, simple answer first (e.g., whether it is compatible or what other models share the exact same screen) using bullet points or a single short paragraph. Don't add long-winded technical explanations unless asked.
 4. Keep the tone friendly, humble, helpful, and highly clear for quick reading by a busy technician.`;
 
-      // 1. Attempt DeepSeek First
-      if (getDeepSeekApiKey()) {
-        try {
-          const deepSeekMessages = [
-            { role: "system", content: systemInstruction },
-            ...(history || []).map((msg: any) => ({
-              role: msg.role === 'ai' || msg.role === 'assistant' || msg.role === 'model' ? 'assistant' : 'user',
-              content: msg.text || msg.content || ""
-            })),
-            { role: "user", content: message }
-          ];
-
-          const replyText = await callDeepSeekChat(deepSeekMessages, 0.7);
-          res.json({ text: replyText, provider: "deepseek" });
-          return;
-        } catch (deepSeekError: any) {
-          console.warn("DeepSeek request failed or key issue, evaluating fallback:", deepSeekError?.message);
-          // If Gemini key exists, fall through to fallback, otherwise report error
-          if (!getGeminiApiKey()) {
-            res.status(500).json({ error: deepSeekError?.message || "DeepSeek request failed" });
-            return;
-          }
-        }
-      }
-
-      // 2. Fallback to Gemini if DEEPSEEK_API_KEY is not provided yet or failed
-      const processedHistory = (history || []).map((msg: any) => ({
-        role: msg.role === 'ai' || msg.role === 'assistant' || msg.role === 'model' ? 'model' : 'user',
-        parts: [{ text: msg.text || "" }]
+      const normalizedHistory = (Array.isArray(history) ? history : []).map((msg: any) => ({
+        role: msg.role === 'ai' || msg.role === 'assistant' || msg.role === 'model' ? 'assistant' : 'user',
+        content: msg.text || msg.content || ""
       }));
 
-      const contents = [
-        ...processedHistory,
-        { role: "user", parts: [{ text: message }] }
+      const deepSeekMessages = [
+        { role: "system", content: systemInstruction },
+        ...normalizedHistory,
+        { role: "user", content: message }
       ];
 
-      const replyText = await callGeminiChatFallback(contents, systemInstruction, 0.7);
-      res.json({ text: replyText, provider: "gemini-fallback" });
+      // Cache key includes the full conversation so an answer from a different
+      // context is never reused for the same follow-up question.
+      const cacheKey = aiReplyCacheKey("chat", {
+        messages: deepSeekMessages,
+        temperature: 0.7
+      });
+
+      const computeReply = async (): Promise<CachedAiReply> => {
+        // 1. Attempt DeepSeek First
+        if (getDeepSeekApiKey()) {
+          try {
+            const replyText = await callDeepSeekChat(deepSeekMessages, 0.7);
+            return { text: replyText, provider: "deepseek" };
+          } catch (deepSeekError: any) {
+            console.warn("DeepSeek request failed or key issue, evaluating fallback:", deepSeekError?.message);
+            // If Gemini key exists, fall through to fallback, otherwise report error
+            if (!getGeminiApiKey()) throw deepSeekError;
+          }
+        }
+
+        // 2. Fallback to Gemini if DEEPSEEK_API_KEY is not provided yet or failed
+        const processedHistory = normalizedHistory.map((msg) => ({
+          role: msg.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: msg.content }]
+        }));
+
+        const contents = [
+          ...processedHistory,
+          { role: "user", parts: [{ text: message }] }
+        ];
+
+        const replyText = await callGeminiChatFallback(contents, systemInstruction, 0.7);
+        return { text: replyText, provider: "gemini-fallback" };
+      };
+
+      const { reply, cached } = await getOrComputeAiReply(cacheKey, computeReply);
+      res.setHeader("X-AI-Cache", cached ? "HIT" : "MISS");
+      res.json({ text: reply.text, provider: reply.provider, cached });
     } catch (error: any) {
+      captureServerError(error, { route: "/api/ai/chat" });
       console.error("AI API Error in backend:", error);
       res.status(500).json({ error: error?.message || "Internal Server Error" });
     }
@@ -212,30 +467,39 @@ Please investigate and provide comprehensive hardware compatibility details for 
 
 Respond in clear, structured, professional ${language === 'ar' ? 'Arabic' : 'English'}. Use clean bullet points and bold headers so it's super easy for a phone repair technician to read at a glance.`;
 
-      // 1. Attempt DeepSeek First
-      if (getDeepSeekApiKey()) {
-        try {
-          const deepSeekMessages = [
-            { role: "system", content: "You are an expert smartphone repair technician assistant specialized in cross-reference hardware compatibility." },
-            { role: "user", content: prompt }
-          ];
+      const cacheKey = aiReplyCacheKey("search-compatibility", {
+        query: searchQuery,
+        language,
+        prompt
+      });
 
-          const resultText = await callDeepSeekChat(deepSeekMessages, 0.4);
-          res.json({ result: resultText, query: searchQuery, provider: "deepseek" });
-          return;
-        } catch (deepSeekError: any) {
-          console.warn("DeepSeek search failed, checking fallback:", deepSeekError?.message);
-          if (!getGeminiApiKey()) {
-            res.status(500).json({ error: deepSeekError?.message || "DeepSeek compatibility search failed" });
-            return;
+      const computeReply = async (): Promise<CachedAiReply> => {
+        // 1. Attempt DeepSeek First
+        if (getDeepSeekApiKey()) {
+          try {
+            const deepSeekMessages = [
+              { role: "system", content: "You are an expert smartphone repair technician assistant specialized in cross-reference hardware compatibility." },
+              { role: "user", content: prompt }
+            ];
+
+            const resultText = await callDeepSeekChat(deepSeekMessages, 0.4);
+            return { text: resultText, provider: "deepseek" };
+          } catch (deepSeekError: any) {
+            console.warn("DeepSeek search failed, checking fallback:", deepSeekError?.message);
+            if (!getGeminiApiKey()) throw deepSeekError;
           }
         }
-      }
 
-      // 2. Fallback to Gemini
-      const fallbackResult = await callGeminiChatFallback([prompt], "You are an expert smartphone repair technician assistant specialized in cross-reference hardware compatibility.", 0.4);
-      res.json({ result: fallbackResult, query: searchQuery, provider: "gemini-fallback" });
+        // 2. Fallback to Gemini
+        const fallbackResult = await callGeminiChatFallback([prompt], "You are an expert smartphone repair technician assistant specialized in cross-reference hardware compatibility.", 0.4);
+        return { text: fallbackResult, provider: "gemini-fallback" };
+      };
+
+      const { reply, cached } = await getOrComputeAiReply(cacheKey, computeReply);
+      res.setHeader("X-AI-Cache", cached ? "HIT" : "MISS");
+      res.json({ result: reply.text, query: searchQuery, provider: reply.provider, cached });
     } catch (error: any) {
+      captureServerError(error, { route: "/api/ai/search-compatibility" });
       console.error("AI Compatibility Search Error:", error);
       res.status(500).json({ error: error?.message || "Internal Server Error" });
     }
@@ -363,6 +627,7 @@ Output ONLY valid JSON.`;
         provider: providerUsed
       });
     } catch (error: any) {
+      captureServerError(error, { route: "/api/deepseek/security-audit" });
       console.error("DeepSeek Security Audit Error:", error);
       res.status(500).json({ error: error?.message || "Internal Server Error" });
     }
@@ -412,6 +677,7 @@ Keep your response concise, structured, clear, and actionable in ${language === 
         provider: providerUsed
       });
     } catch (error: any) {
+      captureServerError(error, { route: "/api/deepseek/dev-assistant" });
       console.error("DeepSeek Dev Assistant Error:", error);
       res.status(500).json({ error: error?.message || "Internal Server Error" });
     }
@@ -633,10 +899,16 @@ ${urlsXml.trim()}
           res.status(404).send("Not found");
         }
       } catch (err) {
+        captureServerError(err, { route: "static-catch-all" });
         console.error("Error serving index.html:", err);
         res.status(500).send("Internal Server Error");
       }
     });
+  }
+
+  // Must be registered after all routes; captures unhandled route errors.
+  if (SENTRY_DSN) {
+    Sentry.setupExpressErrorHandler(app);
   }
 
   app.listen(PORT, "0.0.0.0", () => {

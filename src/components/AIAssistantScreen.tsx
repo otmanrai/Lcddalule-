@@ -3,6 +3,8 @@ import { motion } from 'motion/react';
 import { ArrowLeft, Sparkles, Search } from 'lucide-react';
 import Markdown from 'react-markdown';
 import { translations } from '../lib/translations';
+import { getCachedResponse, setCachedResponse } from '../lib/aiCacheClient';
+import { fetchWithRetry } from '../lib/fetchWithRetry';
 
 export function AIAssistantScreen({ onBack, initialPrompt, onClearInitialPrompt }: any) {
   const language = localStorage.getItem('app_language') === 'en' ? 'en' : 'ar';
@@ -26,7 +28,24 @@ export function AIAssistantScreen({ onBack, initialPrompt, onClearInitialPrompt 
     setIsTyping(true);
 
     try {
-      const response = await fetch("/api/ai/chat", {
+      // مفتاح الكاش يشمل نص السؤال وسياق المحادثة، حتى لا يُستخدم رد قديم
+      // من محادثة مختلفة. الكاش في الذاكرة فقط (يُمسح عند تحديث الصفحة).
+      const historyForCache = currentHistory.slice(1).map((m: any) => `${m.role}:${m.text || ''}`).join('\n');
+      const cacheKey = `${language}\n${historyForCache}\nUSER:${userMessage.trim()}`;
+
+      // فحص الكاش المحلي أولاً - إذا كان هناك رد سابق، نستخدمه مباشرة
+      const cached = getCachedResponse(cacheKey);
+      
+      if (cached) {
+        setMessages([...newMessages, { 
+          role: 'ai', 
+          text: cached
+        }]);
+        setIsTyping(false);
+        return;
+      }
+
+      const response = await fetchWithRetry("/api/ai/chat", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -35,16 +54,21 @@ export function AIAssistantScreen({ onBack, initialPrompt, onClearInitialPrompt 
           message: userMessage.trim(),
           history: currentHistory.slice(1),
         }),
-      });
+      }, { timeoutMs: 120_000, retries: 1 });
 
       if (!response.ok) {
         throw new Error("HTTP error " + response.status);
       }
 
       const data = await response.json();
+      const aiResponse = data?.text || (language === 'ar' ? 'عذراً، لم أستطع الحصول على رد مناسب.' : 'Sorry, I couldn\'t retrieve an appropriate response.');
+      
+      // حفظ الرد في الكاش المحلي
+      setCachedResponse(cacheKey, aiResponse);
+      
       setMessages([...newMessages, { 
         role: 'ai', 
-        text: data?.text || (language === 'ar' ? 'عذراً، لم أستطع الحصول على رد مناسب.' : 'Sorry, I couldn\'t retrieve an appropriate response.')
+        text: aiResponse
       }]);
     } catch (e: any) {
       console.error("AI Assistant response failed:", e);

@@ -1,0 +1,40 @@
+name: Firestore data retention cleanup
+
+on:
+  schedule:
+    # Every day at 03:00 UTC (one hour after the backup).
+    - cron: '0 3 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firestore-data-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --omit=optional --no-audit --no-fund
+
+      - name: Delete old visits and backfill expiresAt
+        env:
+          # Reuses the backup service account. It must also have
+          # roles/datastore.user to read/write/delete Firestore documents
+          # (see DATA_RETENTION.md).
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIRESTORE_BACKUP_SA_KEY }}
+          FIRESTORE_PROJECT_ID: ${{ vars.FIRESTORE_PROJECT_ID || 'gen-lang-client-0330270789' }}
+          FIRESTORE_DATABASE_ID: ${{ vars.FIRESTORE_DATABASE_ID || 'ai-studio-lcddalule-ad1150f5-bc35-4966-aae5-049c724e3347' }}
+          VISIT_RETENTION_DAYS: '30'
+        run: node scripts/cleanup-old-data.mjs

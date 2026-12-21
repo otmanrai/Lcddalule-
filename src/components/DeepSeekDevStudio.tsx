@@ -30,6 +30,7 @@ import {
   Info
 } from 'lucide-react';
 import { PhoneModel, Brand } from '../data';
+import { fetchWithRetry } from '../lib/fetchWithRetry';
 import { db } from '../lib/firebase';
 import { 
   collection, 
@@ -82,6 +83,9 @@ export default function DeepSeekDevStudio({
 
   // Sync security shield settings from Firestore
   useEffect(() => {
+    // Only admins can change the security shield settings; regular users do
+    // not need a live Firestore listener when they open the Settings screen.
+    if (!isAdmin) return;
     try {
       const docRef = doc(db, 'settings', 'security_shield');
       const unsubscribe = onSnapshot(docRef, (docSnap) => {
@@ -99,7 +103,7 @@ export default function DeepSeekDevStudio({
     } catch (e) {
       console.warn("Error setting up security_shield listener:", e);
     }
-  }, []);
+  }, [isAdmin]);
 
   // --- TAB 3: Dev Console / Advisor States ---
   const [devPrompt, setDevPrompt] = useState('');
@@ -131,11 +135,11 @@ export default function DeepSeekDevStudio({
     setAuditError(null);
     setShieldSuccessMsg(null);
     try {
-      const res = await fetch('/api/deepseek/security-audit', {
+      const res = await fetchWithRetry('/api/deepseek/security-audit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ language })
-      });
+      }, { timeoutMs: 150_000, retries: 1 });
       const data = await res.json();
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'فشلت عملية التدقيق الأمني');
@@ -192,7 +196,7 @@ export default function DeepSeekDevStudio({
     setIsDevThinking(true);
 
     try {
-      const res = await fetch('/api/deepseek/dev-assistant', {
+      const res = await fetchWithRetry('/api/deepseek/dev-assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -203,7 +207,7 @@ export default function DeepSeekDevStudio({
             shieldScore: shieldSettings.securityScore
           }
         })
-      });
+      }, { timeoutMs: 120_000, retries: 1 });
       const data = await res.json();
       const replyText = data.reply || (isAr ? 'لم أتمكن من إتمام الاستفسار.' : 'Could not generate reply.');
 

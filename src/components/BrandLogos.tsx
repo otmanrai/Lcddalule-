@@ -28,6 +28,8 @@ export function BrandLogo({ brand, textClassName = "font-black text-sm" }: { bra
           src={brand.logoUrl} 
           className="w-full h-full object-contain" 
           alt="" 
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setLogoFailed(true)} 
         />
@@ -71,6 +73,8 @@ export function SafeBrandLogo({ brand, className = "w-5 h-5 rounded object-conta
           src={brand.logoUrl} 
           className="w-[90%] h-[90%] object-contain rounded-sm" 
           alt={brand.name} 
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setLogoFailed(true)} 
         />

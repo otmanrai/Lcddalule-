@@ -68,6 +68,7 @@ import { OperationType, handleFirestoreError } from './lib/firestoreError';
 import type { Screen, Category } from './lib/constants';
 import { categoryConfigs } from './lib/constants';
 import { translations } from './lib/translations';
+import { setSentryUser } from './lib/sentry';
 import { BottomNav } from './components/BottomNav';
 import { modelImage } from './lib/modelImage';
 import { getCompatibleModels } from './lib/compatibility';
@@ -134,6 +135,12 @@ const updateFaviconAndTouchIcon = (faviconUrl?: string, appIconUrl?: string) => 
 
 function AppContent() {
   const { user, profile } = useAuth();
+
+  // Attach only the anonymous user id + email to error reports (no passwords,
+  // transcripts, or other PII). Cleared automatically on sign-out.
+  useEffect(() => {
+    setSentryUser(user ? { uid: user.uid, email: user.email } : null);
+  }, [user]);
 
   const [language, setLanguage] = useState<'ar' | 'en'>(() => {
     const saved = localStorage.getItem('app_language');
@@ -450,6 +457,9 @@ function AppContent() {
   const [aiAssistantInitialPrompt, setAiAssistantInitialPrompt] = useState('');
   const [isPrinting, setIsPrinting] = useState(false);
   const [suggestions, setSuggestions] = useState<CommunitySuggestion[]>([]);
+  const [suggestionsCursor, setSuggestionsCursor] = useState<any>(null);
+  const [suggestionsHasMore, setSuggestionsHasMore] = useState(false);
+  const [isLoadingMoreSuggestions, setIsLoadingMoreSuggestions] = useState(false);
   const [modelMetadata, setModelMetadata] = useState<Record<string, { imageUrl?: string; batteryImageUrl?: string }>>({});
   const [userVotes, setUserVotes] = useState<Record<string, boolean>>({}); // suggestionId -> isLike
   const [showAddModal, setShowAddModal] = useState(false);
@@ -726,8 +736,12 @@ function AppContent() {
     (async () => {
       try {
         const cloud = await import('./lib/cloud');
-        const list = await cloud.loadSuggestions();
-        if (active) setSuggestions(list);
+        const page = await cloud.loadSuggestionsPage(cloud.SUGGESTIONS_PAGE_SIZE);
+        if (active) {
+          setSuggestions(page.items);
+          setSuggestionsCursor(page.cursor);
+          setSuggestionsHasMore(page.hasMore);
+        }
       } catch (error) {
         console.warn("Error loading suggestions:", error);
       }
@@ -745,7 +759,11 @@ function AppContent() {
         const cloud = await import('./lib/cloud');
         if (!active) return;
         unsubscribe = cloud.subscribeSuggestions(
-          (list) => setSuggestions(list),
+          (list, cursor) => {
+            setSuggestions(list);
+            setSuggestionsCursor(cursor);
+            setSuggestionsHasMore(list.length >= cloud.SUGGESTIONS_PAGE_SIZE);
+          },
           (error) => console.warn("Error subscribing to suggestions:", error),
         );
       } catch (error) {
@@ -813,6 +831,26 @@ function AppContent() {
       isMounted = false;
     };
   }, [user, suggestions.map(s => s.id).join(',')]);
+
+  // Paginated "load more" for community suggestions (20 per page).
+  const loadMoreSuggestions = async () => {
+    if (isLoadingMoreSuggestions || !suggestionsCursor || !suggestionsHasMore) return;
+    setIsLoadingMoreSuggestions(true);
+    try {
+      const cloud = await import('./lib/cloud');
+      const page = await cloud.loadSuggestionsPage(cloud.SUGGESTIONS_PAGE_SIZE, suggestionsCursor);
+      setSuggestions((prev) => {
+        const seen = new Set(prev.map((s) => s.id));
+        return [...prev, ...page.items.filter((s) => !seen.has(s.id))];
+      });
+      setSuggestionsCursor(page.cursor);
+      setSuggestionsHasMore(page.hasMore);
+    } catch (error) {
+      console.warn("Error loading more suggestions:", error);
+    } finally {
+      setIsLoadingMoreSuggestions(false);
+    }
+  };
 
   const isLimitExceeded = () => {
     if (user) return false;
@@ -1193,6 +1231,9 @@ function AppContent() {
               isAdmin={isAdmin}
               onDelete={deleteSuggestion}
               onToggleApprove={toggleApproveSuggestion}
+              hasMore={suggestionsHasMore}
+              isLoadingMore={isLoadingMoreSuggestions}
+              onLoadMore={loadMoreSuggestions}
             />
           )}
 
@@ -1443,11 +1484,6 @@ function AppContent() {
 }
 
 // Google Ads Banner Component
-
-
-
-
-
 
 
 

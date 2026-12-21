@@ -21,4 +21,4 @@ android/*.apk
 android/*.aab
 android/*.idsig
 android/*.iml
-
+load-test-*.json

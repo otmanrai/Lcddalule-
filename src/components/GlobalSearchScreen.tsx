@@ -6,6 +6,7 @@ import Markdown from 'react-markdown';
 import { modelCategoryImage } from '../lib/modelImage';
 import { getCategoryCode, formatDisplayCode } from '../data';
 import { searchModels } from '../lib/search';
+import { fetchWithRetry } from '../lib/fetchWithRetry';
 import type { Category } from '../lib/constants';
 
 export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onViewCompatibility, onExpandModel, onBack, initialQuery, onClearInitialQuery, onOpenAiWithQuery }: any) {
@@ -22,14 +23,14 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
     setAiError(null);
     setAiSearchedQuery(queryText.trim());
     try {
-      const response = await fetch('/api/ai/search-compatibility', {
+      const response = await fetchWithRetry('/api/ai/search-compatibility', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           query: queryText.trim(),
           language: language || 'ar'
         })
-      });
+      }, { timeoutMs: 120_000, retries: 1 });
       if (!response.ok) {
         throw new Error(`Server returned ${response.status}`);
       }
@@ -582,4 +583,3 @@ export function GlobalSearchScreen({ allPhoneModels, brands, language, t, onView
     </motion.div>
   );
 }
-

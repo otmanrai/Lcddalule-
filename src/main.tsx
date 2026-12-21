@@ -2,6 +2,10 @@ import React, { StrictMode, Component, ErrorInfo, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import { initSentry, captureException } from './lib/sentry';
+
+// Start optional error monitoring (no-op unless VITE_SENTRY_DSN is configured).
+void initSentry();
 
 // Global error handlers for resilience
 if (typeof window !== 'undefined') {
@@ -31,6 +35,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error("Application error boundary caught:", error, errorInfo);
+    captureException(error, { componentStack: errorInfo.componentStack });
   }
 
   render() {
@@ -141,4 +146,3 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
       });
   });
 }
-

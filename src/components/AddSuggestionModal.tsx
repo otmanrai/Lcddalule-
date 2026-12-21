@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Loader2, Upload } from 'lucide-react';
+import { compressImageFile } from '../lib/imageCompression';
 
 export function AddSuggestionModal({ onClose, onAdd }: any) {
   const [brand, setBrand] = useState('');
@@ -10,52 +11,22 @@ export function AddSuggestionModal({ onClose, onAdd }: any) {
   const [isDragging, setIsDragging] = useState(false);
   const [compressing, setCompressing] = useState(false);
 
-  const processFile = (file: File) => {
+  const processFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
       alert('الرجاء اختيار ملف صورة صالح.');
       return;
     }
     setCompressing(true);
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = (event) => {
-      const img = new Image();
-      img.src = event.target?.result as string;
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const MAX_WIDTH = 450;
-        const MAX_HEIGHT = 450;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > height) {
-          if (width > MAX_WIDTH) {
-            height *= MAX_WIDTH / width;
-            width = MAX_WIDTH;
-          }
-        } else {
-          if (height > MAX_HEIGHT) {
-            width *= MAX_HEIGHT / height;
-            height = MAX_HEIGHT;
-          }
-        }
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx?.drawImage(img, 0, 0, width, height);
-        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
-        setImageUrl(compressedBase64);
-        setCompressing(false);
-      };
-      img.onerror = () => {
-        setCompressing(false);
-        alert('حدث خطأ أثناء معالجة الصورة.');
-      };
-    };
-    reader.onerror = () => {
+    try {
+      // Resize + convert to WebP (JPEG fallback) BEFORE saving to Firestore.
+      const compressed = await compressImageFile(file, { maxWidth: 450, maxHeight: 450, quality: 0.8 });
+      setImageUrl(compressed.dataUrl);
+    } catch (error) {
+      console.error('Image compression failed:', error);
+      alert('حدث خطأ أثناء معالجة الصورة.');
+    } finally {
       setCompressing(false);
-      alert('حدث خطأ أثناء قراءة الملف.');
-    };
+    }
   };
 
   const handleDragOver = (e: React.DragEvent) => {

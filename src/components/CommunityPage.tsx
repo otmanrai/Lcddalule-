@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowLeft, PlusCircle, CheckCircle2, Users, ThumbsUp, ThumbsDown, X } from 'lucide-react';
 import type { CommunitySuggestion } from '../data';
 
-export function CommunityPage({ suggestions, userVotes = {}, onVote, onAddClick, onBack, isAdmin, onDelete, onToggleApprove }: any) {
+export function CommunityPage({ suggestions, userVotes = {}, onVote, onAddClick, onBack, isAdmin, onDelete, onToggleApprove, hasMore = false, isLoadingMore = false, onLoadMore }: any) {
   const [selectedZoomImage, setSelectedZoomImage] = useState<string | null>(null);
   const language = localStorage.getItem('app_language') === 'en' ? 'en' : 'ar';
 
@@ -67,6 +67,8 @@ export function CommunityPage({ suggestions, userVotes = {}, onVote, onAddClick,
                         <img 
                           src={s.imageUrl} 
                           alt="Compatible Hardware" 
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           className="w-14 h-14 object-cover rounded-xl border border-midnight-teal/85 bg-obsidian shadow-sm group-hover/img:border-cyber-cyan/50 transition-all duration-200" 
                         />
@@ -138,6 +140,18 @@ export function CommunityPage({ suggestions, userVotes = {}, onVote, onAddClick,
               </div>
             );
           })}
+          {hasMore && (
+            <button
+              type="button"
+              onClick={onLoadMore}
+              disabled={isLoadingMore}
+              className="w-full py-3 rounded-2xl border border-midnight-teal text-cyber-cyan text-xs font-extrabold hover:bg-slate-teal/20 disabled:opacity-50 cursor-pointer"
+            >
+              {isLoadingMore
+                ? (language === 'ar' ? 'جاري تحميل المزيد...' : 'Loading more...')
+                : (language === 'ar' ? 'تحميل المزيد من الاقتراحات' : 'Load more suggestions')}
+            </button>
+          )}
         </div>
       </div>
 

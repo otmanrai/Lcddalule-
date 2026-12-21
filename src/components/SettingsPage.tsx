@@ -1,12 +1,22 @@
 // Settings screen: profile, free account, support, Google Ads admin, branding, accessibility switches.
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowLeft, LogIn, LogOut, User, Sparkles, Shield, Save, Image as ImageIcon, Activity,
   Compass, Globe, Smartphone, TrendingUp, Link, Clock, CheckCircle2, Moon,
   Bell, CloudOff, HelpCircle, PlusCircle, FileText, Info, Mail, X, Heart
 } from 'lucide-react';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import {
+  collection,
+  getCountFromServer,
+  getDocs,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+  startAfter,
+  type QueryDocumentSnapshot,
+} from 'firebase/firestore';
 import { db, logout } from '../lib/firebase';
 import { translations } from '../lib/translations';
 import { APP_VERSION } from '../lib/version';
@@ -112,24 +122,83 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
     approved: 18
   };
 
+  const VISITS_PAGE_SIZE = 20;
   const [visitsData, setVisitsData] = useState<any[]>([]);
+  const [visitsCursor, setVisitsCursor] = useState<QueryDocumentSnapshot | null>(null);
+  const [visitsHasMore, setVisitsHasMore] = useState(false);
+  const [isLoadingMoreVisits, setIsLoadingMoreVisits] = useState(false);
+  const [totalVisitsCount, setTotalVisitsCount] = useState<number | null>(null);
+  const visitsCursorInitialized = useRef(false);
   const [filterReferrer, setFilterReferrer] = useState<string>('all');
   const [filterDevice, setFilterDevice] = useState<string>('all');
 
   useEffect(() => {
     if (!isAdmin) return;
-    const q = query(collection(db, 'visits'), orderBy('lastActive', 'desc'));
+    let cancelled = false;
+    visitsCursorInitialized.current = false;
+
+    // Live updates are limited to the newest 20 visits (one extra sentinel doc
+    // tells us whether more exist). Older visits are loaded on demand.
+    const q = query(
+      collection(db, 'visits'),
+      orderBy('lastActive', 'desc'),
+      limit(VISITS_PAGE_SIZE + 1),
+    );
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const list: any[] = [];
-      snapshot.forEach((doc) => {
-        list.push(doc.data());
-      });
-      setVisitsData(list);
+      if (cancelled) return;
+      const newestDocs = snapshot.docs.slice(0, VISITS_PAGE_SIZE);
+      const newest = newestDocs.map((d) => ({ id: d.id, ...d.data() }));
+      const newestIds = new Set(newest.map((v: any) => v.id));
+      setVisitsData((prev) => [
+        ...newest,
+        ...prev.filter((v) => !newestIds.has(v.id)),
+      ]);
+      if (!visitsCursorInitialized.current) {
+        visitsCursorInitialized.current = true;
+        setVisitsCursor(newestDocs.length ? newestDocs[newestDocs.length - 1] : null);
+        setVisitsHasMore(snapshot.docs.length > VISITS_PAGE_SIZE);
+      }
     }, (error) => {
       handleFirestoreError(error, OperationType.LIST, 'visits');
     });
-    return unsubscribe;
+
+    // Exact total count without downloading every visits document.
+    getCountFromServer(collection(db, 'visits')).then((aggregate) => {
+      if (!cancelled) setTotalVisitsCount(aggregate.data().count);
+    }).catch(() => {});
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
   }, [isAdmin]);
+
+  const loadMoreVisits = async () => {
+    if (!visitsCursor || isLoadingMoreVisits) return;
+    setIsLoadingMoreVisits(true);
+    try {
+      const snap = await getDocs(query(
+        collection(db, 'visits'),
+        orderBy('lastActive', 'desc'),
+        startAfter(visitsCursor),
+        limit(VISITS_PAGE_SIZE + 1),
+      ));
+      const pageDocs = snap.docs.slice(0, VISITS_PAGE_SIZE);
+      setVisitsData((prev) => {
+        const seen = new Set(prev.map((v) => v.id));
+        return [
+          ...prev,
+          ...pageDocs.map((d) => ({ id: d.id, ...d.data() })).filter((v) => !seen.has(v.id)),
+        ];
+      });
+      setVisitsCursor(pageDocs.length ? pageDocs[pageDocs.length - 1] : null);
+      setVisitsHasMore(snap.docs.length > VISITS_PAGE_SIZE);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.LIST, 'visits');
+    } finally {
+      setIsLoadingMoreVisits(false);
+    }
+  };
 
   const openWhatsApp = () => {
     window.open("https://wa.me/212677421903", "_blank");
@@ -571,7 +640,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                   <div className="space-y-6">
                     <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 text-right">
                       <div className="bg-obsidian border border-midnight-teal/60 rounded-2xl p-4 text-center">
-                        <div className="text-2xl font-black text-cyber-cyan">{totalVisits}</div>
+                        <div className="text-2xl font-black text-cyber-cyan">{totalVisitsCount ?? totalVisits}</div>
                         <div className="text-[9px] font-bold text-gray-green uppercase mt-1 leading-none">إجمالي زيارات الأعضاء</div>
                       </div>
                       <div className="bg-obsidian border border-midnight-teal/60 rounded-2xl p-4 text-center">
@@ -621,6 +690,16 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                             })
                         )}
                       </div>
+                      {visitsHasMore && (
+                        <button
+                          type="button"
+                          onClick={loadMoreVisits}
+                          disabled={isLoadingMoreVisits}
+                          className="w-full py-2.5 rounded-xl border border-midnight-teal text-cyber-cyan text-[10px] font-extrabold hover:bg-slate-teal/20 disabled:opacity-50 cursor-pointer"
+                        >
+                          {isLoadingMoreVisits ? 'جاري تحميل المزيد...' : 'تحميل المزيد من الزيارات (20)'}
+                        </button>
+                      )}
                     </div>
 
                     {/* Devices and Parameters */}
@@ -705,7 +784,7 @@ export function SettingsPage({ profile, language, onChangeLanguage, onBack, onNa
                     <div className="space-y-3 pt-2">
                       <div className="flex justify-between items-center flex-row-reverse">
                         <h4 className="text-[11px] font-bold text-cyber-cyan uppercase tracking-wide">سجل تتبع نشاطات وحركة الفنيين الأعضاء المباشر 🔴</h4>
-                        <span className="text-[9px] font-bold text-gray-green">العدد الكلي للزوار المتتبعين: {totalVisits}</span>
+                        <span className="text-[9px] font-bold text-gray-green">العدد الكلي للزوار المتتبعين: {totalVisitsCount ?? totalVisits}</span>
                       </div>
 
                       {/* Filter selection controls */}
