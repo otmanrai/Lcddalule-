@@ -92,3 +92,13 @@ node scripts/cleanup-old-data.mjs             # التطبيق
 - بعد تشغيل الترقيم ستظهر في السجل: عدد القديم المحذوف وعدد `expiresAt` المضاف.
 - إن فشل الـ workflow برسالة `PERMISSION_DENIED`: أضف `roles/datastore.user` للـ
   Service Account كما أعلاه.
+
+### استكشاف الأخطاء
+
+- إن ظهر `Cannot find module '@google-cloud/firestore'`: لا تستخدم
+  `--omit=optional` مع `npm ci` في مهمة التنظيف، لأن `firebase-admin` يعتمد على
+  هذه الحزمة كـ optional dependency. الـ workflow الحالي يثبّتها بشكل صحيح.
+- إن ظهر `Set FIREBASE_SERVICE_ACCOUNT_JSON or GOOGLE_APPLICATION_CREDENTIALS`:
+  فهذا يعني أن السر `FIRESTORE_BACKUP_SA_KEY` غير مضبوط في GitHub. اتبع خطوات
+  الإعداد في [BACKUP_RESTORE.md](BACKUP_RESTORE.md) (Bucket + Service Account +
+  السر والمتغير).
